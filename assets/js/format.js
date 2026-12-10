@@ -24,3 +24,10 @@ export function formatRest(seconds) {
 export function formatValue(value, measure) {
   return measure === 'seconds' ? `${value}&nbsp;s` : `${value}`;
 }
+
+// 95 -> "01:35" (minuteur et chrono)
+export function formatClock(totalSeconds) {
+  const min = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+  const sec = String(totalSeconds % 60).padStart(2, '0');
+  return `${min}:${sec}`;
+}

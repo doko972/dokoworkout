@@ -5,8 +5,9 @@
    ========================================================================== */
 
 import { getWorkout, getExercise, getSortedLines, getTarget, getExerciseHistory } from '../data.js';
-import { ensureSession, recordSet, getSetsDone } from '../session.js';
-import { formatNumber, formatDate, formatValue } from '../format.js';
+import { ensureSession, recordSet, getSetsDone, getElapsedSeconds } from '../session.js';
+import { formatNumber, formatDate, formatValue, formatClock } from '../format.js';
+import { showRestOverlay } from './rest-overlay.js';
 
 const LOAD_STEP = 0.5;   // pas du bouton − / + pour la charge, en kg
 
@@ -73,11 +74,16 @@ export function renderExercise(params) {
 
   // Valeurs de départ des − / + : la série précédente si elle existe, sinon l'objectif
   const previous = done[done.length - 1];
+  const nextLine = lines[position];   // undefined après le dernier exercice
   screen = {
     workoutId: workout.id,
     exerciseId: exercise.id,
+    exerciseName: exercise.name,
+    nextExerciseName: nextLine ? getExercise(nextLine.exercise_id).name : null,
     position,
     total: lines.length,
+    sets: target.sets,
+    restSeconds: line.rest_seconds,
     reps: previous ? previous.reps_done : target.value,
     load: previous ? previous.load_kg : target.load_kg,
   };
@@ -108,6 +114,7 @@ export function renderExercise(params) {
     <section class="screen exercise-screen">
       <div class="exercise-screen__top">
         <a class="exercise-screen__close" href="#/seance/${workout.id}" aria-label="Quitter la séance">✕</a>
+        <span class="exercise-screen__clock" data-clock>${formatClock(getElapsedSeconds())}</span>
         <span>Exercice ${position}/${lines.length}</span>
       </div>
 
@@ -140,11 +147,50 @@ export function renderExercise(params) {
   `;
 }
 
-// Branche les boutons une fois le HTML affiché (appelée par le routeur)
+// Passe à l'exercice suivant, ou revient à la séance après le dernier
+// (l'écran de fin de séance viendra à une prochaine étape)
+function goToNextExercise() {
+  location.hash = screen.position < screen.total
+    ? `/seance/${screen.workoutId}/exercice/${screen.position + 1}`
+    : `/seance/${screen.workoutId}`;
+}
+
+// Réaffiche l'écran (nouvelle série) : le routeur relit la même adresse
+function refreshScreen() {
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
+// Après une série validée : repos, puis série suivante ou exercice suivant
+function afterSet() {
+  const setsDone = getSetsDone(screen.exerciseId).length;
+  const exerciseFinished = setsDone >= screen.sets;
+
+  // Dernière série du dernier exercice : pas de repos, la séance est finie
+  if (exerciseFinished && !screen.nextExerciseName) {
+    goToNextExercise();
+    return null;
+  }
+
+  const nextLabel = exerciseFinished
+    ? screen.nextExerciseName
+    : `${screen.exerciseName} · Série ${setsDone + 1} / ${screen.sets}`;
+
+  return showRestOverlay(screen.restSeconds, nextLabel, exerciseFinished ? goToNextExercise : refreshScreen);
+}
+
+// Branche les boutons et le chrono une fois le HTML affiché (appelée par le routeur).
+// Renvoie la fonction de nettoyage qui arrête les minuteurs quand on quitte l'écran.
 export function mountExercise() {
-  if (!screen) return;
+  if (!screen) return null;
 
   const panel = document.querySelector('.exercise-screen__panel');
+  let stopRest = null;
+
+  // Chrono de la séance, mis à jour chaque seconde
+  const clock = document.querySelector('[data-clock]');
+  const chrono = setInterval(() => {
+    clock.textContent = formatClock(getElapsedSeconds());
+  }, 1000);
 
   panel.addEventListener('click', (event) => {
     const button = event.target.closest('button');
@@ -158,18 +204,19 @@ export function mountExercise() {
       panel.querySelector(`[data-value="${field}"]`).textContent = formatNumber(screen[field]);
     }
 
-    // Valider la série : on l'enregistre puis on réaffiche l'écran
+    // Valider la série : on l'enregistre puis on lance le repos
     if (button.dataset.action === 'validate') {
       recordSet(screen.exerciseId, screen.reps, screen.load ?? null);
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      stopRest = afterSet();
     }
 
-    // Exercice suivant, ou retour à la séance après le dernier
-    // (l'écran de fin de séance viendra à une prochaine étape)
     if (button.dataset.action === 'next') {
-      location.hash = screen.position < screen.total
-        ? `/seance/${screen.workoutId}/exercice/${screen.position + 1}`
-        : `/seance/${screen.workoutId}`;
+      goToNextExercise();
     }
   });
+
+  return () => {
+    clearInterval(chrono);
+    if (stopRest) stopRest();
+  };
 }

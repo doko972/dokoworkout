@@ -32,6 +32,11 @@
   letter-spacing: 0.02em;
 }
 
+/* Bouton contour (ex. "+15 s" sur le minuteur) */
+.btn--outline {
+  border: 2px solid currentColor;
+}
+
 /* Bouton pleine largeur */
 .btn--block {
   width: 100%;
@@ -293,4 +298,18 @@
 .stats dd {
   margin: 0;
   font-weight: var(--font-bold);
+}
+
+/* Grand anneau (minuteur de repos) */
+.progress-ring--large {
+  width: 240px;
+  height: 240px;
+  font-size: 3.5rem;
+  font-weight: var(--font-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-ring--large::before {
+  inset: 10px;
+  background-color: var(--color-dark);
 }

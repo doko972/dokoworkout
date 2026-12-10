@@ -33,3 +33,8 @@ export function recordSet(exerciseId, repsDone, loadKg) {
 export function getSetsDone(exerciseId) {
   return current ? current.sets.filter((s) => s.exercise_id === exerciseId) : [];
 }
+
+// Temps écoulé depuis le début de la séance, en secondes
+export function getElapsedSeconds() {
+  return current ? Math.floor((Date.now() - current.started_at) / 1000) : 0;
+}

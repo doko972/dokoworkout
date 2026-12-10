@@ -18,7 +18,9 @@ import { loadData } from './data.js';
 // - ":id" dans une adresse est un paramètre : "#/seance/2" donne params.id = "2"
 // - fullscreen: true masque le menu (accueil, connexion, exercice en cours...)
 // - nav : lien du menu à mettre en surbrillance (par défaut, l'adresse elle-même)
-// - mount : fonction appelée après l'affichage, pour brancher les boutons
+// - mount : fonction appelée après l'affichage, pour brancher les boutons.
+//   Elle peut renvoyer une fonction de nettoyage (arrêt des minuteurs...)
+//   appelée quand on quitte l'écran.
 const routes = {
   '/accueil': { render: renderWelcome, fullscreen: true },
   '/connexion': { render: renderLogin, fullscreen: true },
@@ -58,7 +60,15 @@ function matchRoute(path) {
   return null;
 }
 
+// Nettoyage de l'écran précédent (renvoyé par sa fonction mount)
+let cleanup = null;
+
 function router() {
+  if (cleanup) {
+    cleanup();
+    cleanup = null;
+  }
+
   // "#/demo" -> "/demo" (route par défaut si l'adresse n'a pas de #)
   const path = location.hash.slice(1) || DEFAULT_ROUTE;
 
@@ -67,7 +77,7 @@ function router() {
   const route = routes[match.pattern];
   document.getElementById('app').innerHTML = route.render(match.params);
   if (route.mount) {
-    route.mount(match.params);
+    cleanup = route.mount(match.params) || null;
   }
 
   // La classe is-fullscreen sur <body> cache le menu (voir layout.css)
