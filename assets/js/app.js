@@ -10,6 +10,7 @@ import { renderLogin } from './views/login.js';
 import { renderRegister } from './views/register.js';
 import { renderDashboard } from './views/dashboard.js';
 import { renderWorkout } from './views/workout.js';
+import { renderExercise, mountExercise } from './views/exercise.js';
 import { renderDemo } from './views/demo.js';
 import { loadData } from './data.js';
 
@@ -17,12 +18,14 @@ import { loadData } from './data.js';
 // - ":id" dans une adresse est un paramètre : "#/seance/2" donne params.id = "2"
 // - fullscreen: true masque le menu (accueil, connexion, exercice en cours...)
 // - nav : lien du menu à mettre en surbrillance (par défaut, l'adresse elle-même)
+// - mount : fonction appelée après l'affichage, pour brancher les boutons
 const routes = {
   '/accueil': { render: renderWelcome, fullscreen: true },
   '/connexion': { render: renderLogin, fullscreen: true },
   '/inscription': { render: renderRegister, fullscreen: true },
   '/seances': { render: renderDashboard },
   '/seance/:id': { render: renderWorkout, nav: '/seances' },
+  '/seance/:id/exercice/:n': { render: renderExercise, mount: mountExercise, fullscreen: true },
   '/demo': { render: renderDemo },
 };
 
@@ -63,6 +66,9 @@ function router() {
   const match = matchRoute(path) || { pattern: DEFAULT_ROUTE, params: {} };
   const route = routes[match.pattern];
   document.getElementById('app').innerHTML = route.render(match.params);
+  if (route.mount) {
+    route.mount(match.params);
+  }
 
   // La classe is-fullscreen sur <body> cache le menu (voir layout.css)
   document.body.classList.toggle('is-fullscreen', route.fullscreen === true);

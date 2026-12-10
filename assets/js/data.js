@@ -65,3 +65,48 @@ export function getCurrentLevel(skillId) {
   const levelNumber = userLevel ? userLevel.current_level : 1;
   return skill.levels.find((l) => l.level === levelNumber);
 }
+
+// Historique d'un exercice : séances passées où il a été fait, de la plus
+// récente à la plus ancienne, avec seulement les séries de cet exercice.
+// -> [{ date: "2026-12-06", sets: [{ reps_done: 8, load_kg: 78, ... }] }, ...]
+export function getExerciseHistory(exerciseId) {
+  return [...db.workout_logs]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((log) => ({
+      date: log.date,
+      sets: log.sets.filter((s) => s.exercise_id === exerciseId),
+    }))
+    .filter((entry) => entry.sets.length > 0);
+}
+
+// Exercices d'une séance dans l'ordre défini par le programme
+export function getSortedLines(workout) {
+  return [...workout.exercises].sort((a, b) => a.order - b.order);
+}
+
+// Objectif du jour pour une ligne du programme.
+// - charge : séries, répétitions et charge viennent du programme
+// - poids du corps : ils viennent du niveau en cours du skill
+export function getTarget(line) {
+  const exercise = getExercise(line.exercise_id);
+
+  if (exercise.type === 'poids_du_corps') {
+    const skill = getSkill(exercise.skill_id);
+    const level = getCurrentLevel(exercise.skill_id);
+    return {
+      sets: level.target_sets,
+      value: level.target_value,
+      measure: skill.measure,      // "reps" ou "seconds"
+      load_kg: null,
+      level,
+    };
+  }
+
+  return {
+    sets: line.sets,
+    value: line.reps,
+    measure: 'reps',
+    load_kg: line.load_kg,
+    level: null,
+  };
+}

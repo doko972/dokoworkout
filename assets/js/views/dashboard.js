@@ -3,11 +3,7 @@
    ========================================================================== */
 
 import { getUser, getWorkouts, getNextWorkout, getLastLog } from '../data.js';
-
-// "2026-12-04" -> "4 déc."
-function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-}
+import { formatDate } from '../format.js';
 
 // Texte "Dernière fois : 4 déc. · 95 %" ou "Jamais réalisée"
 function lastTimeText(workoutId) {

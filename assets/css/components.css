@@ -275,3 +275,22 @@
 .page-date::first-letter {
   text-transform: uppercase;
 }
+
+/* --- Statistiques (Record / Dernière perf) ------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+}
+
+.stats dt {
+  font-size: var(--text-sm);
+  opacity: 0.65;
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: var(--font-bold);
+}

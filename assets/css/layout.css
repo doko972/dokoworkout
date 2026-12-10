@@ -215,3 +215,63 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* --- Écran exercice en cours -------------------------------------------- */
+.exercise-screen {
+  gap: 0;                         /* image et panneau sombre collés */
+}
+
+.exercise-screen__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-3);
+  font-weight: var(--font-bold);
+}
+
+.exercise-screen__close {
+  font-size: var(--text-lg);
+}
+
+.exercise-screen__media {
+  height: 200px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.exercise-screen__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+
+.exercise-screen__muted {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.exercise-screen__load {
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+}
+
+.exercise-screen__inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.exercise-screen__input {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.exercise-screen__done {
+  justify-content: center;
+  gap: var(--space-2);
+}
