@@ -31,3 +31,18 @@ export function formatClock(totalSeconds) {
   const sec = String(totalSeconds % 60).padStart(2, '0');
   return `${min}:${sec}`;
 }
+
+// Durée d'une séance : 3420 -> "57 min", 3900 -> "1 h 05"
+export function formatDuration(seconds) {
+  const totalMin = Math.round(seconds / 60);
+  const h = Math.floor(totalMin / 60);
+  const min = totalMin % 60;
+  return h === 0 ? `${min} min` : `${h} h ${String(min).padStart(2, '0')}`;
+}
+
+// Série record : "82 kg × 8", "12" ou "20 s" ; "—" si aucune
+export function formatRecord(set, measure) {
+  if (!set) return '—';
+  if (set.load_kg !== null) return `${formatNumber(set.load_kg)} kg × ${set.reps_done}`;
+  return formatValue(set.reps_done, measure);
+}

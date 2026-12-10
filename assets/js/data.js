@@ -30,8 +30,19 @@ export function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
+// Efface la sauvegarde et recharge les données d'origine de db.json
+export async function resetData() {
+  localStorage.removeItem(STORAGE_KEY);
+  await loadData();
+}
+
 export function getUser() {
   return db.user;
+}
+
+// Toutes les séances réalisées, de la plus récente à la plus ancienne
+export function getAllLogs() {
+  return [...db.workout_logs].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getWorkouts() {
@@ -65,6 +76,10 @@ export function getNextWorkout() {
 // Une séance du programme par son id (null si elle n'existe pas)
 export function getWorkout(id) {
   return getWorkouts().find((w) => w.id === id) || null;
+}
+
+export function getExercises() {
+  return db.exercises;
 }
 
 export function getExercise(id) {
@@ -154,4 +169,15 @@ export function setSkillLevel(skillId, level) {
 export function addWorkoutLog(log) {
   const maxId = Math.max(0, ...db.workout_logs.map((l) => l.id));
   db.workout_logs.push({ id: maxId + 1, ...log });
+}
+
+// Record d'un exercice : la série avec la plus lourde charge (exercice chargé)
+// ou le plus de répétitions / secondes (poids du corps). null si jamais fait.
+export function getRecord(exerciseId) {
+  const sets = getExerciseHistory(exerciseId).flatMap((entry) => entry.sets);
+  if (sets.length === 0) {
+    return null;
+  }
+  const score = (set) => (set.load_kg !== null ? set.load_kg : set.reps_done);
+  return sets.reduce((best, set) => (score(set) > score(best) ? set : best));
 }

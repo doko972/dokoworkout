@@ -314,3 +314,14 @@
 .narrow {
   max-width: 720px;
 }
+
+/* --- Profil -------------------------------------------------------------- */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.profile-header__avatar {
+  width: 88px;
+}

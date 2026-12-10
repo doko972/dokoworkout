@@ -14,24 +14,39 @@ La maquette doit passer par un serveur web (WAMP ou Live Server) : en ouvrant `i
 
 Le navigateur ne peut pas modifier `data/db.json`. Après chaque séance terminée, toutes les données (nouvelles charges, niveaux, historique) sont sauvegardées dans le `localStorage` du navigateur, et relues à la place de `db.json`.
 
-Pour repartir des données de `db.json`, taper dans la console du navigateur (F12) :
-
-```
-localStorage.removeItem('dokoworkout-db')
-```
+Pour repartir des données de `db.json` : Profil > « Réinitialiser les données ».
 
 ## Organisation
 
 ```
 dokoworkout/
-├── index.html              point d'entrée unique
+├── index.html                  point d'entrée unique (menu + zone des écrans)
 ├── data/
-│   └── db.json             données fictives (format de la future API Laravel)
+│   └── db.json                 données fictives (format de la future API Laravel)
 └── assets/
     ├── css/
-    │   ├── variables.css   charte graphique (couleurs, typos, espacements)
-    │   └── base.css        remise à zéro et typographie
-    └── js/                 (étapes suivantes)
+    │   ├── variables.css       charte graphique (couleurs, typos, espacements)
+    │   ├── base.css            remise à zéro et typographie
+    │   ├── components.css      boutons, cartes, anneaux, badges, sélecteurs...
+    │   └── layout.css          mise en page responsive et écrans plein écran
+    └── js/
+        ├── app.js              démarrage et routeur (#/seances, #/seance/1...)
+        ├── data.js             lecture / écriture des données + localStorage
+        ├── session.js          séance en cours et fin de séance
+        ├── progression.js      règles de progression
+        ├── timer.js            compte à rebours
+        ├── format.js           mise en forme française (nombres, dates, durées)
+        └── views/              un fichier par écran
+            ├── welcome.js      accueil
+            ├── login.js        connexion (visuel)
+            ├── register.js     inscription (visuel)
+            ├── dashboard.js    tableau de bord
+            ├── workout.js      détail d'une séance
+            ├── exercise.js     exercice en cours
+            ├── rest-overlay.js minuteur de repos
+            ├── summary.js      fin de séance
+            ├── skills.js       liste et détail des skills
+            └── profile.js      profil, historique, records
 ```
 
 ## Progression

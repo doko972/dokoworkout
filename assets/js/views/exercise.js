@@ -4,28 +4,15 @@
    Adresse : #/seance/:id/exercice/:n  (n = position de l'exercice, de 1 à 5)
    ========================================================================== */
 
-import { getWorkout, getExercise, getSortedLines, getTarget, getExerciseHistory } from '../data.js';
+import { getWorkout, getExercise, getSortedLines, getTarget, getExerciseHistory, getRecord } from '../data.js';
 import { ensureSession, recordSet, getSetsDone, getElapsedSeconds, finishSession } from '../session.js';
-import { formatNumber, formatDate, formatValue, formatClock } from '../format.js';
+import { formatNumber, formatDate, formatValue, formatClock, formatRecord } from '../format.js';
 import { showRestOverlay } from './rest-overlay.js';
 
 const LOAD_STEP = 0.5;   // pas du bouton − / + pour la charge, en kg
 
 // Infos de l'écran affiché, partagées entre renderExercise et mountExercise
 let screen = null;
-
-// Record : charge la plus lourde (exercice chargé) ou meilleure série (poids du corps)
-function recordText(history, measure) {
-  const sets = history.flatMap((entry) => entry.sets);
-  if (sets.length === 0) return '—';
-
-  if (sets[0].load_kg !== null) {
-    const best = sets.reduce((a, b) => (b.load_kg > a.load_kg ? b : a));
-    return `${formatNumber(best.load_kg)} kg × ${best.reps_done}`;
-  }
-  const best = Math.max(...sets.map((s) => s.reps_done));
-  return formatValue(best, measure);
-}
 
 // Dernière perf : "5 – 5 – 5 – 5 à 115 kg · 4 déc."
 function lastPerfText(history, measure) {
@@ -131,7 +118,7 @@ export function renderExercise(params) {
         <dl class="stats">
           <div>
             <dt>Record</dt>
-            <dd>${recordText(history, target.measure)}</dd>
+            <dd>${formatRecord(getRecord(exercise.id), target.measure)}</dd>
           </div>
           <div>
             <dt>Dernière perf</dt>

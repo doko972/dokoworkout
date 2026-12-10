@@ -1,7 +1,7 @@
 /* ==========================================================================
    DokoWorkout - Point d'entrée et routeur
    L'écran affiché dépend de la partie de l'adresse après le # :
-   http://localhost/dokoworkout/#/demo  ->  route "/demo"
+   http://localhost/dokoworkout/#/seances  ->  route "/seances"
    Changer le # ne recharge pas la page : on remplace juste le contenu de <main>.
    ========================================================================== */
 
@@ -13,7 +13,7 @@ import { renderWorkout } from './views/workout.js';
 import { renderExercise, mountExercise } from './views/exercise.js';
 import { renderSummary } from './views/summary.js';
 import { renderSkills, renderSkill } from './views/skills.js';
-import { renderDemo } from './views/demo.js';
+import { renderProfile, mountProfile } from './views/profile.js';
 import { loadData } from './data.js';
 
 // Table des routes : adresse -> fonction qui renvoie le HTML de l'écran.
@@ -33,7 +33,7 @@ const routes = {
   '/seance/:id/fin': { render: renderSummary, fullscreen: true },
   '/skills': { render: renderSkills },
   '/skill/:id': { render: renderSkill, nav: '/skills' },
-  '/demo': { render: renderDemo },
+  '/profil': { render: renderProfile, mount: mountProfile },
 };
 
 const DEFAULT_ROUTE = '/accueil';
@@ -74,7 +74,7 @@ function router() {
     cleanup = null;
   }
 
-  // "#/demo" -> "/demo" (route par défaut si l'adresse n'a pas de #)
+  // "#/seances" -> "/seances" (route par défaut si l'adresse n'a pas de #)
   const path = location.hash.slice(1) || DEFAULT_ROUTE;
 
   // Route inconnue (écran pas encore créé) -> écran par défaut
