@@ -20,6 +20,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/programs', [ProgramController::class, 'index']);
     Route::get('/workouts/next', [WorkoutController::class, 'next']);   // avant {workout}, sinon "next" serait pris pour un id
     Route::get('/workouts/{workout}', [WorkoutController::class, 'show']);
+    Route::post('/workouts/{workout}/logs', [WorkoutLogController::class, 'store']);   // séance terminée
     Route::get('/history', [WorkoutLogController::class, 'index']);
     Route::get('/history/{workoutLog}', [WorkoutLogController::class, 'show']);
     Route::get('/skills', [SkillController::class, 'index']);

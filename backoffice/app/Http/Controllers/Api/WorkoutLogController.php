@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\FinishWorkoutRequest;
 use App\Http\Resources\WorkoutLogResource;
+use App\Models\Workout;
 use App\Models\WorkoutLog;
+use App\Services\ProgressionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-// Historique des séances du compte connecté
+// Historique des séances du compte connecté, et enregistrement d'une séance terminée
 class WorkoutLogController extends Controller
 {
     // 20 par page ; la réponse contient aussi "links" et "meta" pour charger la suite
@@ -29,5 +33,22 @@ class WorkoutLogController extends Controller
         abort_unless($workoutLog->user_id === $request->user()->id, 403);
 
         return new WorkoutLogResource($workoutLog->load(['workout', 'sets.exercise']));
+    }
+
+    // Séance terminée : enregistrée dans l'historique, puis progression appliquée
+    // (charges augmentées, niveaux débloqués). Renvoie le bilan à afficher.
+    public function store(FinishWorkoutRequest $request, Workout $workout, ProgressionService $progression): JsonResponse
+    {
+        $result = $progression->finishWorkout(
+            $request->user(),
+            $workout,
+            $request->setsData(),
+            $request->validated('duration_seconds'),
+        );
+
+        return response()->json([
+            'log' => new WorkoutLogResource($result['log']->load(['workout', 'sets.exercise'])),
+            'results' => $result['results'],
+        ], 201);
     }
 }
