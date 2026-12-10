@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'measure'])]
 class Skill extends Model
 {
+    // Unité de l'objectif de chaque niveau => libellé affiché
+    public const MEASURES = [
+        'reps' => 'Répétitions',
+        'seconds' => 'Secondes',
+    ];
     // Niveaux, du plus facile au plus difficile
     public function levels(): HasMany
     {

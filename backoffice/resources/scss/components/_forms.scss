@@ -38,6 +38,21 @@
   color: var(--color-danger-text);
 }
 
+// Plusieurs champs côte à côte (passent à la ligne sur mobile)
+.form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+
+  .form__field {
+    flex: 1 1 140px;
+  }
+
+  .form__field--grow {
+    flex-grow: 3;
+  }
+}
+
 // Case à cocher + son texte
 .form__check {
   display: inline-flex;

@@ -30,6 +30,12 @@
                         Exercices
                     </a>
                 </li>
+                <li>
+                    <a class="sidebar__link {{ request()->routeIs('admin.skills.*') ? 'is-active' : '' }}" href="{{ route('admin.skills.index') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z"/></svg>
+                        Skills
+                    </a>
+                </li>
             @endif
         </ul>
 
