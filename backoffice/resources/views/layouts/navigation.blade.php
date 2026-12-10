@@ -20,6 +20,17 @@
                     Tableau de bord
                 </a>
             </li>
+
+            {{-- Liens visibles uniquement par l'admin --}}
+            @if (Auth::user()->isAdmin())
+                <li class="sidebar__section">Catalogue</li>
+                <li>
+                    <a class="sidebar__link {{ request()->routeIs('admin.exercises.*') ? 'is-active' : '' }}" href="{{ route('admin.exercises.index') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 8h2v8H6zM16 8h2v8h-2zM8 12h8"/></svg>
+                        Exercices
+                    </a>
+                </li>
+            @endif
         </ul>
 
         <ul class="sidebar__list">

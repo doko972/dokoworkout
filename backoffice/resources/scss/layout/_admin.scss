@@ -39,6 +39,17 @@
   }
 }
 
+// Intertitre du menu (ex. Catalogue, visible par l'admin)
+.sidebar__section {
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 // Liens + bloc utilisateur : cachés sur mobile tant que le menu est fermé
 .sidebar__menu {
   display: none;
@@ -108,6 +119,11 @@
 }
 
 .page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 

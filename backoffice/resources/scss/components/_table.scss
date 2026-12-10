@@ -1,0 +1,47 @@
+// ==========================================================================
+// Tableaux des listes du back-office (exercices, skills...)
+// ==========================================================================
+
+// Défilement horizontal sur petit écran plutôt qu'un tableau écrasé
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;          // mêmes largeurs de colonnes d'un tableau à l'autre
+  min-width: 560px;             // en dessous, le tableau défile horizontalement
+
+  th:first-child {
+    width: 40%;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-2);
+    text-align: left;
+    border-bottom: 1px solid var(--color-bg);
+  }
+
+  th {
+    font-size: var(--text-sm);
+    font-weight: var(--font-bold);
+    color: var(--color-text-muted);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+// Colonne Modifier / Supprimer, alignée à droite
+.table .table__actions {
+  text-align: right;
+  white-space: nowrap;
+
+  form {
+    display: inline;
+    margin-left: var(--space-3);
+  }
+}

@@ -3,9 +3,15 @@
 // ==========================================================================
 
 .alert {
+  margin-bottom: var(--space-4);
   padding: var(--space-3);
   font-size: var(--text-sm);
   border-radius: 14px;
+}
+
+.alert--error {
+  color: var(--color-danger-text);
+  background-color: rgba(229, 99, 107, 0.12);
 }
 
 .alert--success {
