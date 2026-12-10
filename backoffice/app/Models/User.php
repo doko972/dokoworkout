@@ -31,6 +31,12 @@ class User extends Authenticatable
         ];
     }
 
+    // Vrai si le compte peut gérer le catalogue commun et voir les comptes
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     // Programmes d'entraînement du compte
     public function programs(): HasMany
     {
