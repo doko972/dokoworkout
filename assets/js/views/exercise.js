@@ -5,7 +5,7 @@
    ========================================================================== */
 
 import { getWorkout, getExercise, getSortedLines, getTarget, getExerciseHistory } from '../data.js';
-import { ensureSession, recordSet, getSetsDone, getElapsedSeconds } from '../session.js';
+import { ensureSession, recordSet, getSetsDone, getElapsedSeconds, finishSession } from '../session.js';
 import { formatNumber, formatDate, formatValue, formatClock } from '../format.js';
 import { showRestOverlay } from './rest-overlay.js';
 
@@ -147,12 +147,14 @@ export function renderExercise(params) {
   `;
 }
 
-// Passe à l'exercice suivant, ou revient à la séance après le dernier
-// (l'écran de fin de séance viendra à une prochaine étape)
+// Passe à l'exercice suivant, ou termine la séance après le dernier
 function goToNextExercise() {
-  location.hash = screen.position < screen.total
-    ? `/seance/${screen.workoutId}/exercice/${screen.position + 1}`
-    : `/seance/${screen.workoutId}`;
+  if (screen.position < screen.total) {
+    location.hash = `/seance/${screen.workoutId}/exercice/${screen.position + 1}`;
+    return;
+  }
+  finishSession();
+  location.hash = `/seance/${screen.workoutId}/fin`;
 }
 
 // Réaffiche l'écran (nouvelle série) : le routeur relit la même adresse

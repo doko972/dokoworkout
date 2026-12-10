@@ -313,3 +313,23 @@
   inset: 10px;
   background-color: var(--color-dark);
 }
+
+.badge--danger {
+  color: var(--color-danger);
+  background-color: rgba(229, 99, 107, 0.15);
+}
+
+/* --- Liste des résultats (fin de séance) --------------------------------- */
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+}
+
+.result-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}

@@ -1,16 +1,33 @@
 /* ==========================================================================
    DokoWorkout - Accès aux données
-   Charge data/db.json une seule fois au démarrage, puis fournit des fonctions
-   de lecture aux écrans. Plus tard, l'app Android fera la même chose avec
-   l'API Laravel à la place du fichier JSON.
+   Charge les données une seule fois au démarrage, puis fournit des fonctions
+   de lecture et d'écriture aux écrans. Plus tard, l'app Android fera la même
+   chose avec l'API Laravel à la place du fichier JSON.
+
+   Le navigateur ne peut pas modifier db.json : après une séance, toutes les
+   données (nouvelles charges, niveaux, historique) sont sauvegardées dans le
+   localStorage du navigateur, et relues à la place de db.json.
    ========================================================================== */
+
+const STORAGE_KEY = 'dokoworkout-db';
 
 let db = null;
 
-// Charge le fichier JSON (appelée une seule fois par app.js)
+// Charge les données sauvegardées si elles existent, sinon db.json
+// (appelée une seule fois par app.js)
 export async function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    db = JSON.parse(saved);
+    return;
+  }
   const response = await fetch('data/db.json');
   db = await response.json();
+}
+
+// Sauvegarde toutes les données dans le navigateur
+export function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
 export function getUser() {
@@ -109,4 +126,28 @@ export function getTarget(line) {
     load_kg: line.load_kg,
     level: null,
   };
+}
+
+// --- Écritures (appelées en fin de séance) -------------------------------
+
+// Change la charge prévue d'un exercice dans le programme
+// (line = une ligne de workout.exercises)
+export function setLineLoad(line, loadKg) {
+  line.load_kg = loadKg;
+}
+
+// Change le niveau en cours de l'utilisateur sur un skill
+export function setSkillLevel(skillId, level) {
+  const userLevel = db.user_skill_levels.find((l) => l.skill_id === skillId);
+  if (userLevel) {
+    userLevel.current_level = level;
+  } else {
+    db.user_skill_levels.push({ skill_id: skillId, current_level: level });
+  }
+}
+
+// Ajoute une séance terminée à l'historique (l'id suit le plus grand existant)
+export function addWorkoutLog(log) {
+  const maxId = Math.max(0, ...db.workout_logs.map((l) => l.id));
+  db.workout_logs.push({ id: maxId + 1, ...log });
 }

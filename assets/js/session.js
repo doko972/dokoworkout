@@ -1,10 +1,14 @@
 /* ==========================================================================
    DokoWorkout - Séance en cours
-   Garde en mémoire les séries validées pendant la séance.
-   (La sauvegarde de la séance terminée viendra avec l'écran de fin.)
+   Garde en mémoire les séries validées pendant la séance, puis, à la fin,
+   applique la progression et sauvegarde la séance dans l'historique.
    ========================================================================== */
 
+import { getWorkout, addWorkoutLog, saveData } from './data.js';
+import { applyProgression } from './progression.js';
+
 let current = null;
+let lastResult = null;   // bilan de la dernière séance terminée (écran de fin)
 
 // Démarre une séance, sauf si cette séance est déjà en cours
 export function ensureSession(workoutId) {
@@ -37,4 +41,43 @@ export function getSetsDone(exerciseId) {
 // Temps écoulé depuis le début de la séance, en secondes
 export function getElapsedSeconds() {
   return current ? Math.floor((Date.now() - current.started_at) / 1000) : 0;
+}
+
+// Date du jour au format de db.json : "2026-12-10"
+function todayIso() {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+// Termine la séance : progression, ajout à l'historique, sauvegarde
+export function finishSession() {
+  const workout = getWorkout(current.workout_id);
+  const duration = getElapsedSeconds();
+  const { completion, results } = applyProgression(workout, current.sets);
+
+  addWorkoutLog({
+    workout_id: workout.id,
+    date: todayIso(),
+    duration_seconds: duration,
+    completion,
+    sets: current.sets,
+  });
+  saveData();
+
+  lastResult = {
+    workoutId: workout.id,
+    workoutName: workout.name,
+    duration,
+    completion,
+    setsCount: current.sets.length,
+    results,
+  };
+  current = null;
+}
+
+// Bilan de la dernière séance terminée (null si aucune depuis l'ouverture)
+export function getLastResult() {
+  return lastResult;
 }

@@ -10,6 +10,16 @@ Le projet est servi par WAMP : démarrer WAMP puis ouvrir http://localhost/dokow
 
 La maquette doit passer par un serveur web (WAMP ou Live Server) : en ouvrant `index.html` directement, le navigateur refuse de charger `data/db.json`.
 
+## Données sauvegardées
+
+Le navigateur ne peut pas modifier `data/db.json`. Après chaque séance terminée, toutes les données (nouvelles charges, niveaux, historique) sont sauvegardées dans le `localStorage` du navigateur, et relues à la place de `db.json`.
+
+Pour repartir des données de `db.json`, taper dans la console du navigateur (F12) :
+
+```
+localStorage.removeItem('dokoworkout-db')
+```
+
 ## Organisation
 
 ```
