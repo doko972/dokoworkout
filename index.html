@@ -13,12 +13,45 @@
   <!-- Styles : l'ordre compte (variables d'abord) -->
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
 </head>
 <body>
-  <!-- Les écrans seront affichés ici par le JavaScript (étapes suivantes) -->
-  <main id="app">
-    <h1>DokoWorkout</h1>
-    <p>Socle en place. Les écrans arrivent à l'étape suivante.</p>
-  </main>
+  <!-- Navigation : barre en bas sur mobile, menu à gauche sur desktop -->
+  <nav class="nav" aria-label="Navigation principale">
+    <p class="nav__logo logo">DokoWorkout</p>
+    <ul class="nav__list">
+      <li>
+        <a class="nav__link" href="#/seances">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 8h2v8H6zM16 8h2v8h-2zM8 12h8"/></svg>
+          Séances
+        </a>
+      </li>
+      <li>
+        <a class="nav__link" href="#/skills">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4v-6H4zM10 20h4V9h-4zM16 20h4V4h-4z"/></svg>
+          Skills
+        </a>
+      </li>
+      <li>
+        <a class="nav__link" href="#/profil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          Profil
+        </a>
+      </li>
+      <li>
+        <a class="nav__link" href="#/demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+          Démo
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Les écrans sont affichés ici par le routeur (assets/js/app.js) -->
+  <main id="app" class="content"></main>
+
+  <!-- type="module" permet d'utiliser import / export entre fichiers JS -->
+  <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>

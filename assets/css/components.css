@@ -1,0 +1,181 @@
+/* ==========================================================================
+   DokoWorkout - Composants réutilisables
+   Nommage BEM : .bloc, .bloc__element, .bloc--variante
+   ========================================================================== */
+
+/* --- Boutons ------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;               /* zone tactile confortable */
+  padding: var(--space-2) var(--space-4);
+  font-weight: var(--font-bold);
+  border-radius: var(--radius-pill);
+  transition: background-color 0.2s;
+}
+
+/* Bouton principal : pilule bleu clair */
+.btn--primary {
+  color: var(--color-on-dark);
+  background-color: var(--color-accent);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-accent-dark);
+}
+
+/* Bouton secondaire : simple texte en majuscules */
+.btn--text {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Bouton pleine largeur */
+.btn--block {
+  width: 100%;
+}
+
+/* --- Zone d'image grise (remplace les photos) --------------------------- */
+.placeholder {
+  background-color: var(--color-placeholder);
+}
+
+.placeholder--circle {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+/* --- Carte -------------------------------------------------------------- */
+.card {
+  overflow: hidden;               /* l'image suit les coins arrondis */
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Carte exercice : image à gauche (40 %), texte à droite */
+.exercise-card {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  min-height: 160px;
+}
+
+.exercise-card__body {
+  padding: var(--space-4) var(--space-3);
+}
+
+/* Titre à gauche, anneau de progression à droite */
+.exercise-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.exercise-card__title {
+  min-width: 0;                   /* autorise le titre à rétrécir */
+  font-size: 1.5rem;
+  overflow-wrap: break-word;
+  hyphens: auto;                  /* coupe les mots longs avec un tiret */
+}
+
+.exercise-card__subtitle {
+  color: var(--color-text-muted);
+}
+
+/* --- Anneau de progression ----------------------------------------------
+   Utilisation : <div class="progress-ring" style="--value: 60">60%</div>
+   conic-gradient colore l'anneau en bleu sur --value % du tour.          */
+.progress-ring {
+  --value: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;                 /* garde sa taille à côté d'un long titre */
+  width: 56px;
+  height: 56px;
+  font-size: 0.75rem;
+  color: var(--color-on-dark);
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-accent) calc(var(--value) * 1%),
+    var(--color-placeholder) 0
+  );
+}
+
+/* Disque gris au centre : il ne laisse visible que le bord bleu */
+.progress-ring::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background-color: var(--color-placeholder);
+}
+
+/* Le texte passe au-dessus du disque */
+.progress-ring span {
+  position: relative;
+}
+
+/* --- Badge de niveau ----------------------------------------------------- */
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  color: var(--color-accent-dark);
+  background-color: rgba(110, 193, 240, 0.18);
+  border-radius: var(--radius-pill);
+}
+
+.badge--success {
+  color: var(--color-success);
+  background-color: rgba(61, 190, 122, 0.15);
+}
+
+/* --- Sélecteur − / + (répétitions, charge) ------------------------------ */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stepper__btn {
+  width: 48px;
+  height: 48px;
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.stepper__value {
+  min-width: 4ch;
+  font-size: var(--text-xl);
+  font-weight: var(--font-black);
+  text-align: center;
+}
+
+/* --- Grand compteur ("8x", "82 kg") -------------------------------------- */
+.counter {
+  font-size: var(--text-counter);
+  font-weight: var(--font-black);
+  line-height: 1;
+}
+
+/* --- Logo --------------------------------------------------------------- */
+.logo {
+  font-size: var(--text-logo);
+  font-weight: var(--font-black);
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+/* --- Panneau sombre (écran d'exercice) ---------------------------------- */
+.dark-panel {
+  color: var(--color-on-dark);
+  background: linear-gradient(var(--color-dark), var(--color-black));
+}
