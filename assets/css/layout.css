@@ -136,6 +136,17 @@
   color: var(--color-text-muted);
 }
 
+/* --- En-tête de page (retour, titre, bouton d'action) ------------------ */
+.page-header {
+  align-items: flex-start;        /* le bouton garde sa largeur naturelle */
+  gap: var(--space-2);
+}
+
+.page-header .btn {
+  align-self: stretch;            /* sur mobile, bouton pleine largeur */
+  margin-top: var(--space-2);
+}
+
 /* --- Tablette : 600px et plus ------------------------------------------- */
 @media (min-width: 600px) {
   .content {
@@ -145,6 +156,11 @@
 
   .grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .page-header .btn {
+    align-self: flex-start;
+    min-width: 280px;
   }
 }
 

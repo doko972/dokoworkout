@@ -9,35 +9,68 @@ import { renderWelcome } from './views/welcome.js';
 import { renderLogin } from './views/login.js';
 import { renderRegister } from './views/register.js';
 import { renderDashboard } from './views/dashboard.js';
+import { renderWorkout } from './views/workout.js';
 import { renderDemo } from './views/demo.js';
 import { loadData } from './data.js';
 
 // Table des routes : adresse -> fonction qui renvoie le HTML de l'écran.
-// fullscreen: true masque le menu (accueil, connexion, exercice en cours...).
+// - ":id" dans une adresse est un paramètre : "#/seance/2" donne params.id = "2"
+// - fullscreen: true masque le menu (accueil, connexion, exercice en cours...)
+// - nav : lien du menu à mettre en surbrillance (par défaut, l'adresse elle-même)
 const routes = {
   '/accueil': { render: renderWelcome, fullscreen: true },
   '/connexion': { render: renderLogin, fullscreen: true },
   '/inscription': { render: renderRegister, fullscreen: true },
   '/seances': { render: renderDashboard },
+  '/seance/:id': { render: renderWorkout, nav: '/seances' },
   '/demo': { render: renderDemo },
 };
 
 const DEFAULT_ROUTE = '/accueil';
+
+// Cherche la route qui correspond à l'adresse, segment par segment.
+// "/seance/2" et "/seance/:id" -> { pattern: "/seance/:id", params: { id: "2" } }
+function matchRoute(path) {
+  const pathParts = path.split('/');
+
+  for (const pattern of Object.keys(routes)) {
+    const patternParts = pattern.split('/');
+    if (patternParts.length !== pathParts.length) {
+      continue;
+    }
+
+    const params = {};
+    const matches = patternParts.every((part, i) => {
+      if (part.startsWith(':')) {
+        params[part.slice(1)] = pathParts[i];
+        return true;
+      }
+      return part === pathParts[i];
+    });
+
+    if (matches) {
+      return { pattern, params };
+    }
+  }
+  return null;
+}
 
 function router() {
   // "#/demo" -> "/demo" (route par défaut si l'adresse n'a pas de #)
   const path = location.hash.slice(1) || DEFAULT_ROUTE;
 
   // Route inconnue (écran pas encore créé) -> écran par défaut
-  const route = routes[path] || routes[DEFAULT_ROUTE];
-  document.getElementById('app').innerHTML = route.render();
+  const match = matchRoute(path) || { pattern: DEFAULT_ROUTE, params: {} };
+  const route = routes[match.pattern];
+  document.getElementById('app').innerHTML = route.render(match.params);
 
   // La classe is-fullscreen sur <body> cache le menu (voir layout.css)
   document.body.classList.toggle('is-fullscreen', route.fullscreen === true);
 
   // Met en surbrillance le lien du menu correspondant à l'écran affiché
+  const activeLink = '#' + (route.nav || match.pattern);
   document.querySelectorAll('.nav__link').forEach((link) => {
-    link.classList.toggle('is-active', link.getAttribute('href') === '#' + path);
+    link.classList.toggle('is-active', link.getAttribute('href') === activeLink);
   });
 
   window.scrollTo(0, 0);

@@ -44,3 +44,24 @@ export function getNextWorkout() {
   const index = workouts.findIndex((w) => w.id === lastLog.workout_id);
   return workouts[(index + 1) % workouts.length];
 }
+
+// Une séance du programme par son id (null si elle n'existe pas)
+export function getWorkout(id) {
+  return getWorkouts().find((w) => w.id === id) || null;
+}
+
+export function getExercise(id) {
+  return db.exercises.find((e) => e.id === id);
+}
+
+export function getSkill(id) {
+  return db.skills.find((s) => s.id === id);
+}
+
+// Niveau en cours de l'utilisateur sur un skill (objet du tableau "levels")
+export function getCurrentLevel(skillId) {
+  const skill = getSkill(skillId);
+  const userLevel = db.user_skill_levels.find((l) => l.skill_id === skillId);
+  const levelNumber = userLevel ? userLevel.current_level : 1;
+  return skill.levels.find((l) => l.level === levelNumber);
+}
