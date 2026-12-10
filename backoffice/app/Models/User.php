@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -28,5 +29,23 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Programmes d'entraînement du compte
+    public function programs(): HasMany
+    {
+        return $this->hasMany(Program::class);
+    }
+
+    // Niveau actuel sur chaque skill
+    public function skillLevels(): HasMany
+    {
+        return $this->hasMany(UserSkillLevel::class);
+    }
+
+    // Historique des séances réalisées
+    public function workoutLogs(): HasMany
+    {
+        return $this->hasMany(WorkoutLog::class);
     }
 }
