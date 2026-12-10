@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\SkillLevelController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\WorkoutController;
+use App\Http\Controllers\WorkoutExerciseController;
 use Illuminate\Support\Facades\Route;
 
 // Pas de site public : la racine mène au tableau de bord
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
     // Programmes du compte connecté et leurs séances (accès contrôlé par ProgramPolicy)
     Route::resource('programs', ProgramController::class)->except('show');
     Route::resource('programs.workouts', WorkoutController::class)->except(['index', 'show'])->scoped();
+    Route::resource('programs.workouts.lines', WorkoutExerciseController::class)->except(['index', 'show'])->scoped();
 });
 
 // Back-office réservé à l'admin : URL /admin/..., noms de routes admin.*

@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['exercise_id', 'position', 'sets', 'reps', 'load_kg', 'rest_seconds', 'increment_type', 'increment_value'])]
 class WorkoutExercise extends Model
 {
+    public const INCREMENT_TYPES = [
+        'kg' => 'kg',
+        'percent' => '%',
+    ];
     protected function casts(): array
     {
         return [
@@ -26,5 +30,46 @@ class WorkoutExercise extends Model
     public function exercise(): BelongsTo
     {
         return $this->belongsTo(Exercise::class);
+    }
+
+    // --- Textes affichés dans le back-office --------------------------------
+
+    // "4 × 5 à 120 kg", ou rappel que l'objectif vient du skill (poids du corps)
+    public function targetLabel(): string
+    {
+        if ($this->load_kg === null) {
+            return 'Niveau du skill';
+        }
+
+        return "{$this->sets} × {$this->reps} à ".self::number($this->load_kg).' kg';
+    }
+
+    // "+2 kg" ou "+2,5 %" à la séance suivante quand l'objectif est atteint
+    public function incrementLabel(): string
+    {
+        if ($this->increment_type === null) {
+            return '—';
+        }
+
+        return '+'.self::number($this->increment_value).' '.self::INCREMENT_TYPES[$this->increment_type];
+    }
+
+    // "1 min 30" ou "45 s"
+    public function restLabel(): string
+    {
+        $minutes = intdiv($this->rest_seconds, 60);
+        $seconds = $this->rest_seconds % 60;
+
+        if ($minutes === 0) {
+            return "{$seconds} s";
+        }
+
+        return $seconds === 0 ? "{$minutes} min" : sprintf('%d min %02d', $minutes, $seconds);
+    }
+
+    // "120.00" -> "120", "2.50" -> "2,5"
+    private static function number(string $value): string
+    {
+        return str_replace('.', ',', (string) (float) $value);
     }
 }

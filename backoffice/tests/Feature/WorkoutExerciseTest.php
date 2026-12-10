@@ -1,0 +1,80 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Exercise;
+use App\Models\Skill;
+use App\Models\User;
+use App\Models\Workout;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class WorkoutExerciseTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $me;
+    private Workout $workout;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->me = User::factory()->create();
+        $this->workout = $this->me->programs()->create(['name' => 'PPL'])
+            ->workouts()->create(['name' => 'Poussée', 'position' => 1]);
+    }
+
+    private function url(): string
+    {
+        return "/programs/{$this->workout->program_id}/workouts/{$this->workout->id}/lines";
+    }
+
+    public function test_a_load_exercise_requires_its_target(): void
+    {
+        $bench = Exercise::create(['name' => 'Développé couché', 'muscle_group' => 'poussee', 'type' => 'charge']);
+
+        $this->actingAs($this->me)
+            ->post($this->url(), ['exercise_id' => $bench->id, 'position' => 1, 'rest_seconds' => 150])
+            ->assertSessionHasErrors(['sets', 'reps', 'load_kg', 'increment_type', 'increment_value']);
+    }
+
+    public function test_a_load_line_is_saved_with_its_increment(): void
+    {
+        $bench = Exercise::create(['name' => 'Développé couché', 'muscle_group' => 'poussee', 'type' => 'charge']);
+
+        $this->actingAs($this->me)->post($this->url(), [
+            'exercise_id' => $bench->id, 'position' => 1, 'rest_seconds' => 150,
+            'sets' => 4, 'reps' => 8, 'load_kg' => 80, 'increment_type' => 'kg', 'increment_value' => 2,
+        ])->assertRedirect();
+
+        $line = $this->workout->lines()->first();
+        $this->assertSame('4 × 8 à 80 kg', $line->targetLabel());
+        $this->assertSame('+2 kg', $line->incrementLabel());
+        $this->assertSame('2 min 30', $line->restLabel());
+    }
+
+    public function test_a_bodyweight_line_ignores_load_fields(): void
+    {
+        $skill = Skill::create(['name' => 'Dips', 'measure' => 'reps']);
+        $dips = Exercise::create(['name' => 'Dips', 'muscle_group' => 'poussee', 'type' => 'poids_du_corps', 'skill_id' => $skill->id]);
+
+        $this->actingAs($this->me)->post($this->url(), [
+            'exercise_id' => $dips->id, 'position' => 2, 'rest_seconds' => 120, 'load_kg' => 50,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('workout_exercises', ['exercise_id' => $dips->id, 'load_kg' => null, 'sets' => null]);
+    }
+
+    public function test_i_cannot_add_an_exercise_to_someone_else_workout(): void
+    {
+        $bench = Exercise::create(['name' => 'Développé couché', 'muscle_group' => 'poussee', 'type' => 'charge']);
+
+        $this->actingAs(User::factory()->create())
+            ->post($this->url(), [
+                'exercise_id' => $bench->id, 'position' => 1, 'rest_seconds' => 90,
+                'sets' => 4, 'reps' => 8, 'load_kg' => 80, 'increment_type' => 'kg', 'increment_value' => 2,
+            ])
+            ->assertForbidden();
+    }
+}

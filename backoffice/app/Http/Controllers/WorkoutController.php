@@ -35,6 +35,7 @@ class WorkoutController extends Controller
     public function edit(Program $program, Workout $workout): View
     {
         Gate::authorize('manage', $program);
+        $workout->load('lines.exercise');
 
         return view('workouts.edit', compact('program', 'workout'));
     }
