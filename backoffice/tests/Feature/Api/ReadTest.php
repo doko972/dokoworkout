@@ -53,7 +53,7 @@ class ReadTest extends TestCase
 
         $this->getJson("/api/workouts/{$this->tirage->id}")
             ->assertOk()
-            ->assertJsonPath('data.lines.0.target.load_kg', 120.0)   // nombre décimal en JSON
+            ->assertJsonPath('data.lines.0.target.load_kg', 120)   // PHP écrit 120.0 sous la forme 120 en JSON
             ->assertJsonPath('data.lines.0.target.sets', 4)
             ->assertJsonPath('data.lines.1.target.value', 8)
             ->assertJsonPath('data.lines.1.target.level.name', 'Traction complète');
