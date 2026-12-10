@@ -48,6 +48,13 @@
                         Skills
                     </a>
                 </li>
+                <li class="sidebar__section">Administration</li>
+                <li>
+                    <a class="sidebar__link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}" href="{{ route('admin.users.index') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-5-5.4"/></svg>
+                        Comptes
+                    </a>
+                </li>
             @endif
         </ul>
 

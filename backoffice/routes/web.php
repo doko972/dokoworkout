@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ExerciseController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\SkillLevelController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
@@ -37,6 +38,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('skills', SkillController::class)->except('show');
     // Niveaux imbriqués dans leur skill : /admin/skills/{skill}/levels/{level}/edit
     Route::resource('skills.levels', SkillLevelController::class)->except(['index', 'show'])->scoped();
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
 });
 
 require __DIR__.'/auth.php';
