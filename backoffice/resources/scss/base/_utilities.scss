@@ -9,9 +9,21 @@
   gap: var(--space-3);
 }
 
+// Grille de cartes : 1 colonne, puis 3 sur grand écran
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-3);
+}
+
 // Colonne plus étroite (formulaires lisibles sur grand écran)
 .narrow {
   max-width: 720px;
+}
+
+.text-big {
+  font-size: var(--text-xl);
+  font-weight: var(--font-black);
 }
 
 .text-muted {

@@ -26,6 +26,12 @@
                     Mes programmes
                 </a>
             </li>
+            <li>
+                <a class="sidebar__link {{ request()->routeIs('history.*') ? 'is-active' : '' }}" href="{{ route('history.index') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    Historique
+                </a>
+            </li>
 
             {{-- Liens visibles uniquement par l'admin --}}
             @if (Auth::user()->isAdmin())

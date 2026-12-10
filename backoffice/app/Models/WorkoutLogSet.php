@@ -26,4 +26,14 @@ class WorkoutLogSet extends Model
     {
         return $this->belongsTo(Exercise::class);
     }
+
+    // "8 × 78 kg" pour une charge, "10" au poids du corps
+    public function label(): string
+    {
+        if ($this->load_kg === null) {
+            return (string) $this->reps_done;
+        }
+
+        return "{$this->reps_done} × ".str_replace('.', ',', (string) (float) $this->load_kg).' kg';
+    }
 }

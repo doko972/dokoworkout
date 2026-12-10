@@ -1,0 +1,18 @@
+// ==========================================================================
+// Pagination simple (Précédent / Suivant) de Laravel : pagination::simple-default
+// ==========================================================================
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+
+  a {
+    color: var(--color-accent-dark);
+    text-decoration: underline;
+  }
+
+  .disabled {
+    color: var(--color-text-muted);
+  }
+}
