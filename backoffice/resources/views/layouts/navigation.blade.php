@@ -20,6 +20,12 @@
                     Tableau de bord
                 </a>
             </li>
+            <li>
+                <a class="sidebar__link {{ request()->routeIs('programs.*') ? 'is-active' : '' }}" href="{{ route('programs.index') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 11h8M8 15h5"/></svg>
+                    Mes programmes
+                </a>
+            </li>
 
             {{-- Liens visibles uniquement par l'admin --}}
             @if (Auth::user()->isAdmin())

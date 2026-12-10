@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\ExerciseController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\SkillLevelController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\WorkoutController;
 use Illuminate\Support\Facades\Route;
 
 // Pas de site public : la racine mène au tableau de bord
@@ -18,6 +20,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Programmes du compte connecté et leurs séances (accès contrôlé par ProgramPolicy)
+    Route::resource('programs', ProgramController::class)->except('show');
+    Route::resource('programs.workouts', WorkoutController::class)->except(['index', 'show'])->scoped();
 });
 
 // Back-office réservé à l'admin : URL /admin/..., noms de routes admin.*
