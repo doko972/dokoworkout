@@ -298,3 +298,19 @@
 .summary {
   border-radius: var(--radius-card);   /* panneau seul : 4 coins arrondis */
 }
+
+/* --- Détail d'un skill ---------------------------------------------------- */
+.skill-header {
+  width: 100%;
+  align-items: center;
+}
+
+.skill-visual {
+  height: 200px;
+  border-radius: var(--radius-card);
+}
+
+/* Colonne plus étroite sur desktop (pas de lignes trop longues) */
+.narrow {
+  max-width: 720px;
+}

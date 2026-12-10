@@ -12,6 +12,7 @@ import { renderDashboard } from './views/dashboard.js';
 import { renderWorkout } from './views/workout.js';
 import { renderExercise, mountExercise } from './views/exercise.js';
 import { renderSummary } from './views/summary.js';
+import { renderSkills, renderSkill } from './views/skills.js';
 import { renderDemo } from './views/demo.js';
 import { loadData } from './data.js';
 
@@ -30,6 +31,8 @@ const routes = {
   '/seance/:id': { render: renderWorkout, nav: '/seances' },
   '/seance/:id/exercice/:n': { render: renderExercise, mount: mountExercise, fullscreen: true },
   '/seance/:id/fin': { render: renderSummary, fullscreen: true },
+  '/skills': { render: renderSkills },
+  '/skill/:id': { render: renderSkill, nav: '/skills' },
   '/demo': { render: renderDemo },
 };
 

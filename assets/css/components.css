@@ -333,3 +333,53 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
+
+/* --- Échelle de niveaux d'un skill --------------------------------------- */
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ladder__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+/* Le texte prend la place disponible, le badge reste à droite */
+.ladder__item > div {
+  flex: 1;
+}
+
+.ladder__step {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-weight: var(--font-bold);
+  color: var(--color-on-dark);
+  background-color: var(--color-placeholder);
+  border-radius: 50%;
+}
+
+/* Niveau validé : pastille bleue */
+.ladder__item.is-done .ladder__step {
+  background-color: var(--color-accent);
+}
+
+/* Niveau en cours : contour bleu */
+.ladder__item.is-current {
+  box-shadow: 0 0 0 3px var(--color-accent), var(--shadow-card);
+}
+
+.ladder__item.is-current .ladder__step {
+  background-color: var(--color-text);
+}
+
+/* Niveaux suivants : grisés */
+.ladder__item.is-locked {
+  opacity: 0.55;
+}

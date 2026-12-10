@@ -71,6 +71,10 @@ export function getExercise(id) {
   return db.exercises.find((e) => e.id === id);
 }
 
+export function getSkills() {
+  return db.skills;
+}
+
 export function getSkill(id) {
   return db.skills.find((s) => s.id === id);
 }
