@@ -1,0 +1,50 @@
+// ==========================================================================
+// Charte graphique, reprise de la maquette (assets/css/variables.css)
+// ==========================================================================
+
+// Points de rupture : en SCSS, on peut les utiliser dans les @media
+// (ce que les variables CSS ne permettent pas)
+$bp-tablet: 600px;
+$bp-desktop: 1025px;
+
+:root {
+  // --- Couleurs ---
+  --color-bg: #f4f4f5;            // fond de page
+  --color-surface: #ffffff;       // fond des cartes
+  --color-text: #111111;          // texte principal
+  --color-text-muted: #5a5a5a;    // texte secondaire
+  --color-accent: #6ec1f0;        // bleu clair : boutons, lien actif
+  --color-accent-dark: #3a9bd9;   // bleu foncé : survol, focus
+  --color-accent-soft: rgba(110, 193, 240, 0.18); // fond du lien actif
+  --color-success: #3dbe7a;
+  --color-danger: #e5636b;
+
+  // --- Typographie ---
+  --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-regular: 400;
+  --font-bold: 700;
+  --font-black: 800;
+
+  --text-sm: 0.875rem;   // 14 px
+  --text-base: 1rem;     // 16 px
+  --text-lg: 1.25rem;    // 20 px
+  --text-xl: 1.75rem;    // 28 px
+
+  // --- Espacements (multiples de 4 px) ---
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+
+  // --- Formes ---
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.08);
+
+  // --- Mise en page ---
+  --content-max-width: 1200px;
+  --topbar-height: 64px;   // barre du haut (mobile, tablette)
+  --sidebar-width: 240px;  // menu latéral (desktop)
+}

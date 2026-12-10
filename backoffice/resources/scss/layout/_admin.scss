@@ -1,0 +1,160 @@
+// ==========================================================================
+// Mise en page du back-office : menu latéral + zone de contenu
+// Mobile et tablette : barre en haut, le menu s'ouvre avec le bouton ☰.
+// Desktop : menu fixe à gauche, toujours visible.
+// ==========================================================================
+
+@use '../abstracts/variables' as *;
+
+// --- Menu (sidebar) ------------------------------------------------------
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.sidebar__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 var(--space-3);
+}
+
+.sidebar__logo {
+  font-size: var(--text-lg);
+  font-weight: var(--font-black);
+  font-style: italic;
+}
+
+.sidebar__toggle {
+  display: flex;
+  padding: var(--space-2);
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// Liens + bloc utilisateur : cachés sur mobile tant que le menu est fermé
+.sidebar__menu {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-3) var(--space-4);
+
+  &.is-open {
+    display: flex;
+  }
+}
+
+.sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+  text-align: left;
+  border-radius: var(--radius-pill);
+
+  svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+  }
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    font-weight: var(--font-bold);
+    color: var(--color-accent-dark);
+    background-color: var(--color-accent-soft);
+  }
+}
+
+.sidebar__user {
+  padding: var(--space-3) var(--space-3) 0;
+  border-top: 1px solid var(--color-bg);
+}
+
+.sidebar__user-name {
+  font-weight: var(--font-bold);
+}
+
+.sidebar__user-email {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+// --- Contenu --------------------------------------------------------------
+.admin-content {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+.page-header {
+  margin-bottom: var(--space-4);
+}
+
+// --- Tablette ---------------------------------------------------------------
+@media (min-width: $bp-tablet) {
+  .admin-content {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+// --- Desktop : menu fixe à gauche -------------------------------------------
+@media (min-width: $bp-desktop) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    padding: var(--space-5) var(--space-3);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.06);
+  }
+
+  .sidebar__bar {
+    height: auto;
+    margin-bottom: var(--space-5);
+    padding: 0 var(--space-3);
+  }
+
+  .sidebar__logo {
+    font-size: var(--text-xl);
+  }
+
+  .sidebar__toggle {
+    display: none;
+  }
+
+  // Toujours visible ; le bloc utilisateur est poussé en bas
+  .sidebar__menu,
+  .sidebar__menu.is-open {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    padding: 0;
+  }
+
+  // Le contenu laisse la place du menu
+  .admin {
+    padding-left: var(--sidebar-width);
+  }
+}

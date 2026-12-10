@@ -1,0 +1,9 @@
+// ==========================================================================
+// DokoWorkout back-office - point d'entrée SCSS (compilé par Vite)
+// L'ordre compte : variables, puis base, puis mise en page et composants.
+// ==========================================================================
+
+@use 'abstracts/variables';
+@use 'base/base';
+@use 'layout/admin';
+@use 'components/card';
