@@ -32,8 +32,7 @@
                 </table>
             </div>
 
-            {{-- Pages suivantes / précédentes (vue de pagination sans Tailwind fournie par Laravel) --}}
-            {{ $logs->links('pagination::simple-default') }}
+            {{ $logs->links('partials.pagination') }}
         @endif
     </section>
 </x-app-layout>

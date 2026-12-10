@@ -33,6 +33,20 @@ class HistoryAndDashboardTest extends TestCase
             ->assertSee('95 %');
     }
 
+    public function test_the_history_is_paginated_by_20(): void
+    {
+        $user = $this->userWithHistory();
+        $workoutId = $user->workoutLogs()->value('workout_id');
+        for ($i = 0; $i < 20; $i++) {
+            $user->workoutLogs()->create(['workout_id' => $workoutId, 'performed_on' => '2026-11-01', 'duration_seconds' => 3600, 'completion' => 80]);
+        }
+
+        $this->actingAs($user)->get('/history')
+            ->assertOk()
+            ->assertSee('Page 1 sur 2')
+            ->assertSee('Suivant');
+    }
+
     public function test_i_cannot_see_the_session_of_someone_else(): void
     {
         $log = $this->userWithHistory()->workoutLogs()->first();
