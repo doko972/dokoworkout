@@ -55,4 +55,25 @@ class User extends Authenticatable
     {
         return $this->hasMany(WorkoutLog::class);
     }
+
+    // Comme dans la maquette : la séance qui suit, dans l'ordre du programme,
+    // la dernière séance réalisée (Tirage -> Poussée -> Jambes -> Tirage...)
+    public function nextWorkout(): ?Workout
+    {
+        $lastLog = $this->workoutLogs()->with('workout.program')->latest('performed_on')->latest('id')->first();
+        $program = $lastLog?->workout->program ?? $this->programs()->first();
+
+        if (! $program) {
+            return null;
+        }
+
+        $workouts = $program->workouts;
+        if (! $lastLog) {
+            return $workouts->first();
+        }
+
+        $index = $workouts->search(fn ($workout) => $workout->id === $lastLog->workout_id);
+
+        return $workouts->get(($index + 1) % $workouts->count());
+    }
 }
