@@ -1,0 +1,182 @@
+{
+  "user": {
+    "id": 1,
+    "name": "David",
+    "email": "david@exemple.fr"
+  },
+
+  "exercises": [
+    { "id": 1,  "name": "Soulevé de terre",                 "muscle_group": "tirage",  "type": "charge",         "skill_id": null },
+    { "id": 2,  "name": "Tractions",                        "muscle_group": "tirage",  "type": "poids_du_corps", "skill_id": 1 },
+    { "id": 3,  "name": "Rowing barre",                     "muscle_group": "tirage",  "type": "charge",         "skill_id": null },
+    { "id": 4,  "name": "Front lever",                      "muscle_group": "tirage",  "type": "poids_du_corps", "skill_id": 3 },
+    { "id": 5,  "name": "Curl biceps haltères",             "muscle_group": "tirage",  "type": "charge",         "skill_id": null },
+    { "id": 6,  "name": "Développé couché",                 "muscle_group": "poussee", "type": "charge",         "skill_id": null },
+    { "id": 7,  "name": "Dips",                             "muscle_group": "poussee", "type": "poids_du_corps", "skill_id": 2 },
+    { "id": 8,  "name": "Développé militaire",              "muscle_group": "poussee", "type": "charge",         "skill_id": null },
+    { "id": 9,  "name": "Pompes en équilibre",              "muscle_group": "poussee", "type": "poids_du_corps", "skill_id": 4 },
+    { "id": 10, "name": "Extensions triceps poulie",        "muscle_group": "poussee", "type": "charge",         "skill_id": null },
+    { "id": 11, "name": "Squat",                            "muscle_group": "jambes",  "type": "charge",         "skill_id": null },
+    { "id": 12, "name": "Pistol squat",                     "muscle_group": "jambes",  "type": "poids_du_corps", "skill_id": 5 },
+    { "id": 13, "name": "Fentes bulgares",                  "muscle_group": "jambes",  "type": "charge",         "skill_id": null },
+    { "id": 14, "name": "Soulevé de terre jambes tendues",  "muscle_group": "jambes",  "type": "charge",         "skill_id": null },
+    { "id": 15, "name": "Mollets debout",                   "muscle_group": "jambes",  "type": "charge",         "skill_id": null }
+  ],
+
+  "skills": [
+    {
+      "id": 1,
+      "name": "Traction",
+      "measure": "reps",
+      "levels": [
+        { "level": 1, "name": "Traction australienne", "target_sets": 3, "target_value": 10 },
+        { "level": 2, "name": "Traction négative",     "target_sets": 3, "target_value": 5 },
+        { "level": 3, "name": "Traction stricte",      "target_sets": 3, "target_value": 8 },
+        { "level": 4, "name": "Traction archer",       "target_sets": 3, "target_value": 5 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Dips",
+      "measure": "reps",
+      "levels": [
+        { "level": 1, "name": "Dips sur banc",        "target_sets": 3, "target_value": 12 },
+        { "level": 2, "name": "Dips négatifs",        "target_sets": 3, "target_value": 6 },
+        { "level": 3, "name": "Dips barres parallèles", "target_sets": 3, "target_value": 10 },
+        { "level": 4, "name": "Dips anneaux",         "target_sets": 3, "target_value": 8 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Front lever",
+      "measure": "seconds",
+      "levels": [
+        { "level": 1, "name": "Tuck front lever",          "target_sets": 3, "target_value": 15 },
+        { "level": 2, "name": "Advanced tuck front lever", "target_sets": 3, "target_value": 12 },
+        { "level": 3, "name": "Front lever une jambe",     "target_sets": 3, "target_value": 10 },
+        { "level": 4, "name": "Front lever complet",       "target_sets": 3, "target_value": 8 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Pompes en équilibre",
+      "measure": "reps",
+      "levels": [
+        { "level": 1, "name": "Pompes piquées",              "target_sets": 3, "target_value": 10 },
+        { "level": 2, "name": "Pompes piquées pieds surélevés", "target_sets": 3, "target_value": 8 },
+        { "level": 3, "name": "Pompes en équilibre contre le mur", "target_sets": 3, "target_value": 5 },
+        { "level": 4, "name": "Pompes en équilibre libres",  "target_sets": 3, "target_value": 3 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Pistol squat",
+      "measure": "reps",
+      "levels": [
+        { "level": 1, "name": "Squat profond",         "target_sets": 3, "target_value": 20 },
+        { "level": 2, "name": "Pistol squat assisté",  "target_sets": 3, "target_value": 8 },
+        { "level": 3, "name": "Pistol squat sur banc", "target_sets": 3, "target_value": 6 },
+        { "level": 4, "name": "Pistol squat complet",  "target_sets": 3, "target_value": 5 }
+      ]
+    }
+  ],
+
+  "program": {
+    "id": 1,
+    "name": "Tirage / Poussée / Jambes",
+    "workouts": [
+      {
+        "id": 1,
+        "name": "Tirage",
+        "exercises": [
+          { "exercise_id": 1, "order": 1, "sets": 4, "reps": 5,  "load_kg": 120, "rest_seconds": 180, "increment_type": "kg",      "increment_value": 5 },
+          { "exercise_id": 2, "order": 2, "sets": null, "reps": null, "load_kg": null, "rest_seconds": 120, "increment_type": null, "increment_value": null },
+          { "exercise_id": 3, "order": 3, "sets": 4, "reps": 8,  "load_kg": 60,  "rest_seconds": 120, "increment_type": "percent", "increment_value": 2.5 },
+          { "exercise_id": 4, "order": 4, "sets": null, "reps": null, "load_kg": null, "rest_seconds": 90,  "increment_type": null, "increment_value": null },
+          { "exercise_id": 5, "order": 5, "sets": 3, "reps": 10, "load_kg": 14,  "rest_seconds": 60,  "increment_type": "kg",      "increment_value": 1 }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Poussée",
+        "exercises": [
+          { "exercise_id": 6,  "order": 1, "sets": 4, "reps": 8,  "load_kg": 80, "rest_seconds": 150, "increment_type": "kg",      "increment_value": 2 },
+          { "exercise_id": 7,  "order": 2, "sets": null, "reps": null, "load_kg": null, "rest_seconds": 120, "increment_type": null, "increment_value": null },
+          { "exercise_id": 8,  "order": 3, "sets": 4, "reps": 8,  "load_kg": 45, "rest_seconds": 120, "increment_type": "percent", "increment_value": 2.5 },
+          { "exercise_id": 9,  "order": 4, "sets": null, "reps": null, "load_kg": null, "rest_seconds": 120, "increment_type": null, "increment_value": null },
+          { "exercise_id": 10, "order": 5, "sets": 3, "reps": 12, "load_kg": 25, "rest_seconds": 60,  "increment_type": "kg",      "increment_value": 2.5 }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Jambes",
+        "exercises": [
+          { "exercise_id": 11, "order": 1, "sets": 4, "reps": 6,  "load_kg": 100, "rest_seconds": 180, "increment_type": "percent", "increment_value": 2.5 },
+          { "exercise_id": 12, "order": 2, "sets": null, "reps": null, "load_kg": null, "rest_seconds": 90, "increment_type": null, "increment_value": null },
+          { "exercise_id": 13, "order": 3, "sets": 3, "reps": 10, "load_kg": 20,  "rest_seconds": 90,  "increment_type": "kg",      "increment_value": 2 },
+          { "exercise_id": 14, "order": 4, "sets": 3, "reps": 10, "load_kg": 70,  "rest_seconds": 120, "increment_type": "kg",      "increment_value": 2.5 },
+          { "exercise_id": 15, "order": 5, "sets": 4, "reps": 15, "load_kg": 60,  "rest_seconds": 60,  "increment_type": "percent", "increment_value": 5 }
+        ]
+      }
+    ]
+  },
+
+  "user_skill_levels": [
+    { "skill_id": 1, "current_level": 3 },
+    { "skill_id": 2, "current_level": 3 },
+    { "skill_id": 3, "current_level": 1 },
+    { "skill_id": 4, "current_level": 1 },
+    { "skill_id": 5, "current_level": 2 }
+  ],
+
+  "workout_logs": [
+    {
+      "id": 1,
+      "workout_id": 1,
+      "date": "2026-12-04",
+      "duration_seconds": 3600,
+      "completion": 95,
+      "sets": [
+        { "exercise_id": 1, "set_number": 1, "reps_done": 5, "load_kg": 115 },
+        { "exercise_id": 1, "set_number": 2, "reps_done": 5, "load_kg": 115 },
+        { "exercise_id": 1, "set_number": 3, "reps_done": 5, "load_kg": 115 },
+        { "exercise_id": 1, "set_number": 4, "reps_done": 5, "load_kg": 115 },
+        { "exercise_id": 2, "set_number": 1, "reps_done": 8, "load_kg": null },
+        { "exercise_id": 2, "set_number": 2, "reps_done": 7, "load_kg": null },
+        { "exercise_id": 2, "set_number": 3, "reps_done": 6, "load_kg": null }
+      ]
+    },
+    {
+      "id": 2,
+      "workout_id": 2,
+      "date": "2026-12-06",
+      "duration_seconds": 3420,
+      "completion": 92,
+      "sets": [
+        { "exercise_id": 6, "set_number": 1, "reps_done": 8, "load_kg": 78 },
+        { "exercise_id": 6, "set_number": 2, "reps_done": 8, "load_kg": 78 },
+        { "exercise_id": 6, "set_number": 3, "reps_done": 8, "load_kg": 78 },
+        { "exercise_id": 6, "set_number": 4, "reps_done": 8, "load_kg": 78 },
+        { "exercise_id": 7, "set_number": 1, "reps_done": 10, "load_kg": null },
+        { "exercise_id": 7, "set_number": 2, "reps_done": 9,  "load_kg": null },
+        { "exercise_id": 7, "set_number": 3, "reps_done": 8,  "load_kg": null }
+      ]
+    },
+    {
+      "id": 3,
+      "workout_id": 3,
+      "date": "2026-12-08",
+      "duration_seconds": 3900,
+      "completion": 88,
+      "sets": [
+        { "exercise_id": 11, "set_number": 1, "reps_done": 6, "load_kg": 100 },
+        { "exercise_id": 11, "set_number": 2, "reps_done": 6, "load_kg": 100 },
+        { "exercise_id": 11, "set_number": 3, "reps_done": 5, "load_kg": 100 },
+        { "exercise_id": 11, "set_number": 4, "reps_done": 4, "load_kg": 100 },
+        { "exercise_id": 12, "set_number": 1, "reps_done": 8, "load_kg": null },
+        { "exercise_id": 12, "set_number": 2, "reps_done": 6, "load_kg": null },
+        { "exercise_id": 12, "set_number": 3, "reps_done": 5, "load_kg": null }
+      ]
+    }
+  ]
+}
