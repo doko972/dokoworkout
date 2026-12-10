@@ -169,8 +169,13 @@
     padding: 0;
   }
 
-  // Le contenu laisse la place du menu
+  // Le contenu laisse la place du menu et se cale contre lui
+  // (centré, il laissait un grand vide à gauche sur les écrans larges)
   .admin {
     padding-left: var(--sidebar-width);
+  }
+
+  .admin-content {
+    margin-left: 0;
   }
 }
