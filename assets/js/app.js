@@ -5,23 +5,32 @@
    Changer le # ne recharge pas la page : on remplace juste le contenu de <main>.
    ========================================================================== */
 
+import { renderWelcome } from './views/welcome.js';
+import { renderLogin } from './views/login.js';
+import { renderRegister } from './views/register.js';
 import { renderDemo } from './views/demo.js';
 
 // Table des routes : adresse -> fonction qui renvoie le HTML de l'écran.
-// Les autres écrans seront ajoutés ici au fil des étapes.
+// fullscreen: true masque le menu (accueil, connexion, exercice en cours...).
 const routes = {
-  '/demo': renderDemo,
+  '/accueil': { render: renderWelcome, fullscreen: true },
+  '/connexion': { render: renderLogin, fullscreen: true },
+  '/inscription': { render: renderRegister, fullscreen: true },
+  '/demo': { render: renderDemo },
 };
 
-const DEFAULT_ROUTE = '/demo';
+const DEFAULT_ROUTE = '/accueil';
 
 function router() {
   // "#/demo" -> "/demo" (route par défaut si l'adresse n'a pas de #)
   const path = location.hash.slice(1) || DEFAULT_ROUTE;
 
   // Route inconnue (écran pas encore créé) -> écran par défaut
-  const render = routes[path] || routes[DEFAULT_ROUTE];
-  document.getElementById('app').innerHTML = render();
+  const route = routes[path] || routes[DEFAULT_ROUTE];
+  document.getElementById('app').innerHTML = route.render();
+
+  // La classe is-fullscreen sur <body> cache le menu (voir layout.css)
+  document.body.classList.toggle('is-fullscreen', route.fullscreen === true);
 
   // Met en surbrillance le lien du menu correspondant à l'écran affiché
   document.querySelectorAll('.nav__link').forEach((link) => {
@@ -30,6 +39,16 @@ function router() {
 
   window.scrollTo(0, 0);
 }
+
+// Formulaires de la maquette : rien n'est envoyé, on va simplement à l'écran
+// indiqué par l'attribut data-redirect du <form>.
+document.addEventListener('submit', (event) => {
+  const target = event.target.dataset.redirect;
+  if (target) {
+    event.preventDefault();
+    location.hash = target;
+  }
+});
 
 // Relance le routeur à chaque changement de # et au premier chargement
 window.addEventListener('hashchange', router);

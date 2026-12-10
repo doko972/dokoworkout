@@ -89,6 +89,53 @@
   font-weight: var(--font-bold);
 }
 
+/* --- Écrans plein écran (accueil, connexion, inscription...) ----------- */
+/* La classe is-fullscreen est ajoutée sur <body> par le routeur */
+.is-fullscreen .nav {
+  display: none;
+}
+
+.is-fullscreen .content {
+  padding-bottom: var(--space-4);
+}
+
+/* Écran qui occupe toute la hauteur, contenu en colonne */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 480px;
+  min-height: calc(100vh - 2 * var(--space-4));
+  margin: 0 auto;
+}
+
+/* Accueil : visuel en haut, texte au milieu, boutons en bas */
+.screen--welcome {
+  justify-content: space-between;
+  text-align: center;
+}
+
+.welcome__visual {
+  width: min(100%, 360px);
+  margin: var(--space-4) auto 0;
+}
+
+.welcome__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Connexion / inscription */
+.screen--auth {
+  justify-content: center;
+}
+
+.screen__footer {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 /* --- Tablette : 600px et plus ------------------------------------------- */
 @media (min-width: 600px) {
   .content {
@@ -139,8 +186,8 @@
   }
 
   /* La page laisse la place du menu à gauche, le contenu reste centré
-     dans l'espace restant */
-  body {
+     dans l'espace restant (sauf en plein écran, sans menu) */
+  body:not(.is-fullscreen) {
     padding-left: var(--sidebar-width);
   }
 
