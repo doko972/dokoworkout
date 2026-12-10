@@ -11,7 +11,7 @@ export function renderLogin() {
       <h1 class="logo">DokoWorkout</h1>
       <h2>Connexion</h2>
 
-      <form class="stack" data-redirect="/demo">
+      <form class="stack" data-redirect="/seances">
         <div class="field">
           <label class="field__label" for="login-email">E-mail</label>
           <input class="field__input" id="login-email" type="email" autocomplete="email" placeholder="david@exemple.fr">

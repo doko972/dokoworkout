@@ -236,3 +236,42 @@
   height: 14px;
   background-color: var(--color-accent);
 }
+
+/* --- Carte mise en avant (prochaine séance) ------------------------------ */
+.hero-card__media {
+  height: 180px;
+}
+
+.hero-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+/* Sur grand écran : image à gauche, texte à droite */
+@media (min-width: 600px) {
+  .hero-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero-card__media {
+    height: auto;
+    min-height: 220px;
+  }
+
+  .hero-card__body {
+    justify-content: center;
+  }
+}
+
+/* --- Date au-dessus d'un titre de page ----------------------------------- */
+.page-date {
+  color: var(--color-text-muted);
+}
+
+/* "jeudi 10 décembre" -> "Jeudi 10 décembre" */
+.page-date::first-letter {
+  text-transform: uppercase;
+}

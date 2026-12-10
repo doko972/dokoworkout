@@ -8,7 +8,9 @@
 import { renderWelcome } from './views/welcome.js';
 import { renderLogin } from './views/login.js';
 import { renderRegister } from './views/register.js';
+import { renderDashboard } from './views/dashboard.js';
 import { renderDemo } from './views/demo.js';
+import { loadData } from './data.js';
 
 // Table des routes : adresse -> fonction qui renvoie le HTML de l'écran.
 // fullscreen: true masque le menu (accueil, connexion, exercice en cours...).
@@ -16,6 +18,7 @@ const routes = {
   '/accueil': { render: renderWelcome, fullscreen: true },
   '/connexion': { render: renderLogin, fullscreen: true },
   '/inscription': { render: renderRegister, fullscreen: true },
+  '/seances': { render: renderDashboard },
   '/demo': { render: renderDemo },
 };
 
@@ -49,6 +52,9 @@ document.addEventListener('submit', (event) => {
     location.hash = target;
   }
 });
+
+// On attend que db.json soit chargé avant d'afficher le premier écran
+await loadData();
 
 // Relance le routeur à chaque changement de # et au premier chargement
 window.addEventListener('hashchange', router);

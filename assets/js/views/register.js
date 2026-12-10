@@ -10,7 +10,7 @@ export function renderRegister() {
       <h1 class="logo">DokoWorkout</h1>
       <h2>Inscription</h2>
 
-      <form class="stack" data-redirect="/demo">
+      <form class="stack" data-redirect="/seances">
         <div class="field">
           <label class="field__label" for="register-name">Nom</label>
           <input class="field__input" id="register-name" type="text" autocomplete="name" placeholder="David">
