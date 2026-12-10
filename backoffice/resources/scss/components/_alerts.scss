@@ -1,0 +1,14 @@
+// ==========================================================================
+// Messages d'information (ex. lien de réinitialisation envoyé)
+// ==========================================================================
+
+.alert {
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  border-radius: 14px;
+}
+
+.alert--success {
+  color: var(--color-success-text);
+  background-color: rgba(61, 190, 122, 0.12);
+}

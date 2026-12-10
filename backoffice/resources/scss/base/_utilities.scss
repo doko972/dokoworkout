@@ -1,0 +1,37 @@
+// ==========================================================================
+// Petites classes réutilisables
+// ==========================================================================
+
+// Empilement vertical avec un espace régulier
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+// Colonne plus étroite (formulaires lisibles sur grand écran)
+.narrow {
+  max-width: 720px;
+}
+
+.text-muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+// Lien texte (aussi utilisé sur des <button>)
+.link {
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--color-accent-dark);
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+// Bloque le défilement de la page quand une fenêtre modale est ouverte
+.has-modal {
+  overflow: hidden;
+}

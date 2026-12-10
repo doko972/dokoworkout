@@ -1,0 +1,52 @@
+// ==========================================================================
+// Boutons en pilule, comme dans la maquette
+// ==========================================================================
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  font-weight: var(--font-bold);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.15s, color 0.15s;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+// Action principale : bleu clair, texte noir (meilleur contraste que du blanc)
+.btn--primary {
+  color: var(--color-text);
+  background-color: var(--color-accent);
+
+  &:hover {
+    background-color: var(--color-accent-dark);
+  }
+}
+
+// Action secondaire : contour
+.btn--secondary {
+  color: var(--color-text);
+  background-color: transparent;
+  border-color: var(--color-text);
+
+  &:hover {
+    background-color: var(--color-bg);
+  }
+}
+
+// Action irréversible (suppression)
+.btn--danger {
+  color: var(--color-on-danger);
+  background-color: var(--color-danger);
+
+  &:hover {
+    filter: brightness(0.9);
+  }
+}
