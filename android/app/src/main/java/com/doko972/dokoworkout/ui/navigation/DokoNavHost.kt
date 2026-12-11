@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
@@ -80,9 +81,10 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                 MaxesScreen(onDone = { navController.goHome() })
             }
             composable(Routes.HOME) {
-                Placeholder("Accueil") {
-                    PrimaryButton("Voir la séance 1", onClick = { navController.navigate(Routes.workout(1)) })
-                }
+                HomeScreen(
+                    onOpenWorkout = { id -> navController.navigate(Routes.workout(id)) },
+                    onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
+                )
             }
             composable(Routes.SKILLS) { Placeholder("Skills") }
             composable(Routes.PROFILE) {

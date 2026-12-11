@@ -1,0 +1,61 @@
+package com.doko972.dokoworkout.data.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+// Séance avec l'objectif du jour de chaque exercice
+// (backoffice/app/Http/Resources/WorkoutResource.php et WorkoutLineResource.php)
+@Serializable
+data class Workout(
+    val id: Int,
+    @SerialName("program_id") val programId: Int,
+    val name: String,
+    val position: Int,
+    val lines: List<WorkoutLine>,
+)
+
+@Serializable
+data class WorkoutLine(
+    val id: Int,
+    val position: Int,
+    val exercise: Exercise,
+    val target: Target,
+    @SerialName("rest_seconds") val restSeconds: Int,
+    @SerialName("increment_type") val incrementType: String? = null,     // "kg" ou "percent"
+    @SerialName("increment_value") val incrementValue: Double? = null,
+)
+
+@Serializable
+data class Exercise(
+    val id: Int,
+    val name: String,
+    val type: String,                                          // "charge" ou "poids_du_corps"
+    @SerialName("muscle_group") val muscleGroup: String,
+)
+
+// Objectif : séries × valeur (répétitions ou secondes), charge pour un exercice à charge,
+// niveau du skill pour un exercice au poids du corps
+@Serializable
+data class Target(
+    val sets: Int,
+    val value: Int,
+    val measure: String,                                       // "reps" ou "seconds"
+    @SerialName("load_kg") val loadKg: Double? = null,
+    val level: SkillLevelRef? = null,
+)
+
+@Serializable
+data class SkillLevelRef(val level: Int, val name: String)
+
+// Séance réalisée, telle que listée par GET /api/history
+@Serializable
+data class WorkoutLog(
+    val id: Int,
+    val workout: WorkoutRef,
+    @SerialName("performed_on") val performedOn: String,      // "2026-12-04"
+    @SerialName("duration_seconds") val durationSeconds: Int,
+    val completion: Int,                                       // pourcentage
+)
+
+@Serializable
+data class WorkoutRef(val id: Int, val name: String)

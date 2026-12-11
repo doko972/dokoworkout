@@ -8,6 +8,9 @@ import com.doko972.dokoworkout.data.model.MaxPerformance
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.User
+import com.doko972.dokoworkout.data.model.Workout
+import com.doko972.dokoworkout.data.model.WorkoutLog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -33,6 +36,14 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore) {
         runCatching { api.logout() }
         tokenStore.clear()
     }
+
+    suspend fun me(): User = api.me().data
+
+    suspend fun programs(): List<Program> = api.programs().data
+
+    suspend fun nextWorkout(): Workout? = api.nextWorkout().data
+
+    suspend fun history(): List<WorkoutLog> = api.history().data
 
     suspend fun programTemplates(): List<Program> = api.programTemplates().data
 

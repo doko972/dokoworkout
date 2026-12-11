@@ -7,6 +7,9 @@ import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.User
+import com.doko972.dokoworkout.data.model.Workout
+import com.doko972.dokoworkout.data.model.WorkoutLog
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -26,6 +29,20 @@ interface DokoApi {
     // Réponse vide (204) : Response<Unit> évite à Retrofit de chercher du JSON
     @POST("logout")
     suspend fun logout(): Response<Unit>
+
+    @GET("user")
+    suspend fun me(): DataResponse<User>
+
+    @GET("programs")
+    suspend fun programs(): DataResponse<List<Program>>
+
+    // data = null si le compte n'a aucun programme
+    @GET("workouts/next")
+    suspend fun nextWorkout(): DataResponse<Workout?>
+
+    // 20 séances les plus récentes (première page)
+    @GET("history")
+    suspend fun history(): DataResponse<List<WorkoutLog>>
 
     @GET("program-templates")
     suspend fun programTemplates(): DataResponse<List<Program>>
