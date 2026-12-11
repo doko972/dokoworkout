@@ -87,7 +87,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
             composable(Routes.SKILLS) { Placeholder("Skills") }
             composable(Routes.PROFILE) {
                 Placeholder("Profil") {
-                    // Provisoires jusqu'au vrai écran Profil (étape 13)
+                    // Provisoires jusqu'au vrai écran Profil (étape 14)
                     PrimaryButton("Changer de programme", onClick = { navController.navigate(Routes.CHOOSE_PROGRAM) })
                     PrimaryButton("Mes max", onClick = { navController.navigate(Routes.MAXES) })
                     PrimaryButton("Se déconnecter", onClick = {
