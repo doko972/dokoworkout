@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\WorkoutLogSet;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 // Record et dernière performance d'un compte, calculés depuis son historique.
 // Règle de la maquette : la meilleure série est celle avec la plus grosse charge
@@ -47,7 +48,8 @@ class PerformanceService
         return $this->setsOf($user)->with('exercise')->get()
             ->groupBy('exercise_id')
             ->map(fn ($sets) => ['exercise' => $sets->first()->exercise] + $this->format($this->best($sets)))
-            ->sortBy(fn ($record) => $record['exercise']->name)
+            // Str::ascii : « Développé » trié comme « Developpe » (sinon le « é » passe après le « i »)
+            ->sortBy(fn ($record) => Str::lower(Str::ascii($record['exercise']->name)))
             ->values();
     }
 
