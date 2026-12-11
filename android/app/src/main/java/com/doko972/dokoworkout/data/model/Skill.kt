@@ -9,6 +9,7 @@ data class Skill(
     val id: Int,
     val name: String,
     val measure: String,                                       // "reps" ou "seconds"
+    @SerialName("image_url") val imageUrl: String? = null,     // null : zone grise
     @SerialName("current_level") val currentLevel: Int,
     val levels: List<SkillLevel>,
 )

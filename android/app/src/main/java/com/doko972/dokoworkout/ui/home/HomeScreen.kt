@@ -55,7 +55,7 @@ fun HomeScreen(
                 PrimaryButton("Choisir un programme", onClick = onChooseProgram, modifier = Modifier.padding(top = 16.dp))
             }
         } else {
-            DokoCard {
+            DokoCard(withImage = true, imageUrl = next.imageUrl) {
                 Text(next.name, style = MaterialTheme.typography.titleLarge)
                 Text(
                     "${next.lines.size} exercices · ${lastTimeText(state.lastLogs[next.id])}",
@@ -69,7 +69,7 @@ fun HomeScreen(
             Text("Mes séances", style = MaterialTheme.typography.titleMedium)
             state.workouts.forEach { workout ->
                 val log = state.lastLogs[workout.id]
-                DokoCard(modifier = Modifier.clickable { onOpenWorkout(workout.id) }) {
+                DokoCard(modifier = Modifier.clickable { onOpenWorkout(workout.id) }, withImage = true, imageUrl = workout.imageUrl) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(workout.name, style = MaterialTheme.typography.titleMedium)

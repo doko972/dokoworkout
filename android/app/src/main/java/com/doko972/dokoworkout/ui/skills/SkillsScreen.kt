@@ -55,7 +55,7 @@ fun SkillsScreen(viewModel: SkillsViewModel = viewModel(factory = SkillsViewMode
 private fun SkillCard(skill: Skill, opened: Boolean, onClick: () -> Unit) {
     val current = skill.levels.find { it.level == skill.currentLevel }
 
-    DokoCard(modifier = Modifier.clickable(onClick = onClick)) {
+    DokoCard(modifier = Modifier.clickable(onClick = onClick), withImage = true, imageUrl = skill.imageUrl) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(skill.name, style = MaterialTheme.typography.titleMedium)

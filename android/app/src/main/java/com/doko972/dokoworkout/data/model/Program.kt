@@ -5,10 +5,20 @@ import kotlinx.serialization.Serializable
 
 // Programme et liste de ses séances (backoffice/app/Http/Resources/ProgramResource.php)
 @Serializable
-data class Program(val id: Int, val name: String, val workouts: List<WorkoutSummary>)
+data class Program(
+    val id: Int,
+    val name: String,
+    @SerialName("image_url") val imageUrl: String? = null,   // null : zone grise
+    val workouts: List<WorkoutSummary>,
+)
 
 @Serializable
-data class WorkoutSummary(val id: Int, val name: String, val position: Int)
+data class WorkoutSummary(
+    val id: Int,
+    val name: String,
+    val position: Int,
+    @SerialName("image_url") val imageUrl: String? = null,
+)
 
 // Une ligne de GET /api/maxes : exercice à charge du programme actif et max connu (null si jamais saisi)
 @Serializable

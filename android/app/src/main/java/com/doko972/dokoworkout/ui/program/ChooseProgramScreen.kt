@@ -43,7 +43,7 @@ fun ChooseProgramScreen(
         } else {
             ErrorText(state.error)   // échec du choix : la liste reste affichée
             state.templates.forEach { program ->
-                DokoCard {
+                DokoCard(withImage = true, imageUrl = program.imageUrl) {
                     Text(program.name, style = MaterialTheme.typography.titleMedium)
                     Text(
                         program.workouts.joinToString(" · ") { it.name },   // ex. "Tirage · Poussée · Jambes"

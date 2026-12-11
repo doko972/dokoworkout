@@ -71,7 +71,7 @@ private fun ExerciseCard(line: WorkoutLine) {
         )
     }
 
-    DokoCard {
+    DokoCard(withImage = true, imageUrl = line.exercise.imageUrl) {
         Text(line.exercise.name, style = MaterialTheme.typography.titleMedium)
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 4.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

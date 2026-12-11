@@ -11,15 +11,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-// Carte blanche arrondie avec une ombre légère, comme .card dans la maquette
+// Carte blanche arrondie avec une ombre légère, comme .card dans la maquette.
+// withImage = true : image 16:9 bord à bord en haut de la carte (zone grise si imageUrl est null)
 @Composable
-fun DokoCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun DokoCard(
+    modifier: Modifier = Modifier,
+    withImage: Boolean = false,
+    imageUrl: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
+        if (withImage) DokoImage(imageUrl)   // la forme arrondie de la carte rogne ses coins
         Column(modifier = Modifier.padding(24.dp), content = content)
     }
 }

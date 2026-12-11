@@ -11,6 +11,7 @@ data class Workout(
     @SerialName("program_id") val programId: Int,
     val name: String,
     val position: Int,
+    @SerialName("image_url") val imageUrl: String? = null,   // null : zone grise
     val lines: List<WorkoutLine>,
 )
 
@@ -31,6 +32,7 @@ data class Exercise(
     val name: String,
     val type: String,                                          // "charge" ou "poids_du_corps"
     @SerialName("muscle_group") val muscleGroup: String,
+    @SerialName("image_url") val imageUrl: String? = null,
 )
 
 // Objectif : séries × valeur (répétitions ou secondes), charge pour un exercice à charge,
