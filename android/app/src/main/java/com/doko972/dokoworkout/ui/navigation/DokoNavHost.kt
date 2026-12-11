@@ -8,13 +8,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -23,17 +22,25 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.doko972.dokoworkout.BuildConfig
 import com.doko972.dokoworkout.DokoApp
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.login.LoginScreen
+import com.doko972.dokoworkout.ui.register.RegisterScreen
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
-import java.io.IOException
 
 // Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
-// Les écrans sont provisoires (Placeholder) : chacun sera remplacé par le vrai écran à son étape.
+// Les écrans encore provisoires (Placeholder) seront remplacés un par un aux étapes suivantes.
 @Composable
 fun DokoNavHost(navController: NavHostController = rememberNavController()) {
+    val repository = (LocalContext.current.applicationContext as DokoApp).container.repository
+    val scope = rememberCoroutineScope()
+
+    // Lecture du jeton enregistré : null tant qu'elle n'est pas finie (une fraction de seconde)
+    val isLoggedIn by repository.isLoggedIn.collectAsState(initial = null)
+    val loggedIn = isLoggedIn ?: return
+    // Premier écran choisi une seule fois, au lancement : Accueil si un jeton existe, sinon Connexion
+    val startDestination = remember { if (loggedIn) Routes.HOME else Routes.LOGIN }
+
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -46,17 +53,20 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.LOGIN,   // à l'étape 8 : HOME si un jeton est déjà enregistré
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Routes.LOGIN) {
-                Placeholder("Connexion") {
-                    ApiTest()   // provisoire (étape 5) : retiré à l'étape 8
-                    PrimaryButton("Se connecter", onClick = {
-                        // Connexion réussie : Accueil, et la connexion sort de l'historique (Retour ne la réaffiche pas)
-                        navController.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
-                    })
-                }
+                LoginScreen(
+                    onLoggedIn = { navController.goHome() },
+                    onGoToRegister = { navController.navigate(Routes.REGISTER) },
+                )
+            }
+            composable(Routes.REGISTER) {
+                RegisterScreen(
+                    onRegistered = { navController.goHome() },   // étape 9 : Choix du programme puis Mes max
+                    onGoToLogin = { navController.popBackStack() },
+                )
             }
             composable(Routes.HOME) {
                 Placeholder("Accueil") {
@@ -67,8 +77,11 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
             composable(Routes.PROFILE) {
                 Placeholder("Profil") {
                     PrimaryButton("Se déconnecter", onClick = {
-                        // Retour à la connexion en vidant tout l'historique
-                        navController.navigate(Routes.LOGIN) { popUpTo(0) }
+                        scope.launch {
+                            repository.logout()
+                            // Retour à la connexion en vidant tout l'historique
+                            navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+                        }
                     })
                 }
             }
@@ -85,6 +98,11 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     }
 }
 
+// Connecté : Accueil, en retirant Connexion et Inscription de l'historique (Retour ne les réaffiche pas)
+private fun NavHostController.goHome() {
+    navigate(Routes.HOME) { popUpTo(graph.id) { inclusive = true } }
+}
+
 // Changement d'onglet : Accueil reste à la base de l'historique (Retour depuis Skills ramène à Accueil),
 // un seul exemplaire de chaque onglet, et son état (défilement...) est mémorisé quand on en change
 private fun NavHostController.navigateToTab(route: String) {
@@ -93,29 +111,6 @@ private fun NavHostController.navigateToTab(route: String) {
         launchSingleTop = true
         restoreState = true
     }
-}
-
-// Provisoire : vérifie que le téléphone joint l'API. Sans jeton, GET /api/user doit répondre 401.
-@Composable
-private fun ApiTest() {
-    val api = (LocalContext.current.applicationContext as DokoApp).container.api
-    val scope = rememberCoroutineScope()
-    var result by remember { mutableStateOf("Adresse : ${BuildConfig.API_BASE_URL}") }
-
-    Text(result, style = MaterialTheme.typography.bodyMedium)
-    PrimaryButton("Tester l'API", onClick = {
-        result = "Appel en cours…"
-        scope.launch {
-            result = try {
-                api.me()
-                "Réponse inattendue : connecté sans jeton ?"
-            } catch (e: HttpException) {
-                if (e.code() == 401) "API joignable (401 = pas encore connecté, c'est normal)" else "API joignable mais erreur ${e.code()}"
-            } catch (e: IOException) {
-                "API injoignable : ${e.message}"
-            }
-        }
-    })
 }
 
 // Écran provisoire : un titre et éventuellement des boutons pour tester le parcours
