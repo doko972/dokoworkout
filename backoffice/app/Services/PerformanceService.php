@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use App\Models\WorkoutLogSet;
+use Illuminate\Support\Collection;
+
+// Record et dernière performance d'un compte, calculés depuis son historique.
+// Règle de la maquette : la meilleure série est celle avec la plus grosse charge
+// (à égalité, le plus de répétitions) ; au poids du corps, celle avec le plus de répétitions.
+class PerformanceService
+{
+    // Meilleure série sur un exercice, ou null s'il n'a jamais été fait
+    public function record(User $user, int $exerciseId): ?array
+    {
+        $best = $this->best($this->setsOf($user)->where('exercise_id', $exerciseId)->get());
+
+        return $best ? $this->format($best) : null;
+    }
+
+    // Séries faites sur cet exercice lors de la dernière séance qui le contenait
+    public function last(User $user, int $exerciseId): ?array
+    {
+        $log = $user->workoutLogs()
+            ->whereHas('sets', fn ($query) => $query->where('exercise_id', $exerciseId))
+            ->orderByDesc('performed_on')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($log === null) {
+            return null;
+        }
+
+        return [
+            'performed_on' => $log->performed_on->toDateString(),
+            'sets' => $log->sets()->where('exercise_id', $exerciseId)->get()->map(fn ($set) => [
+                'reps' => $set->reps_done,
+                'load_kg' => $set->load_kg === null ? null : (float) $set->load_kg,
+            ]),
+        ];
+    }
+
+    // Records de tous les exercices déjà faits, triés par nom d'exercice (écran Profil)
+    public function records(User $user): Collection
+    {
+        return $this->setsOf($user)->with('exercise')->get()
+            ->groupBy('exercise_id')
+            ->map(fn ($sets) => ['exercise' => $sets->first()->exercise] + $this->format($this->best($sets)))
+            ->sortBy(fn ($record) => $record['exercise']->name)
+            ->values();
+    }
+
+    // Séries du compte (avec la date de leur séance)
+    private function setsOf(User $user)
+    {
+        return WorkoutLogSet::with('workoutLog')
+            ->whereHas('workoutLog', fn ($query) => $query->where('user_id', $user->id));
+    }
+
+    private function best(Collection $sets): ?WorkoutLogSet
+    {
+        return $sets->sortByDesc(fn ($set) => [$set->load_kg === null ? -1 : (float) $set->load_kg, $set->reps_done])->first();
+    }
+
+    private function format(WorkoutLogSet $set): array
+    {
+        return [
+            'load_kg' => $set->load_kg === null ? null : (float) $set->load_kg,
+            'reps' => $set->reps_done,
+            'performed_on' => $set->workoutLog->performed_on->toDateString(),
+        ];
+    }
+}

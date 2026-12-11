@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +15,7 @@ class SkillResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'measure' => $this->measure,
+            'image_url' => ImageStorage::url($this->image_path),
             'current_level' => $request->user()->skillLevels->firstWhere('skill_id', $this->id)?->current_level ?? 1,
             'levels' => $this->levels->map(fn ($level) => [
                 'level' => $level->level,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,7 @@ class WorkoutResource extends JsonResource
             'program_id' => $this->program_id,
             'name' => $this->name,
             'position' => $this->position,
+            'image_url' => ImageStorage::url($this->image_path),
             'lines' => WorkoutLineResource::collection($this->lines),
         ];
     }

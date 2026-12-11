@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\ProgramTemplateController;
+use App\Http\Controllers\Api\RecordController;
 use App\Http\Controllers\Api\SkillController;
 use App\Http\Controllers\Api\UserMaxController;
 use App\Http\Controllers\Api\WorkoutController;
@@ -31,4 +32,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/history', [WorkoutLogController::class, 'index']);
     Route::get('/history/{workoutLog}', [WorkoutLogController::class, 'show']);
     Route::get('/skills', [SkillController::class, 'index']);
+    Route::get('/records', [RecordController::class, 'index']);
 });

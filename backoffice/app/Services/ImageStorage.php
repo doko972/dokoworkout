@@ -13,6 +13,13 @@ class ImageStorage
 {
     private const TABLES = ['exercises', 'skills', 'workouts', 'programs'];
 
+    // Adresse complète de l'image pour l'API (null si pas d'image). asset() reprend
+    // l'adresse utilisée par l'appelant : l'IP du PC quand c'est le téléphone.
+    public static function url(?string $path): ?string
+    {
+        return $path === null ? null : asset('storage/'.$path);
+    }
+
     // Chemin à enregistrer après le formulaire : nouveau fichier, aucun (case cochée) ou inchangé
     public function pathFrom(Request $request, ?string $currentPath, string $folder): ?string
     {
