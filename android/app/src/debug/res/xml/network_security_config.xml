@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version de développement (debug, lancée depuis Android Studio) : remplace celle de main
+     et autorise le http non chiffré, pour joindre "php artisan serve" sur le PC -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
