@@ -43,6 +43,8 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore) {
 
     suspend fun nextWorkout(): Workout? = api.nextWorkout().data
 
+    suspend fun workout(workoutId: Int): Workout = api.workout(workoutId).data
+
     suspend fun history(): List<WorkoutLog> = api.history().data
 
     suspend fun programTemplates(): List<Program> = api.programTemplates().data

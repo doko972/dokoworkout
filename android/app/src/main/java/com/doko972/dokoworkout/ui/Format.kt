@@ -14,3 +14,21 @@ fun todayText(): String = LocalDate.now().format(todayFormat)
 
 // "2026-12-04" -> "4 déc."
 fun shortDate(isoDate: String): String = LocalDate.parse(isoDate).format(shortDateFormat)
+
+// 96.0 -> "96" ; 82.5 -> "82,5"
+fun formatNumber(value: Double): String =
+    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString().replace('.', ',')
+
+// 150 -> "2 min 30", 120 -> "2 min", 45 -> "45 s"
+fun formatRest(seconds: Int): String {
+    val min = seconds / 60
+    val sec = seconds % 60
+    return when {
+        min == 0 -> "$sec s"
+        sec == 0 -> "$min min"
+        else -> "$min min $sec"
+    }
+}
+
+// Valeur d'une série selon la mesure : 8 -> "8" ; 15 secondes -> "15 s"
+fun formatValue(value: Int, measure: String): String = if (measure == "seconds") "$value s" else "$value"

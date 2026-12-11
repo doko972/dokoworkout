@@ -1,0 +1,53 @@
+package com.doko972.dokoworkout.ui.exercise
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.doko972.dokoworkout.data.ActiveSession
+import com.doko972.dokoworkout.data.SessionStore
+import com.doko972.dokoworkout.ui.sessionStore
+
+private const val LOAD_STEP = 0.5   // pas du bouton − / + de la charge, en kg
+
+// Saisie de l'exercice en cours. Les séries validées sont rangées dans la séance en mémoire.
+class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
+    // null si l'app a été fermée par Android pendant la séance (la séance en mémoire est perdue)
+    val session: ActiveSession? = sessionStore.current
+
+    var reps by mutableIntStateOf(0)
+        private set
+    var load by mutableStateOf<Double?>(null)   // null = exercice au poids du corps
+        private set
+
+    init {
+        resetInputs()
+    }
+
+    // Valeurs de départ des − / + : la série précédente si elle existe, sinon l'objectif
+    private fun resetInputs() {
+        val session = session ?: return
+        val line = session.line
+        val previous = session.setsDone(line.exercise.id).lastOrNull()
+        reps = previous?.repsDone ?: line.target.value
+        load = previous?.loadKg ?: line.target.loadKg
+    }
+
+    fun changeReps(delta: Int) { reps = (reps + delta).coerceAtLeast(0) }
+
+    fun changeLoad(delta: Int) { load = load?.let { (it + delta * LOAD_STEP).coerceAtLeast(0.0) } }
+
+    fun validateSet() { session?.recordSet(reps, load) }
+
+    fun nextExercise() {
+        session?.nextExercise()
+        resetInputs()
+    }
+
+    companion object {
+        val Factory = viewModelFactory { initializer { ExerciseViewModel(sessionStore()) } }
+    }
+}

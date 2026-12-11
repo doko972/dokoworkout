@@ -24,18 +24,22 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
+import com.doko972.dokoworkout.ui.workout.WorkoutScreen
 import kotlinx.coroutines.launch
 
 // Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
 // Les écrans encore provisoires (Placeholder) seront remplacés un par un aux étapes suivantes.
 @Composable
 fun DokoNavHost(navController: NavHostController = rememberNavController()) {
-    val repository = (LocalContext.current.applicationContext as DokoApp).container.repository
+    val container = (LocalContext.current.applicationContext as DokoApp).container
+    val repository = container.repository
+    val sessionStore = container.sessionStore
     val scope = rememberCoroutineScope()
 
     // Lecture du jeton enregistré : null tant qu'elle n'est pas finie (une fraction de seconde)
@@ -101,18 +105,36 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     })
                 }
             }
-            composable(
-                Routes.WORKOUT,
-                arguments = listOf(navArgument("workoutId") { type = NavType.IntType }),
-            ) { entry ->
-                val workoutId = entry.arguments?.getInt("workoutId")
-                Placeholder("Séance n° $workoutId") {
-                    PrimaryButton("Retour", onClick = { navController.popBackStack() })
+            composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
+                WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
+            }
+            composable(Routes.EXERCISE, arguments = listOf(workoutIdArgument)) { entry ->
+                val workoutId = entry.arguments?.getInt("workoutId") ?: 0
+                ExerciseScreen(
+                    onClose = { navController.popBackStack() },   // retour à la séance, les séries restent en mémoire
+                    onFinish = {
+                        // Fin de séance à la place de l'exercice : Retour ne rouvre pas une séance terminée
+                        navController.navigate(Routes.summary(workoutId)) { popUpTo(Routes.EXERCISE) { inclusive = true } }
+                    },
+                )
+            }
+            composable(Routes.SUMMARY, arguments = listOf(workoutIdArgument)) {
+                // Provisoire : le vrai écran (envoi à l'API, progression) arrive à l'étape 13
+                val session = sessionStore.current
+                Placeholder("Séance terminée") {
+                    Text("${session?.sets?.size ?: 0} séries enregistrées en mémoire (envoi à l'API à l'étape 13).")
+                    PrimaryButton("Retour à l'accueil", onClick = {
+                        sessionStore.clear()
+                        navController.goHome()
+                    })
                 }
             }
         }
     }
 }
+
+// Paramètre {workoutId} des routes de séance, converti en nombre entier
+private val workoutIdArgument = navArgument("workoutId") { type = NavType.IntType }
 
 // Vers Accueil en vidant l'historique : Retour ne réaffiche ni Connexion, ni Inscription, ni Mes max
 private fun NavHostController.goHome() {

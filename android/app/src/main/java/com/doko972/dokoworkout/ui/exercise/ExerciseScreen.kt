@@ -1,0 +1,137 @@
+package com.doko972.dokoworkout.ui.exercise
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doko972.dokoworkout.ui.components.Badge
+import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.formatNumber
+import com.doko972.dokoworkout.ui.formatValue
+import com.doko972.dokoworkout.ui.theme.Black
+import com.doko972.dokoworkout.ui.theme.Dark
+import com.doko972.dokoworkout.ui.theme.OnDark
+import com.doko972.dokoworkout.ui.theme.Success
+
+private val Muted = OnDark.copy(alpha = 0.65f)   // texte secondaire sur fond sombre
+
+// Exercice en cours, plein écran sombre (exercise.js) : objectif, saisie, validation des séries
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ExerciseScreen(
+    onClose: () -> Unit,
+    onFinish: () -> Unit,
+    viewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory),
+) {
+    val session = viewModel.session
+    if (session == null) {
+        Column(modifier = Modifier.fillMaxSize().background(Dark).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Aucune séance en cours.", color = OnDark, style = MaterialTheme.typography.titleMedium)
+            PrimaryButton("Retour à la séance", onClick = onClose)
+        }
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Dark, Black)))   // dégradé noir de la maquette
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val line = session.line
+        val target = line.target
+        val done = session.setsDone(line.exercise.id)
+        val isFinished = done.size >= target.sets
+
+        // Haut : quitter (la séance reste en mémoire) et position dans la séance
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onClose) { Text("✕ Quitter", color = OnDark) }
+            Text(
+                "Exercice ${session.index + 1}/${session.workout.lines.size}",
+                color = Muted,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.End,
+            )
+        }
+
+        Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
+        target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = Muted) }
+        Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = Muted)
+
+        // Grand compteur : "8x" ou "45 s", puis la charge prévue
+        val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
+        Text(counter, style = MaterialTheme.typography.displayLarge, color = OnDark)
+        target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = OnDark) }
+
+        if (isFinished) {
+            Text("Toutes les séries sont faites.", color = OnDark)
+            if (session.isLastExercise) {
+                PrimaryButton("Terminer la séance", onClick = onFinish)
+            } else {
+                PrimaryButton("Exercice suivant", onClick = viewModel::nextExercise)
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Stepper(
+                    label = if (target.measure == "seconds") "Secondes" else "Répétitions",
+                    value = viewModel.reps.toString(),
+                    onMinus = { viewModel.changeReps(-1) },
+                    onPlus = { viewModel.changeReps(1) },
+                )
+                viewModel.load?.let { load ->
+                    Stepper("Charge (kg)", formatNumber(load), { viewModel.changeLoad(-1) }, { viewModel.changeLoad(1) })
+                }
+            }
+            PrimaryButton("Valider la série", onClick = viewModel::validateSet)
+        }
+
+        // Séries déjà validées : "S1 : 8 × 80 kg"
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            done.forEach { set ->
+                val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
+                Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", Success)
+            }
+        }
+    }
+}
+
+// Bloc "− valeur +" (.stepper de la maquette)
+@Composable
+private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+    val buttonColors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = OnDark.copy(alpha = 0.15f), contentColor = OnDark)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = Muted, style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilledTonalIconButton(onClick = onMinus, shape = CircleShape, colors = buttonColors, modifier = Modifier.size(48.dp)) {
+                Text("−", style = MaterialTheme.typography.titleMedium)
+            }
+            Text(value, style = MaterialTheme.typography.titleLarge, color = OnDark)
+            FilledTonalIconButton(onClick = onPlus, shape = CircleShape, colors = buttonColors, modifier = Modifier.size(48.dp)) {
+                Text("+", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}

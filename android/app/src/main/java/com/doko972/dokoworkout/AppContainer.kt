@@ -2,6 +2,7 @@ package com.doko972.dokoworkout
 
 import android.content.Context
 import com.doko972.dokoworkout.data.Repository
+import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.TokenStore
 import com.doko972.dokoworkout.data.api.DokoApi
 import kotlinx.coroutines.flow.first
@@ -12,7 +13,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
-// Crée une seule fois les objets partagés par toute l'app (jeton, client HTTP, API, repository)
+// Crée une seule fois les objets partagés par toute l'app (jeton, client HTTP, API, repository, séance en cours)
 class AppContainer(context: Context) {
     private val tokenStore = TokenStore(context)
 
@@ -40,4 +41,5 @@ class AppContainer(context: Context) {
         .create(DokoApi::class.java)
 
     val repository = Repository(api, tokenStore)
+    val sessionStore = SessionStore()
 }

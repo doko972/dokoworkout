@@ -23,6 +23,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.formatNumber
 
 // Saisie des perfs : une carte par exercice à charge du programme actif
 @Composable
@@ -53,7 +54,7 @@ fun MaxesScreen(
                 DokoCard {
                     Text(row.name, style = MaterialTheme.typography.titleMedium)
                     if (row.currentMaxKg != null) {
-                        Text("Max actuel : ${formatKg(row.currentMaxKg)} kg", style = MaterialTheme.typography.bodyMedium)
+                        Text("Max actuel : ${formatNumber(row.currentMaxKg)} kg", style = MaterialTheme.typography.bodyMedium)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -89,6 +90,3 @@ private fun NumberField(label: String, value: String, onValueChange: (String) ->
     )
 }
 
-// 96.0 -> "96" ; 82.5 -> "82,5"
-private fun formatKg(value: Double): String =
-    if (value % 1.0 == 0.0) value.toInt().toString() else value.toString().replace('.', ',')

@@ -40,6 +40,9 @@ interface DokoApi {
     @GET("workouts/next")
     suspend fun nextWorkout(): DataResponse<Workout?>
 
+    @GET("workouts/{id}")
+    suspend fun workout(@Path("id") workoutId: Int): DataResponse<Workout>
+
     // 20 séances les plus récentes (première page)
     @GET("history")
     suspend fun history(): DataResponse<List<WorkoutLog>>
