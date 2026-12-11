@@ -4,6 +4,8 @@ package com.doko972.dokoworkout.ui.navigation
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val CHOOSE_PROGRAM = "choose-program"
+    const val MAXES = "maxes"
     const val HOME = "home"
     const val SKILLS = "skills"
     const val PROFILE = "profile"

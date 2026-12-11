@@ -36,3 +36,7 @@ data class RegisterRequest(
 // Réponse de /api/login et /api/register
 @Serializable
 data class AuthResponse(val token: String, val user: User)
+
+// Laravel enveloppe les ressources dans {"data": ...}
+@Serializable
+data class DataResponse<T>(val data: T)

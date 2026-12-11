@@ -1,11 +1,18 @@
 package com.doko972.dokoworkout.data.api
 
 import com.doko972.dokoworkout.data.model.AuthResponse
+import com.doko972.dokoworkout.data.model.DataResponse
+import com.doko972.dokoworkout.data.model.ExerciseMax
 import com.doko972.dokoworkout.data.model.LoginRequest
+import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
+import com.doko972.dokoworkout.data.model.SaveMaxesRequest
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 // Routes de l'API Laravel (backoffice/routes/api.php). Retrofit écrit le code des appels à partir de ces lignes.
 // Les autres routes (séances, historique...) seront ajoutées aux étapes qui les utilisent.
@@ -19,4 +26,17 @@ interface DokoApi {
     // Réponse vide (204) : Response<Unit> évite à Retrofit de chercher du JSON
     @POST("logout")
     suspend fun logout(): Response<Unit>
+
+    @GET("program-templates")
+    suspend fun programTemplates(): DataResponse<List<Program>>
+
+    // {id} est remplacé par l'id du modèle choisi
+    @POST("program-templates/{id}/choose")
+    suspend fun chooseProgram(@Path("id") templateId: Int): DataResponse<Program>
+
+    @GET("maxes")
+    suspend fun maxes(): DataResponse<List<ExerciseMax>>
+
+    @PUT("maxes")
+    suspend fun saveMaxes(@Body body: SaveMaxesRequest): DataResponse<List<ExerciseMax>>
 }

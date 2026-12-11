@@ -2,8 +2,12 @@ package com.doko972.dokoworkout.data
 
 import android.os.Build
 import com.doko972.dokoworkout.data.api.DokoApi
+import com.doko972.dokoworkout.data.model.ExerciseMax
 import com.doko972.dokoworkout.data.model.LoginRequest
+import com.doko972.dokoworkout.data.model.MaxPerformance
+import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
+import com.doko972.dokoworkout.data.model.SaveMaxesRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -29,4 +33,14 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore) {
         runCatching { api.logout() }
         tokenStore.clear()
     }
+
+    suspend fun programTemplates(): List<Program> = api.programTemplates().data
+
+    // Le serveur copie le modèle pour ce compte et en fait son programme actif
+    suspend fun chooseProgram(templateId: Int): Program = api.chooseProgram(templateId).data
+
+    suspend fun maxes(): List<ExerciseMax> = api.maxes().data
+
+    suspend fun saveMaxes(performances: List<MaxPerformance>): List<ExerciseMax> =
+        api.saveMaxes(SaveMaxesRequest(performances)).data
 }

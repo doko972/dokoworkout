@@ -25,6 +25,8 @@ import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.login.LoginScreen
+import com.doko972.dokoworkout.ui.maxes.MaxesScreen
+import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
 import kotlinx.coroutines.launch
 
@@ -64,9 +66,18 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
             }
             composable(Routes.REGISTER) {
                 RegisterScreen(
-                    onRegistered = { navController.goHome() },   // étape 9 : Choix du programme puis Mes max
+                    // Nouveau compte : choix du programme (Connexion et Inscription sortent de l'historique)
+                    onRegistered = {
+                        navController.navigate(Routes.CHOOSE_PROGRAM) { popUpTo(navController.graph.id) { inclusive = true } }
+                    },
                     onGoToLogin = { navController.popBackStack() },
                 )
+            }
+            composable(Routes.CHOOSE_PROGRAM) {
+                ChooseProgramScreen(onChosen = { navController.navigate(Routes.MAXES) })
+            }
+            composable(Routes.MAXES) {
+                MaxesScreen(onDone = { navController.goHome() })
             }
             composable(Routes.HOME) {
                 Placeholder("Accueil") {
@@ -76,6 +87,9 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
             composable(Routes.SKILLS) { Placeholder("Skills") }
             composable(Routes.PROFILE) {
                 Placeholder("Profil") {
+                    // Provisoires jusqu'au vrai écran Profil (étape 13)
+                    PrimaryButton("Changer de programme", onClick = { navController.navigate(Routes.CHOOSE_PROGRAM) })
+                    PrimaryButton("Mes max", onClick = { navController.navigate(Routes.MAXES) })
                     PrimaryButton("Se déconnecter", onClick = {
                         scope.launch {
                             repository.logout()
@@ -98,7 +112,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     }
 }
 
-// Connecté : Accueil, en retirant Connexion et Inscription de l'historique (Retour ne les réaffiche pas)
+// Vers Accueil en vidant l'historique : Retour ne réaffiche ni Connexion, ni Inscription, ni Mes max
 private fun NavHostController.goHome() {
     navigate(Routes.HOME) { popUpTo(graph.id) { inclusive = true } }
 }
