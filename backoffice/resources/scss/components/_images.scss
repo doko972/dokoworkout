@@ -1,0 +1,29 @@
+// ==========================================================================
+// Images du catalogue : aperçu dans les formulaires, miniatures des listes
+// ==========================================================================
+
+// Même gris que les zones sans image de l'app
+$color-placeholder: #6b6b6b;
+
+.image-field__preview {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+// Miniature 16:9 devant le nom, dans les tableaux
+.thumb {
+  display: inline-block;
+  width: 64px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  vertical-align: middle;
+  margin-right: var(--space-2);
+}
+
+.thumb--empty {
+  background-color: $color-placeholder;
+}

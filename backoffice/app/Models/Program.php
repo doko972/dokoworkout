@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Programme d'entraînement d'un utilisateur, ou programme modèle (is_template) créé par un admin
-#[Fillable(['name', 'is_template'])]
+#[Fillable(['name', 'is_template', 'image_path'])]
 class Program extends Model
 {
     protected function casts(): array

@@ -21,7 +21,7 @@
                     <tbody>
                         @foreach ($skills as $skill)
                             <tr>
-                                <td>{{ $skill->name }}</td>
+                                <td><x-thumb :path="$skill->image_path" />{{ $skill->name }}</td>
                                 <td>{{ \App\Models\Skill::MEASURES[$skill->measure] }}</td>
                                 <td>{{ $skill->levels_count }}</td>
                                 <td class="table__actions">

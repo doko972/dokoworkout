@@ -14,3 +14,5 @@
     </select>
     <x-input-error :messages="$errors->get('measure')" />
 </div>
+
+<x-image-field :path="$skill->image_path" />

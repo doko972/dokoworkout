@@ -7,7 +7,7 @@
     <div class="stack narrow">
         <section class="card">
             <h2 class="card__title">Informations</h2>
-            <form class="form" method="POST" action="{{ route('admin.skills.update', $skill) }}">
+            <form class="form" method="POST" action="{{ route('admin.skills.update', $skill) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('admin.skills._form')

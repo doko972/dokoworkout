@@ -38,3 +38,5 @@
         <x-input-error :messages="$errors->get('skill_id')" />
     </div>
 </div>
+
+<x-image-field :path="$exercise->image_path" />

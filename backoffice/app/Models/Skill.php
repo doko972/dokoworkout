@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Skill au poids du corps (ex. Traction) et son échelle de niveaux
-#[Fillable(['name', 'measure'])]
+#[Fillable(['name', 'measure', 'image_path'])]
 class Skill extends Model
 {
     // Unité de l'objectif de chaque niveau => libellé affiché

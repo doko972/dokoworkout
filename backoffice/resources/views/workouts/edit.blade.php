@@ -7,7 +7,7 @@
     <div class="stack">
         <section class="card narrow">
             <h2 class="card__title">Informations</h2>
-            <form class="form" method="POST" action="{{ route('programs.workouts.update', [$program, $workout]) }}">
+            <form class="form" method="POST" action="{{ route('programs.workouts.update', [$program, $workout]) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('workouts._form')

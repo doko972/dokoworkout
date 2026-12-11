@@ -30,10 +30,11 @@ class ProgramTemplateService
     public function choose(User $user, Program $template): Program
     {
         return DB::transaction(function () use ($user, $template) {
-            $copy = $user->programs()->create(['name' => $template->name]);
+            // Les images sont partagées avec le modèle (même fichier, voir ImageStorage)
+            $copy = $user->programs()->create($template->only('name', 'image_path'));
 
             foreach ($template->workouts()->with('lines')->get() as $workout) {
-                $newWorkout = $copy->workouts()->create($workout->only('name', 'position'));
+                $newWorkout = $copy->workouts()->create($workout->only('name', 'position', 'image_path'));
 
                 foreach ($workout->lines as $line) {
                     $newWorkout->lines()->create($line->only(

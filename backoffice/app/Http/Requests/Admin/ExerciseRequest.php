@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\ValidatesImage;
 use App\Models\Exercise;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 // Validation du formulaire exercice (création et modification)
 class ExerciseRequest extends FormRequest
 {
+    use ValidatesImage;
+
     public function rules(): array
     {
         return [
@@ -17,7 +20,7 @@ class ExerciseRequest extends FormRequest
             'type' => ['required', Rule::in(array_keys(Exercise::TYPES))],
             // Poids du corps : skill obligatoire. Charge : le skill est ignoré.
             'skill_id' => ['exclude_if:type,charge', 'required', 'exists:skills,id'],
-        ];
+        ] + $this->imageRules();
     }
 
     // Noms des champs dans les messages d'erreur ("Le champ groupe musculaire est obligatoire.")
@@ -33,6 +36,6 @@ class ExerciseRequest extends FormRequest
     // Données prêtes à enregistrer : skill vidé pour un exercice à charge
     public function exerciseData(): array
     {
-        return $this->validated() + ['skill_id' => null];
+        return $this->fields() + ['skill_id' => null];
     }
 }

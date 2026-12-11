@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ExerciseRequest;
 use App\Models\Exercise;
 use App\Models\Skill;
+use App\Services\ImageStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -29,9 +30,11 @@ class ExerciseController extends Controller
         ]);
     }
 
-    public function store(ExerciseRequest $request): RedirectResponse
+    public function store(ExerciseRequest $request, ImageStorage $images): RedirectResponse
     {
-        Exercise::create($request->exerciseData());
+        Exercise::create($request->exerciseData() + [
+            'image_path' => $images->pathFrom($request, null, 'exercises'),
+        ]);
 
         return redirect()->route('admin.exercises.index')->with('success', 'Exercice créé.');
     }
@@ -44,17 +47,23 @@ class ExerciseController extends Controller
         ]);
     }
 
-    public function update(ExerciseRequest $request, Exercise $exercise): RedirectResponse
+    // L'ancien fichier est supprimé s'il a été remplacé ou retiré (et plus utilisé ailleurs)
+    public function update(ExerciseRequest $request, Exercise $exercise, ImageStorage $images): RedirectResponse
     {
-        $exercise->update($request->exerciseData());
+        $oldPath = $exercise->image_path;
+        $exercise->update($request->exerciseData() + [
+            'image_path' => $images->pathFrom($request, $oldPath, 'exercises'),
+        ]);
+        $images->deleteIfUnused($oldPath);
 
         return redirect()->route('admin.exercises.index')->with('success', 'Exercice modifié.');
     }
 
-    public function destroy(Exercise $exercise): RedirectResponse
+    public function destroy(Exercise $exercise, ImageStorage $images): RedirectResponse
     {
         try {
             $exercise->delete();
+            $images->deleteIfUnused($exercise->image_path);
         } catch (QueryException) {
             // Clé étrangère restrictive : l'exercice est utilisé dans un programme ou l'historique
             return back()->with('error', "« {$exercise->name} » est utilisé dans un programme ou l'historique : suppression impossible.");

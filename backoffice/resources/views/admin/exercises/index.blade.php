@@ -25,7 +25,7 @@
                             <tbody>
                                 @foreach ($exercisesByGroup[$group] as $exercise)
                                     <tr>
-                                        <td>{{ $exercise->name }}</td>
+                                        <td><x-thumb :path="$exercise->image_path" />{{ $exercise->name }}</td>
                                         <td>{{ \App\Models\Exercise::TYPES[$exercise->type] }}</td>
                                         <td>{{ $exercise->skill?->name ?? '—' }}</td>
                                         <td class="table__actions">

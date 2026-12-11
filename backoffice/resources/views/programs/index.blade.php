@@ -21,7 +21,7 @@
                         @foreach ($programs as $program)
                             <tr>
                                 <td>
-                                    {{ $program->name }}
+                                    <x-thumb :path="$program->image_path" />{{ $program->name }}
                                     @if ($program->is_template)
                                         <span class="text-muted">(modèle)</span>
                                     @endif

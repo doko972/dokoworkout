@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProgramRequest;
 use App\Models\Program;
+use App\Services\ImageStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +28,11 @@ class ProgramController extends Controller
     }
 
     // Après création, on arrive sur la page du programme pour ajouter ses séances
-    public function store(ProgramRequest $request): RedirectResponse
+    public function store(ProgramRequest $request, ImageStorage $images): RedirectResponse
     {
-        $program = $request->user()->programs()->create($request->validated());
+        $program = $request->user()->programs()->create($request->fields() + [
+            'image_path' => $images->pathFrom($request, null, 'programs'),
+        ]);
 
         return redirect()->route('programs.edit', $program)->with('success', 'Programme créé. Ajoute maintenant ses séances.');
     }
@@ -43,21 +46,28 @@ class ProgramController extends Controller
         return view('programs.edit', compact('program'));
     }
 
-    public function update(ProgramRequest $request, Program $program): RedirectResponse
+    public function update(ProgramRequest $request, Program $program, ImageStorage $images): RedirectResponse
     {
         Gate::authorize('manage', $program);
-        $program->update($request->validated());
+        $oldPath = $program->image_path;
+        $program->update($request->fields() + [
+            'image_path' => $images->pathFrom($request, $oldPath, 'programs'),
+        ]);
+        $images->deleteIfUnused($oldPath);
 
         return redirect()->route('programs.edit', $program)->with('success', 'Programme modifié.');
     }
 
     // Supprime aussi ses séances et leurs lignes, sauf si une séance a déjà un historique
-    public function destroy(Program $program): RedirectResponse
+    // Les images de ses séances sont supprimées aussi, si plus rien ne les utilise
+    public function destroy(Program $program, ImageStorage $images): RedirectResponse
     {
         Gate::authorize('manage', $program);
+        $paths = $program->workouts()->pluck('image_path')->push($program->image_path)->filter()->unique();
 
         try {
             $program->delete();
+            $paths->each(fn ($path) => $images->deleteIfUnused($path));
         } catch (QueryException) {
             return back()->with('error', "« {$program->name} » a des séances dans l'historique : suppression impossible.");
         }

@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="card narrow">
-        <form class="form" method="POST" action="{{ route('programs.workouts.store', $program) }}">
+        <form class="form" method="POST" action="{{ route('programs.workouts.store', $program) }}" enctype="multipart/form-data">
             @csrf
             @include('workouts._form')
 

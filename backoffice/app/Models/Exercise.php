@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Exercice du catalogue commun
-#[Fillable(['name', 'muscle_group', 'type', 'skill_id'])]
+#[Fillable(['name', 'muscle_group', 'type', 'skill_id', 'image_path'])]
 class Exercise extends Model
 {
     // Valeurs possibles en base => libellés affichés (listes, formulaires, validation)

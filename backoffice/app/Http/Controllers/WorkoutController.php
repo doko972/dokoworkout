@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WorkoutRequest;
 use App\Models\Program;
 use App\Models\Workout;
+use App\Services\ImageStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -24,10 +25,12 @@ class WorkoutController extends Controller
         return view('workouts.create', compact('program', 'workout'));
     }
 
-    public function store(WorkoutRequest $request, Program $program): RedirectResponse
+    public function store(WorkoutRequest $request, Program $program, ImageStorage $images): RedirectResponse
     {
         Gate::authorize('manage', $program);
-        $program->workouts()->create($request->validated());
+        $program->workouts()->create($request->fields() + [
+            'image_path' => $images->pathFrom($request, null, 'workouts'),
+        ]);
 
         return redirect()->route('programs.edit', $program)->with('success', 'Séance ajoutée.');
     }
@@ -40,20 +43,25 @@ class WorkoutController extends Controller
         return view('workouts.edit', compact('program', 'workout'));
     }
 
-    public function update(WorkoutRequest $request, Program $program, Workout $workout): RedirectResponse
+    public function update(WorkoutRequest $request, Program $program, Workout $workout, ImageStorage $images): RedirectResponse
     {
         Gate::authorize('manage', $program);
-        $workout->update($request->validated());
+        $oldPath = $workout->image_path;
+        $workout->update($request->fields() + [
+            'image_path' => $images->pathFrom($request, $oldPath, 'workouts'),
+        ]);
+        $images->deleteIfUnused($oldPath);
 
         return redirect()->route('programs.edit', $program)->with('success', 'Séance modifiée.');
     }
 
-    public function destroy(Program $program, Workout $workout): RedirectResponse
+    public function destroy(Program $program, Workout $workout, ImageStorage $images): RedirectResponse
     {
         Gate::authorize('manage', $program);
 
         try {
             $workout->delete();
+            $images->deleteIfUnused($workout->image_path);
         } catch (QueryException) {
             return back()->with('error', "« {$workout->name} » est dans l'historique : suppression impossible.");
         }

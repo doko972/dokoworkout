@@ -10,3 +10,5 @@
         <span>Programme modèle : proposé au choix dans l'app (chaque utilisateur en reçoit une copie)</span>
     </label>
 @endif
+
+<x-image-field :path="$program->image_path" />

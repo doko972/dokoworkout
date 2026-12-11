@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Séance d'un programme
-#[Fillable(['name', 'position'])]
+#[Fillable(['name', 'position', 'image_path'])]
 class Workout extends Model
 {
     public function program(): BelongsTo

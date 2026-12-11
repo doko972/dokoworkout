@@ -11,3 +11,5 @@
         <x-input-error :messages="$errors->get('name')" />
     </div>
 </div>
+
+<x-image-field :path="$workout->image_path" />

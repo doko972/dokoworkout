@@ -7,7 +7,7 @@
     <div class="stack narrow">
         <section class="card">
             <h2 class="card__title">Informations</h2>
-            <form class="form" method="POST" action="{{ route('programs.update', $program) }}">
+            <form class="form" method="POST" action="{{ route('programs.update', $program) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('programs._form')
@@ -39,7 +39,7 @@
                         <tbody>
                             @foreach ($program->workouts as $workout)
                                 <tr>
-                                    <td>{{ $workout->position }}. {{ $workout->name }}</td>
+                                    <td><x-thumb :path="$workout->image_path" />{{ $workout->position }}. {{ $workout->name }}</td>
                                     <td>{{ $workout->lines_count }}</td>
                                     <td class="table__actions">
                                         <a class="link" href="{{ route('programs.workouts.edit', [$program, $workout]) }}">Modifier</a>

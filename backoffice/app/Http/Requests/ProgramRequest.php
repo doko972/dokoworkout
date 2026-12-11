@@ -2,14 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesImage;
 use Illuminate\Foundation\Http\FormRequest;
 
 // Validation du formulaire programme (création et modification)
 class ProgramRequest extends FormRequest
 {
+    use ValidatesImage;
+
     public function rules(): array
     {
-        $rules = ['name' => ['required', 'string', 'max:255']];
+        $rules = ['name' => ['required', 'string', 'max:255']] + $this->imageRules();
 
         // Seul un admin peut faire d'un programme un modèle proposé dans l'app
         if ($this->user()->isAdmin()) {
