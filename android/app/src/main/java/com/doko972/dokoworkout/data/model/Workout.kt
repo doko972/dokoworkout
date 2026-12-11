@@ -24,6 +24,8 @@ data class WorkoutLine(
     @SerialName("rest_seconds") val restSeconds: Int,
     @SerialName("increment_type") val incrementType: String? = null,     // "kg" ou "percent"
     @SerialName("increment_value") val incrementValue: Double? = null,
+    val record: BestSet? = null,          // null : exercice jamais fait
+    val last: LastPerformance? = null,
 )
 
 @Serializable

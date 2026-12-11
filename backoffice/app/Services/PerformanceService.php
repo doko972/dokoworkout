@@ -45,7 +45,7 @@ class PerformanceService
     // Records de tous les exercices déjà faits, triés par nom d'exercice (écran Profil)
     public function records(User $user): Collection
     {
-        return $this->setsOf($user)->with('exercise')->get()
+        return $this->setsOf($user)->with('exercise.skill')->get()
             ->groupBy('exercise_id')
             ->map(fn ($sets) => ['exercise' => $sets->first()->exercise] + $this->format($this->best($sets)))
             // Str::ascii : « Développé » trié comme « Developpe » (sinon le « é » passe après le « i »)

@@ -3,6 +3,7 @@ package com.doko972.dokoworkout.data.api
 import com.doko972.dokoworkout.data.model.AuthResponse
 import com.doko972.dokoworkout.data.model.DataResponse
 import com.doko972.dokoworkout.data.model.ExerciseMax
+import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
@@ -59,6 +60,10 @@ interface DokoApi {
 
     @GET("skills")
     suspend fun skills(): DataResponse<List<Skill>>
+
+    // Un record par exercice déjà fait, triés par nom
+    @GET("records")
+    suspend fun records(): DataResponse<List<ExerciseRecord>>
 
     @GET("program-templates")
     suspend fun programTemplates(): DataResponse<List<Program>>

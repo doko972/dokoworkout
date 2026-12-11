@@ -3,6 +3,7 @@ package com.doko972.dokoworkout.data
 import android.os.Build
 import com.doko972.dokoworkout.data.api.DokoApi
 import com.doko972.dokoworkout.data.model.ExerciseMax
+import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
@@ -56,6 +57,8 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore) {
     suspend fun historyDetail(logId: Int): WorkoutLog = api.historyDetail(logId).data
 
     suspend fun skills(): List<Skill> = api.skills().data
+
+    suspend fun records(): List<ExerciseRecord> = api.records().data
 
     suspend fun programTemplates(): List<Program> = api.programTemplates().data
 

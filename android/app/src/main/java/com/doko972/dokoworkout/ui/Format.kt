@@ -1,5 +1,6 @@
 package com.doko972.dokoworkout.ui
 
+import com.doko972.dokoworkout.data.model.LastPerformance
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -43,3 +44,14 @@ fun formatDuration(seconds: Int): String {
 
 // Valeur d'une série selon la mesure : 8 -> "8" ; 15 secondes -> "15 s"
 fun formatValue(value: Int, measure: String): String = if (measure == "seconds") "$value s" else "$value"
+
+// Record comme formatRecord de la maquette : "105 kg × 3", ou "12" / "45 s" au poids du corps
+fun formatBest(loadKg: Double?, reps: Int, measure: String): String =
+    if (loadKg != null) "${formatNumber(loadKg)} kg × $reps" else formatValue(reps, measure)
+
+// Dernière perf comme la maquette : "5 – 5 – 6 à 102,5 kg · 8 déc."
+fun formatLast(last: LastPerformance, measure: String): String {
+    val values = last.sets.joinToString(" – ") { formatValue(it.reps, measure) }
+    val load = last.sets.firstOrNull()?.loadKg?.let { " à ${formatNumber(it)} kg" } ?: ""
+    return "$values$load · ${shortDate(last.performedOn)}"
+}

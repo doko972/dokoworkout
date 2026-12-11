@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -16,11 +17,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatDuration
 import com.doko972.dokoworkout.ui.shortDate
 
@@ -71,6 +74,26 @@ fun ProfileScreen(
                         )
                     }
                     ProgressRing(log.completion)
+                }
+            }
+        }
+
+        // Records (profile.js) : une ligne par exercice déjà fait
+        Text("Records", style = MaterialTheme.typography.titleMedium)
+        if (state.records.isEmpty()) {
+            Text("Pas encore de record : termine une séance.", style = MaterialTheme.typography.bodyLarge)
+        } else {
+            DokoCard {
+                state.records.forEachIndexed { index, record ->
+                    if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(record.exercise.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Text(
+                            formatBest(record.loadKg, record.reps, record.measure),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
             }
         }

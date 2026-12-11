@@ -31,13 +31,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoImage
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatClock
+import com.doko972.dokoworkout.ui.formatLast
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.theme.Black
@@ -103,6 +106,12 @@ fun ExerciseScreen(
         val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
         Text(counter, style = MaterialTheme.typography.displayLarge, color = OnDark)
         target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = OnDark) }
+
+        // Record et dernière perf côte à côte (.stats de la maquette), "—" si jamais fait
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Stat("Record", line.record?.let { formatBest(it.loadKg, it.reps, target.measure) } ?: "—", Modifier.weight(1f))
+            Stat("Dernière perf", line.last?.let { formatLast(it, target.measure) } ?: "—", Modifier.weight(1f))
+        }
 
         val restEndsAt = session.restEndsAt
         if (restEndsAt != null) {
@@ -183,5 +192,14 @@ private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: (
                 Text("+", style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+}
+
+// Petit libellé grisé au-dessus d'une valeur en gras
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Muted)
+        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = OnDark)
     }
 }

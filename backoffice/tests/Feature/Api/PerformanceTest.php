@@ -105,6 +105,7 @@ class PerformanceTest extends TestCase
             ->assertJsonPath('data.0.exercise.name', 'Développé couché')
             ->assertJsonPath('data.0.load_kg', 110)
             ->assertJsonPath('data.0.reps', 2)
+            ->assertJsonPath('data.0.measure', 'reps')
             ->assertJsonPath('data.0.exercise.image_url', asset('storage/exercises/dc.jpg'))
             ->assertJsonPath('data.1.exercise.name', 'Dips')
             ->assertJsonPath('data.1.reps', 12)
