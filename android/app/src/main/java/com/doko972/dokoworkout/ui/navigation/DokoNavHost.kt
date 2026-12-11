@@ -3,6 +3,7 @@ package com.doko972.dokoworkout.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -41,6 +42,13 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    // Jeton effacé pendant l'utilisation (refusé par le serveur) : retour à Connexion
+    LaunchedEffect(loggedIn) {
+        if (!loggedIn && currentRoute != null && currentRoute != Routes.LOGIN && currentRoute != Routes.REGISTER) {
+            navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
 
     Scaffold(
         bottomBar = {

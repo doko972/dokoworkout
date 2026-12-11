@@ -29,7 +29,14 @@ class AppContainer(context: Context) {
                 .header("Accept", "application/json")
                 .apply { if (token != null) header("Authorization", "Bearer $token") }
                 .build()
-            chain.proceed(request)
+            val response = chain.proceed(request)
+
+            // Jeton refusé (supprimé dans le back-office, compte effacé...) : on l'oublie,
+            // et l'app revient à l'écran Connexion (voir DokoNavHost)
+            if (response.code == 401 && token != null) {
+                runBlocking { tokenStore.clear() }
+            }
+            response
         }
         .build()
 

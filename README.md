@@ -2,7 +2,18 @@
 
 Maquette fonctionnelle (HTML, CSS, JavaScript sans framework) d'une application de musculation et de street workout, pour un usage personnel.
 
-Étapes suivantes prévues : un back-office Laravel (comptes, exercices, séries, chrono) et une application Android en Kotlin qui consommera son API.
+Le dépôt contient aussi le back-office Laravel (`backoffice/`, API Sanctum) et l'application Android en Kotlin (`android/`) qui consomme cette API.
+
+## Application Android (`android/`)
+
+Kotlin, Jetpack Compose, Navigation Compose, Retrofit + kotlinx.serialization, DataStore (jeton). Ouvrir le dossier `android/` dans Android Studio.
+
+1. Lancer le back-office joignable depuis le réseau : `php artisan serve --host=0.0.0.0 --port=8000` (dans `backoffice/`).
+2. Ajouter l'adresse de l'API dans `android/local.properties` (fichier non versionné), avec l'IP du PC (`ipconfig`) :
+   `api.base.url=http://192.168.1.20:8000/api/`
+3. Téléphone sur le même Wi-Fi, débogage USB activé, puis ▶ Run dans Android Studio.
+
+La version debug autorise le `http` non chiffré (`src/debug/res/xml/network_security_config.xml`) ; la version release l'interdit.
 
 ## Lancer la maquette
 
