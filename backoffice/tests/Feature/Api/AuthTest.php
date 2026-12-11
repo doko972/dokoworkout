@@ -60,4 +60,48 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
+
+    public function test_register_creates_a_user_account_and_returns_a_token(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Marie',
+            'email' => 'marie@example.com',
+            'password' => 'motdepasse',
+            'password_confirmation' => 'motdepasse',
+            'device_name' => 'Honor 200 Pro',
+        ])
+            ->assertCreated()
+            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'role']])
+            ->assertJsonPath('user.role', 'user');
+
+        $this->assertDatabaseHas('users', ['email' => 'marie@example.com', 'role' => 'user']);
+        $this->assertDatabaseHas('personal_access_tokens', ['name' => 'Honor 200 Pro']);
+    }
+
+    public function test_register_cannot_choose_the_admin_role(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Pirate',
+            'email' => 'pirate@example.com',
+            'password' => 'motdepasse',
+            'password_confirmation' => 'motdepasse',
+            'device_name' => 'Pixel 8',
+            'role' => 'admin',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('users', ['email' => 'pirate@example.com', 'role' => 'user']);
+    }
+
+    public function test_register_refuses_an_email_already_used(): void
+    {
+        $user = User::factory()->create();
+
+        $this->postJson('/api/register', [
+            'name' => 'Doublon',
+            'email' => $user->email,
+            'password' => 'motdepasse',
+            'password_confirmation' => 'motdepasse',
+            'device_name' => 'Pixel 8',
+        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+    }
 }
