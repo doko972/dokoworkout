@@ -50,4 +50,21 @@ class ProgramTest extends TestCase
             ->get("/programs/{$mine->id}/workouts/{$workout->id}/edit")
             ->assertNotFound();
     }
+
+    public function test_an_admin_can_create_a_template(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        $this->actingAs($admin)->post('/programs', ['name' => 'Volume', 'is_template' => '1']);
+
+        $this->assertDatabaseHas('programs', ['name' => 'Volume', 'is_template' => true]);
+    }
+
+    public function test_a_user_cannot_create_a_template(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/programs', ['name' => 'Volume', 'is_template' => '1']);
+
+        $this->assertDatabaseHas('programs', ['name' => 'Volume', 'is_template' => false]);
+    }
 }

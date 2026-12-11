@@ -54,7 +54,18 @@
                     <x-text-input id="load_kg" type="number" name="load_kg" min="0" step="0.5" :value="old('load_kg', $line->load_kg)" required />
                     <x-input-error :messages="$errors->get('load_kg')" />
                 </div>
+
+                <div class="form__field">
+                    <x-input-label for="percent_of_max" value="% du max (facultatif)" />
+                    <x-text-input id="percent_of_max" type="number" name="percent_of_max" min="1" max="100" step="0.5" :value="old('percent_of_max', $line->percent_of_max)" />
+                    <x-input-error :messages="$errors->get('percent_of_max')" />
+                </div>
             </div>
+
+            <p class="text-muted">
+                Avec un % du max, la charge devient max × % (arrondi à 0,5 kg) dès que l'utilisateur a saisi son max ;
+                sinon la charge ci-dessus sert de départ.
+            </p>
 
             <div class="form__row">
                 <div class="form__field">

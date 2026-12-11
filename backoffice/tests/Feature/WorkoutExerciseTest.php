@@ -77,4 +77,16 @@ class WorkoutExerciseTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_a_load_line_can_have_a_percent_of_max(): void
+    {
+        $bench = Exercise::create(['name' => 'Développé couché', 'muscle_group' => 'poussee', 'type' => 'charge']);
+
+        $this->actingAs($this->me)->post($this->url(), [
+            'exercise_id' => $bench->id, 'position' => 1, 'rest_seconds' => 120,
+            'sets' => 4, 'reps' => 8, 'load_kg' => 60, 'percent_of_max' => 75, 'increment_type' => 'kg', 'increment_value' => 2,
+        ])->assertRedirect();
+
+        $this->assertSame('4 × 8 à 60 kg (75 % du max)', $this->workout->lines()->first()->targetLabel());
+    }
 }

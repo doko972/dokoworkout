@@ -35,14 +35,16 @@ class WorkoutExercise extends Model
 
     // --- Textes affichés dans le back-office --------------------------------
 
-    // "4 × 5 à 120 kg", ou rappel que l'objectif vient du skill (poids du corps)
+    // "4 × 5 à 120 kg" (+ "(75 % du max)"), ou rappel que l'objectif vient du skill (poids du corps)
     public function targetLabel(): string
     {
         if ($this->load_kg === null) {
             return 'Niveau du skill';
         }
 
-        return "{$this->sets} × {$this->reps} à ".self::number($this->load_kg).' kg';
+        $label = "{$this->sets} × {$this->reps} à ".self::number($this->load_kg).' kg';
+
+        return $this->percent_of_max === null ? $label : $label.' ('.self::number($this->percent_of_max).' % du max)';
     }
 
     // "+2 kg" ou "+2,5 %" à la séance suivante quand l'objectif est atteint

@@ -20,7 +20,12 @@
                     <tbody>
                         @foreach ($programs as $program)
                             <tr>
-                                <td>{{ $program->name }}</td>
+                                <td>
+                                    {{ $program->name }}
+                                    @if ($program->is_template)
+                                        <span class="text-muted">(modèle)</span>
+                                    @endif
+                                </td>
                                 <td>{{ $program->workouts_count }}</td>
                                 <td class="table__actions">
                                     <a class="link" href="{{ route('programs.edit', $program) }}">Modifier</a>

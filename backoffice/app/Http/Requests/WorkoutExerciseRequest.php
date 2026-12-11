@@ -24,6 +24,7 @@ class WorkoutExerciseRequest extends FormRequest
                 'sets' => ['required', 'integer', 'min:1', 'max:255'],
                 'reps' => ['required', 'integer', 'min:1', 'max:1000'],
                 'load_kg' => ['required', 'numeric', 'min:0', 'max:9999.99'],
+                'percent_of_max' => ['nullable', 'numeric', 'min:1', 'max:100'],   // utile dans un programme modèle
                 'increment_type' => ['required', Rule::in(array_keys(WorkoutExercise::INCREMENT_TYPES))],
                 'increment_value' => ['required', 'numeric', 'min:0.01', 'max:999.99'],
             ];
@@ -41,6 +42,7 @@ class WorkoutExerciseRequest extends FormRequest
             'sets' => 'séries',
             'reps' => 'répétitions',
             'load_kg' => 'charge',
+            'percent_of_max' => '% du max',
             'increment_type' => "type d'incrément",
             'increment_value' => 'incrément',
         ];
@@ -53,6 +55,7 @@ class WorkoutExerciseRequest extends FormRequest
             'sets' => null,
             'reps' => null,
             'load_kg' => null,
+            'percent_of_max' => null,
             'increment_type' => null,
             'increment_value' => null,
         ];
