@@ -1,0 +1,133 @@
+package com.doko972.dokoworkout.ui.summary
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doko972.dokoworkout.data.ActiveSession
+import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
+import com.doko972.dokoworkout.ui.components.Badge
+import com.doko972.dokoworkout.ui.components.ErrorText
+import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.formatClock
+import com.doko972.dokoworkout.ui.formatNumber
+import com.doko972.dokoworkout.ui.formatValue
+import com.doko972.dokoworkout.ui.theme.Black
+import com.doko972.dokoworkout.ui.theme.Danger
+import com.doko972.dokoworkout.ui.theme.Dark
+import com.doko972.dokoworkout.ui.theme.OnDark
+import com.doko972.dokoworkout.ui.theme.Success
+
+private val Muted = OnDark.copy(alpha = 0.65f)
+
+// Fin de séance (summary.js), sur fond sombre comme l'exercice
+@Composable
+fun SummaryScreen(
+    onDone: () -> Unit,
+    viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory),
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Dark, Black)))
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val result = viewModel.result
+        val session = viewModel.session
+        when {
+            result != null -> ResultContent(result, viewModel.durationSeconds, onDone)
+            session != null -> ReviewContent(session, viewModel)
+            else -> {
+                Text("Aucune séance terminée.", color = OnDark, style = MaterialTheme.typography.titleMedium)
+                PrimaryButton("Retour à l'accueil", onClick = onDone)
+            }
+        }
+    }
+}
+
+// 1er temps : relecture des séries, avec − / + pour corriger les répétitions, puis envoi
+@Composable
+private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
+    Text("Séance terminée", color = Muted)
+    Text(session.workout.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
+    Text("Durée ${formatClock(viewModel.durationSeconds)} · ${session.sets.size} séries", color = OnDark)
+    Text("Vérifie tes répétitions avant d'enregistrer : la progression en dépend.", color = Muted)
+
+    session.workout.lines.forEach { line ->
+        // Positions, dans la liste de la séance, des séries de cet exercice
+        val positions = session.sets.indices.filter { session.sets[it].exerciseId == line.exercise.id }
+        if (positions.isNotEmpty()) {
+            Text(line.exercise.name, style = MaterialTheme.typography.titleMedium, color = OnDark, modifier = Modifier.padding(top = 8.dp))
+        }
+        positions.forEach { position ->
+            val set = session.sets[position]
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
+                Text(
+                    "S${set.setNumber} : ${formatValue(set.repsDone, line.target.measure)}$loadText",
+                    color = OnDark,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { viewModel.correctReps(position, -1) }) { Text("−", color = OnDark, style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { viewModel.correctReps(position, 1) }) { Text("+", color = OnDark, style = MaterialTheme.typography.titleMedium) }
+            }
+        }
+    }
+
+    ErrorText(viewModel.error)
+    PrimaryButton(
+        text = if (viewModel.sending) "Enregistrement…" else "Enregistrer la séance",
+        onClick = viewModel::send,
+        enabled = !viewModel.sending,
+    )
+}
+
+// 2e temps : réussite, durée et progression de chaque exercice, calculées par le serveur
+@Composable
+private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, onDone: () -> Unit) {
+    Text("Séance enregistrée", color = Muted)
+    Text(result.log.workout.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
+
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            progress = { result.log.completion / 100f },
+            modifier = Modifier.size(180.dp),
+            strokeWidth = 10.dp,
+            trackColor = OnDark.copy(alpha = 0.15f),
+        )
+        Text("${result.log.completion} %", style = MaterialTheme.typography.titleLarge, color = OnDark)
+    }
+    Text("Durée ${formatClock(durationSeconds)}", color = OnDark)
+
+    Text("Progression", style = MaterialTheme.typography.titleMedium, color = OnDark, modifier = Modifier.padding(top = 8.dp))
+    result.results.forEach { item ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Badge(if (item.reached) "✓" else "✗", if (item.reached) Success else Danger)
+            Column {
+                Text(item.exercise, color = OnDark, style = MaterialTheme.typography.bodyLarge)
+                Text(item.text, color = Muted, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+
+    PrimaryButton("Retour à l'accueil", onClick = onDone, modifier = Modifier.padding(top = 8.dp))
+}

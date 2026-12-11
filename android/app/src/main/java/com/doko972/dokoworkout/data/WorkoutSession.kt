@@ -7,9 +7,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLine
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-// Série validée : même forme que les "sets" envoyés à POST /api/workouts/{id}/logs
-data class DoneSet(val exerciseId: Int, val setNumber: Int, val repsDone: Int, val loadKg: Double?)
+// Série validée : envoyée telle quelle dans les "sets" de POST /api/workouts/{id}/logs
+@Serializable
+data class DoneSet(
+    @SerialName("exercise_id") val exerciseId: Int,
+    @SerialName("set_number") val setNumber: Int,
+    @SerialName("reps_done") val repsDone: Int,
+    @SerialName("load_kg") val loadKg: Double?,
+)
 
 // Séance en cours, gardée en mémoire tant que l'app tourne (équivalent de session.js).
 // Les listes et compteurs "state" font se redessiner l'écran à chaque changement.
@@ -41,6 +49,11 @@ class ActiveSession(val workout: Workout) {
 
     fun nextExercise() {
         if (!isLastExercise) index++
+    }
+
+    // Correction sur l'écran de fin : remplace le nombre de répétitions d'une série
+    fun correctReps(position: Int, repsDone: Int) {
+        sets[position] = sets[position].copy(repsDone = repsDone.coerceAtLeast(0))
     }
 
     fun startRest(seconds: Int, thenNextExercise: Boolean) {

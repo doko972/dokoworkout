@@ -3,6 +3,8 @@ package com.doko972.dokoworkout.data.api
 import com.doko972.dokoworkout.data.model.AuthResponse
 import com.doko972.dokoworkout.data.model.DataResponse
 import com.doko972.dokoworkout.data.model.ExerciseMax
+import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
+import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
@@ -42,6 +44,10 @@ interface DokoApi {
 
     @GET("workouts/{id}")
     suspend fun workout(@Path("id") workoutId: Int): DataResponse<Workout>
+
+    // Séance terminée : le serveur enregistre l'historique et applique la progression
+    @POST("workouts/{id}/logs")
+    suspend fun finishWorkout(@Path("id") workoutId: Int, @Body body: FinishWorkoutRequest): FinishWorkoutResponse
 
     // 20 séances les plus récentes (première page)
     @GET("history")

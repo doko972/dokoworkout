@@ -30,6 +30,7 @@ import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
+import com.doko972.dokoworkout.ui.summary.SummaryScreen
 import com.doko972.dokoworkout.ui.workout.WorkoutScreen
 import kotlinx.coroutines.launch
 
@@ -37,9 +38,7 @@ import kotlinx.coroutines.launch
 // Les écrans encore provisoires (Placeholder) seront remplacés un par un aux étapes suivantes.
 @Composable
 fun DokoNavHost(navController: NavHostController = rememberNavController()) {
-    val container = (LocalContext.current.applicationContext as DokoApp).container
-    val repository = container.repository
-    val sessionStore = container.sessionStore
+    val repository = (LocalContext.current.applicationContext as DokoApp).container.repository
     val scope = rememberCoroutineScope()
 
     // Lecture du jeton enregistré : null tant qu'elle n'est pas finie (une fraction de seconde)
@@ -119,15 +118,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(Routes.SUMMARY, arguments = listOf(workoutIdArgument)) {
-                // Provisoire : le vrai écran (envoi à l'API, progression) arrive à l'étape 13
-                val session = sessionStore.current
-                Placeholder("Séance terminée") {
-                    Text("${session?.sets?.size ?: 0} séries enregistrées en mémoire (envoi à l'API à l'étape 13).")
-                    PrimaryButton("Retour à l'accueil", onClick = {
-                        sessionStore.clear()
-                        navController.goHome()
-                    })
-                }
+                SummaryScreen(onDone = { navController.goHome() })
             }
         }
     }
