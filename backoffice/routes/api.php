@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProgramController;
+use App\Http\Controllers\Api\ProgramTemplateController;
 use App\Http\Controllers\Api\SkillController;
+use App\Http\Controllers\Api\UserMaxController;
 use App\Http\Controllers\Api\WorkoutController;
 use App\Http\Controllers\Api\WorkoutLogController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +21,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/programs', [ProgramController::class, 'index']);
+    Route::get('/program-templates', [ProgramTemplateController::class, 'index']);
+    Route::post('/program-templates/{program}/choose', [ProgramTemplateController::class, 'choose']);
+    Route::get('/maxes', [UserMaxController::class, 'index']);
+    Route::put('/maxes', [UserMaxController::class, 'update']);
     Route::get('/workouts/next', [WorkoutController::class, 'next']);   // avant {workout}, sinon "next" serait pris pour un id
     Route::get('/workouts/{workout}', [WorkoutController::class, 'show']);
     Route::post('/workouts/{workout}/logs', [WorkoutLogController::class, 'store']);   // séance terminée

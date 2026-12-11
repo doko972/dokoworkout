@@ -7,11 +7,11 @@ use App\Http\Resources\ProgramResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-// Programmes du compte connecté
+// Programmes personnels du compte connecté (les modèles sont dans ProgramTemplateController)
 class ProgramController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        return ProgramResource::collection($request->user()->programs()->with('workouts')->orderBy('name')->get());
+        return ProgramResource::collection($request->user()->programs()->where('is_template', false)->with('workouts')->orderBy('name')->get());
     }
 }

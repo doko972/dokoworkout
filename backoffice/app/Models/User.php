@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -44,6 +45,24 @@ class User extends Authenticatable
         return $this->hasMany(Program::class);
     }
 
+    // Programme suivi en ce moment (current_program_id n'est pas fillable : modifié par ProgramTemplateService)
+    public function currentProgram(): BelongsTo
+    {
+        return $this->belongsTo(Program::class, 'current_program_id');
+    }
+
+    // Programme utilisé par l'app : celui choisi, sinon le premier programme personnel (pas un modèle)
+    public function activeProgram(): ?Program
+    {
+        return $this->currentProgram ?? $this->programs()->where('is_template', false)->orderBy('id')->first();
+    }
+
+    // Max de chaque exercice avec charge
+    public function maxes(): HasMany
+    {
+        return $this->hasMany(UserMax::class);
+    }
+
     // Niveau actuel sur chaque skill
     public function skillLevels(): HasMany
     {
@@ -56,18 +75,18 @@ class User extends Authenticatable
         return $this->hasMany(WorkoutLog::class);
     }
 
-    // Comme dans la maquette : la séance qui suit, dans l'ordre du programme,
-    // la dernière séance réalisée (Tirage -> Poussée -> Jambes -> Tirage...)
+    // Comme dans la maquette : la séance qui suit, dans l'ordre du programme actif,
+    // la dernière séance réalisée de ce programme (Tirage -> Poussée -> Jambes -> Tirage...)
     public function nextWorkout(): ?Workout
     {
-        $lastLog = $this->workoutLogs()->with('workout.program')->latest('performed_on')->latest('id')->first();
-        $program = $lastLog?->workout->program ?? $this->programs()->first();
+        $workouts = $this->activeProgram()?->workouts;
 
-        if (! $program) {
+        if (! $workouts || $workouts->isEmpty()) {
             return null;
         }
 
-        $workouts = $program->workouts;
+        $lastLog = $this->workoutLogs()->whereIn('workout_id', $workouts->pluck('id'))
+            ->latest('performed_on')->latest('id')->first();
         if (! $lastLog) {
             return $workouts->first();
         }
