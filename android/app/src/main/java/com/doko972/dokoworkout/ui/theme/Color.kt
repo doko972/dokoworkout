@@ -9,6 +9,7 @@ val TextMain = Color(0xFF111111)          // texte principal
 val TextMuted = Color(0xFF5A5A5A)     // texte secondaire
 val Placeholder = Color(0xFF6B6B6B)   // zones d'image grises
 val Accent = Color(0xFF6EC1F0)        // bleu clair : boutons, anneaux
+val AccentLight = Color(0xFFDDF0FB)   // bleu très pâle : élément sélectionné
 val AccentDark = Color(0xFF3A9BD9)    // bleu foncé : bouton appuyé
 val Success = Color(0xFF3DBE7A)       // objectif atteint
 val Danger = Color(0xFFE5636B)        // échec, alerte
