@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.theme.OnDark
 import kotlinx.coroutines.delay
@@ -68,7 +69,8 @@ fun RestPanel(
                 strokeWidth = 10.dp,
                 trackColor = OnDark.copy(alpha = 0.15f),
             )
-            Text(formatClock(remaining), style = MaterialTheme.typography.displayLarge, color = OnDark)
+            // 52 sp au lieu des 72 du compteur : "01:35" tient dans l'anneau avec une marge
+            Text(formatClock(remaining), style = MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp), color = OnDark)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             OutlinedButton(
