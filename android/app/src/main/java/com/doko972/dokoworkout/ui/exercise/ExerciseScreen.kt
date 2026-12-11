@@ -19,20 +19,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.theme.Black
 import com.doko972.dokoworkout.ui.theme.Dark
 import com.doko972.dokoworkout.ui.theme.OnDark
 import com.doko972.dokoworkout.ui.theme.Success
+import kotlinx.coroutines.delay
 
 private val Muted = OnDark.copy(alpha = 0.65f)   // texte secondaire sur fond sombre
 
@@ -53,6 +62,8 @@ fun ExerciseScreen(
         return
     }
 
+    KeepScreenOn()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -66,9 +77,10 @@ fun ExerciseScreen(
         val done = session.setsDone(line.exercise.id)
         val isFinished = done.size >= target.sets
 
-        // Haut : quitter (la séance reste en mémoire) et position dans la séance
+        // Haut : quitter (la séance reste en mémoire), chrono de la séance, position dans la séance
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onClose) { Text("✕ Quitter", color = OnDark) }
+            SessionClock(session.startedAt)
             Text(
                 "Exercice ${session.index + 1}/${session.workout.lines.size}",
                 color = Muted,
@@ -86,7 +98,16 @@ fun ExerciseScreen(
         Text(counter, style = MaterialTheme.typography.displayLarge, color = OnDark)
         target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = OnDark) }
 
-        if (isFinished) {
+        val restEndsAt = session.restEndsAt
+        if (restEndsAt != null) {
+            // Après une série : le repos remplace la saisie
+            val nextLabel = if (session.nextExerciseAfterRest) {
+                session.nextLine?.exercise?.name.orEmpty()
+            } else {
+                "${line.exercise.name} · Série ${done.size + 1} / ${target.sets}"
+            }
+            RestPanel(restEndsAt, session.restTotalSeconds, nextLabel, onAddSeconds = viewModel::addRest, onEnd = viewModel::endRest)
+        } else if (isFinished) {
             Text("Toutes les séries sont faites.", color = OnDark)
             if (session.isLastExercise) {
                 PrimaryButton("Terminer la séance", onClick = onFinish)
@@ -105,7 +126,7 @@ fun ExerciseScreen(
                     Stepper("Charge (kg)", formatNumber(load), { viewModel.changeLoad(-1) }, { viewModel.changeLoad(1) })
                 }
             }
-            PrimaryButton("Valider la série", onClick = viewModel::validateSet)
+            PrimaryButton("Valider la série", onClick = { viewModel.validateSet(onWorkoutDone = onFinish) })
         }
 
         // Séries déjà validées : "S1 : 8 × 80 kg"
@@ -115,6 +136,29 @@ fun ExerciseScreen(
                 Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", Success)
             }
         }
+    }
+}
+
+// Chrono de la séance "12:34", mis à jour chaque seconde
+@Composable
+private fun SessionClock(startedAt: Long) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    Text(formatClock(((now - startedAt) / 1000).toInt()), color = OnDark, style = MaterialTheme.typography.titleMedium)
+}
+
+// Garde l'écran allumé tant que l'exercice est affiché (minuteur visible sans toucher le téléphone)
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
     }
 }
 

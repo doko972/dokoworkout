@@ -3,6 +3,7 @@ package com.doko972.dokoworkout.data
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLine
@@ -19,7 +20,17 @@ class ActiveSession(val workout: Workout) {
         private set
 
     val line: WorkoutLine get() = workout.lines[index]
+    val nextLine: WorkoutLine? get() = workout.lines.getOrNull(index + 1)
     val isLastExercise: Boolean get() = index == workout.lines.lastIndex
+
+    // Repos en cours : heure de fin (null = pas de repos). Comme timer.js, le temps restant se calcule
+    // à partir de l'heure de fin : il reste juste même si le téléphone met l'app en pause.
+    var restEndsAt by mutableStateOf<Long?>(null)
+        private set
+    var restTotalSeconds by mutableIntStateOf(0)
+        private set
+    var nextExerciseAfterRest = false   // vrai si la série validée était la dernière de l'exercice
+        private set
 
     fun setsDone(exerciseId: Int): List<DoneSet> = sets.filter { it.exerciseId == exerciseId }
 
@@ -30,6 +41,23 @@ class ActiveSession(val workout: Workout) {
 
     fun nextExercise() {
         if (!isLastExercise) index++
+    }
+
+    fun startRest(seconds: Int, thenNextExercise: Boolean) {
+        restTotalSeconds = seconds
+        restEndsAt = System.currentTimeMillis() + seconds * 1000L
+        nextExerciseAfterRest = thenNextExercise
+    }
+
+    fun addRest(seconds: Int) {
+        restEndsAt = restEndsAt?.plus(seconds * 1000L)
+        restTotalSeconds += seconds
+    }
+
+    // Fin du repos (temps écoulé ou « Passer ») ; passe à l'exercice suivant si besoin
+    fun endRest() {
+        restEndsAt = null
+        if (nextExerciseAfterRest) nextExercise()
     }
 }
 

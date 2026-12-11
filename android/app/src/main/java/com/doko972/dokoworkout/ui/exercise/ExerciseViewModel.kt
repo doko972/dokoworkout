@@ -12,6 +12,7 @@ import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.ui.sessionStore
 
 private const val LOAD_STEP = 0.5   // pas du bouton − / + de la charge, en kg
+const val EXTRA_REST_SECONDS = 15   // bouton « +15 s » du repos
 
 // Saisie de l'exercice en cours. Les séries validées sont rangées dans la séance en mémoire.
 class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
@@ -40,7 +41,26 @@ class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
 
     fun changeLoad(delta: Int) { load = load?.let { (it + delta * LOAD_STEP).coerceAtLeast(0.0) } }
 
-    fun validateSet() { session?.recordSet(reps, load) }
+    // Enregistre la série puis lance le repos. Dernière série du dernier exercice : pas de repos, séance finie.
+    fun validateSet(onWorkoutDone: () -> Unit) {
+        val session = session ?: return
+        val line = session.line
+        session.recordSet(reps, load)
+
+        val exerciseDone = session.setsDone(line.exercise.id).size >= line.target.sets
+        if (exerciseDone && session.isLastExercise) {
+            onWorkoutDone()
+        } else {
+            session.startRest(line.restSeconds, thenNextExercise = exerciseDone)
+        }
+    }
+
+    fun addRest() { session?.addRest(EXTRA_REST_SECONDS) }
+
+    fun endRest() {
+        session?.endRest()
+        resetInputs()   // nouvel exercice : on repart de son objectif
+    }
 
     fun nextExercise() {
         session?.nextExercise()

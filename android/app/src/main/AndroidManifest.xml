@@ -4,6 +4,8 @@
 
     <!-- Appels à l'API du back-office -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Vibration à la fin du repos -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".DokoApp"
