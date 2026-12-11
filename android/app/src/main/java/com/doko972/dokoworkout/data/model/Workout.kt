@@ -47,7 +47,7 @@ data class Target(
 @Serializable
 data class SkillLevelRef(val level: Int, val name: String)
 
-// Séance réalisée, telle que listée par GET /api/history
+// Séance réalisée. Les séries ne sont renvoyées que par GET /api/history/{id} (vide dans la liste)
 @Serializable
 data class WorkoutLog(
     val id: Int,
@@ -55,6 +55,16 @@ data class WorkoutLog(
     @SerialName("performed_on") val performedOn: String,      // "2026-12-04"
     @SerialName("duration_seconds") val durationSeconds: Int,
     val completion: Int,                                       // pourcentage
+    val sets: List<LogSet> = emptyList(),
+)
+
+@Serializable
+data class LogSet(
+    @SerialName("exercise_id") val exerciseId: Int,
+    val exercise: String,                                      // nom de l'exercice
+    @SerialName("set_number") val setNumber: Int,
+    @SerialName("reps_done") val repsDone: Int,
+    @SerialName("load_kg") val loadKg: Double? = null,
 )
 
 @Serializable

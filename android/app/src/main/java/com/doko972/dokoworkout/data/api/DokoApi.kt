@@ -9,6 +9,7 @@ import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
@@ -52,6 +53,12 @@ interface DokoApi {
     // 20 séances les plus récentes (première page)
     @GET("history")
     suspend fun history(): DataResponse<List<WorkoutLog>>
+
+    @GET("history/{id}")
+    suspend fun historyDetail(@Path("id") logId: Int): DataResponse<WorkoutLog>
+
+    @GET("skills")
+    suspend fun skills(): DataResponse<List<Skill>>
 
     @GET("program-templates")
     suspend fun programTemplates(): DataResponse<List<Program>>

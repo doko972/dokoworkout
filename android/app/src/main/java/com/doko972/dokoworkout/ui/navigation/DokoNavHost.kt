@@ -1,20 +1,13 @@
 package com.doko972.dokoworkout.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -23,23 +16,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
-import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
+import com.doko972.dokoworkout.ui.history.HistoryDetailScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
+import com.doko972.dokoworkout.ui.profile.ProfileScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
+import com.doko972.dokoworkout.ui.skills.SkillsScreen
 import com.doko972.dokoworkout.ui.summary.SummaryScreen
 import com.doko972.dokoworkout.ui.workout.WorkoutScreen
-import kotlinx.coroutines.launch
 
 // Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
-// Les écrans encore provisoires (Placeholder) seront remplacés un par un aux étapes suivantes.
 @Composable
 fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     val repository = (LocalContext.current.applicationContext as DokoApp).container.repository
-    val scope = rememberCoroutineScope()
 
     // Lecture du jeton enregistré : null tant qu'elle n'est pas finie (une fraction de seconde)
     val isLoggedIn by repository.isLoggedIn.collectAsState(initial = null)
@@ -89,20 +81,18 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
                 )
             }
-            composable(Routes.SKILLS) { Placeholder("Skills") }
+            composable(Routes.SKILLS) { SkillsScreen() }
             composable(Routes.PROFILE) {
-                Placeholder("Profil") {
-                    // Provisoires jusqu'au vrai écran Profil (étape 14)
-                    PrimaryButton("Changer de programme", onClick = { navController.navigate(Routes.CHOOSE_PROGRAM) })
-                    PrimaryButton("Mes max", onClick = { navController.navigate(Routes.MAXES) })
-                    PrimaryButton("Se déconnecter", onClick = {
-                        scope.launch {
-                            repository.logout()
-                            // Retour à la connexion en vidant tout l'historique
-                            navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
-                        }
-                    })
-                }
+                ProfileScreen(
+                    onChangeProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
+                    onEditMaxes = { navController.navigate(Routes.MAXES) },
+                    onOpenLog = { id -> navController.navigate(Routes.historyDetail(id)) },
+                    // Retour à la connexion en vidant tout l'historique
+                    onLoggedOut = { navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } } },
+                )
+            }
+            composable(Routes.HISTORY_DETAIL, arguments = listOf(navArgument("logId") { type = NavType.IntType })) {
+                HistoryDetailScreen()
             }
             composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
                 WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
@@ -142,14 +132,3 @@ private fun NavHostController.navigateToTab(route: String) {
     }
 }
 
-// Écran provisoire : un titre et éventuellement des boutons pour tester le parcours
-@Composable
-private fun Placeholder(title: String, actions: @Composable () -> Unit = {}) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
-        actions()
-    }
-}

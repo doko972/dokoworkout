@@ -1,0 +1,82 @@
+package com.doko972.dokoworkout.ui.profile
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doko972.dokoworkout.ui.components.DokoCard
+import com.doko972.dokoworkout.ui.components.LoadState
+import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.formatDuration
+import com.doko972.dokoworkout.ui.shortDate
+
+// Profil (profile.js) : compte, programme et max, historique, déconnexion
+@Composable
+fun ProfileScreen(
+    onChangeProgram: () -> Unit,
+    onEditMaxes: () -> Unit,
+    onOpenLog: (Int) -> Unit,
+    onLoggedOut: () -> Unit,
+    viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
+) {
+    val state = viewModel.state
+    val user = state.user
+
+    if (user == null) {
+        LoadState(state.loading, state.error, onRetry = viewModel::load)
+        return
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column {
+            Text(user.name, style = MaterialTheme.typography.titleLarge)
+            Text(user.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = onChangeProgram, modifier = Modifier.weight(1f)) { Text("Changer de programme") }
+            OutlinedButton(onClick = onEditMaxes, modifier = Modifier.weight(1f)) { Text("Mes max") }
+        }
+
+        Text("Historique (${state.history.size} séances)", style = MaterialTheme.typography.titleMedium)
+        if (state.history.isEmpty()) {
+            Text("Aucune séance pour l'instant.", style = MaterialTheme.typography.bodyLarge)
+        }
+        state.history.forEach { log ->
+            DokoCard(modifier = Modifier.clickable { onOpenLog(log.id) }) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(log.workout.name, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "${shortDate(log.performedOn)} · ${formatDuration(log.durationSeconds)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ProgressRing(log.completion)
+                }
+            }
+        }
+
+        TextButton(onClick = { viewModel.logout(onDone = onLoggedOut) }) {
+            Text("Se déconnecter", color = MaterialTheme.colorScheme.error)
+        }
+    }
+}

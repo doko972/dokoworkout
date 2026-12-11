@@ -10,6 +10,7 @@ import com.doko972.dokoworkout.data.model.MaxPerformance
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
@@ -51,6 +52,10 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore) {
         api.finishWorkout(workoutId, FinishWorkoutRequest(durationSeconds, sets))
 
     suspend fun history(): List<WorkoutLog> = api.history().data
+
+    suspend fun historyDetail(logId: Int): WorkoutLog = api.historyDetail(logId).data
+
+    suspend fun skills(): List<Skill> = api.skills().data
 
     suspend fun programTemplates(): List<Program> = api.programTemplates().data
 

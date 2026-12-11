@@ -33,5 +33,13 @@ fun formatRest(seconds: Int): String {
 // 95 -> "01:35" (minuteur et chrono)
 fun formatClock(totalSeconds: Int): String = "%02d:%02d".format(totalSeconds / 60, totalSeconds % 60)
 
+// Durée d'une séance : 3420 -> "57 min", 3900 -> "1 h 05"
+fun formatDuration(seconds: Int): String {
+    val totalMin = Math.round(seconds / 60.0).toInt()
+    val h = totalMin / 60
+    val min = totalMin % 60
+    return if (h == 0) "$min min" else "$h h %02d".format(min)
+}
+
 // Valeur d'une série selon la mesure : 8 -> "8" ; 15 secondes -> "15 s"
 fun formatValue(value: Int, measure: String): String = if (measure == "seconds") "$value s" else "$value"

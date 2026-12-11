@@ -12,8 +12,10 @@ object Routes {
     const val WORKOUT = "workout/{workoutId}"
     const val EXERCISE = "workout/{workoutId}/run"      // exercice en cours, plein écran
     const val SUMMARY = "workout/{workoutId}/summary"   // fin de séance
+    const val HISTORY_DETAIL = "history/{logId}"
 
     fun workout(workoutId: Int) = "workout/$workoutId"
     fun exercise(workoutId: Int) = "workout/$workoutId/run"
     fun summary(workoutId: Int) = "workout/$workoutId/summary"
+    fun historyDetail(logId: Int) = "history/$logId"
 }
