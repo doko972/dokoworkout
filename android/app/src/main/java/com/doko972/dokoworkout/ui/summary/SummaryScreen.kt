@@ -55,6 +55,7 @@ fun SummaryScreen(
         val session = viewModel.session
         when {
             result != null -> ResultContent(result, viewModel.durationSeconds, onDone)
+            viewModel.savedOffline -> SavedOfflineContent(onDone)
             session != null -> ReviewContent(session, viewModel)
             else -> {
                 Text("Aucune séance terminée.", color = OnDark, style = MaterialTheme.typography.titleMedium)
@@ -99,6 +100,18 @@ private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
         onClick = viewModel::send,
         enabled = !viewModel.sending,
     )
+}
+
+// 2e temps, sans réseau : la séance attend sur le téléphone, le bilan viendra du serveur à l'envoi
+@Composable
+private fun SavedOfflineContent(onDone: () -> Unit) {
+    Text("Séance enregistrée sur le téléphone", style = MaterialTheme.typography.titleLarge, color = OnDark)
+    Text(
+        "Le back-office est injoignable. La séance sera envoyée automatiquement dès qu'il sera joignable, " +
+            "et ta progression sera alors calculée.",
+        color = Muted,
+    )
+    PrimaryButton("Retour à l'accueil", onClick = onDone, modifier = Modifier.padding(top = 8.dp))
 }
 
 // 2e temps : réussite, durée et progression de chaque exercice, calculées par le serveur

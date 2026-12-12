@@ -4,7 +4,6 @@ import android.os.Build
 import com.doko972.dokoworkout.data.api.DokoApi
 import com.doko972.dokoworkout.data.model.ExerciseMax
 import com.doko972.dokoworkout.data.model.ExerciseRecord
-import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.MaxPerformance
@@ -22,17 +21,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.serializer
 import java.io.IOException
 
 // Point d'accès unique aux données : les écrans passent par ici, jamais directement par l'API
-class Repository(private val api: DokoApi, private val tokenStore: TokenStore, private val cache: OfflineCache) {
+class Repository(
+    private val api: DokoApi,
+    private val tokenStore: TokenStore,
+    private val cache: OfflineCache,
+    private val pendingLogs: PendingLogs,
+) {
     // Nom du jeton côté serveur (table personal_access_tokens), ex. "HONOR ELP-NX9"
     private val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}"
 
     val isLoggedIn: Flow<Boolean> = tokenStore.token.map { it != null }
 
     // null = données à jour. Sinon : heure de la plus ancienne copie locale affichée (bandeau « Hors ligne »)
+    private val syncMutex = Mutex()
+
     private val _offlineSince = MutableStateFlow<Long?>(null)
     val offlineSince: StateFlow<Long?> = _offlineSince.asStateFlow()
 
@@ -66,9 +74,13 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore, p
     }
 
     // Supprime le jeton côté serveur puis sur le téléphone (même si le serveur ne répond pas)
+    // Les séances en attente sont d'abord envoyées si possible : celles qui restent sont perdues
+    // (le Profil prévient avant), car elles appartiennent à ce compte.
     suspend fun logout() {
+        syncPending()
         runCatching { api.logout() }
         cache.clear()
+        pendingLogs.clear()
         tokenStore.clear()
     }
 
@@ -80,8 +92,37 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore, p
 
     suspend fun workout(workoutId: Int): Workout = cached("workout-$workoutId") { api.workout(workoutId).data }
 
-    suspend fun finishWorkout(workoutId: Int, durationSeconds: Int, sets: List<DoneSet>): FinishWorkoutResponse =
-        api.finishWorkout(workoutId, FinishWorkoutRequest(durationSeconds, sets))
+    // Séance terminée : mise dans la file d'attente, puis envoi de toute la file dans l'ordre.
+    // Renvoie le bilan du serveur, ou null si le back-office est injoignable (séance gardée sur le téléphone).
+    suspend fun finishWorkout(log: PendingLog): FinishWorkoutResponse? {
+        pendingLogs.add(log)
+        val result = syncPending()
+        result.errors[log.clientId]?.let { throw it }   // refusée par le serveur (ex. 422) : message affiché
+        return result.sent[log.clientId]
+    }
+
+    suspend fun pendingLogs(): List<PendingLog> = pendingLogs.all()
+
+    // Envoie les séances en attente, de la plus ancienne à la plus récente (la progression en dépend).
+    // Sans réseau on s'arrête : elles restent dans la file. Une séance refusée par le serveur y reste aussi.
+    // Le Mutex empêche deux envois en même temps (écran de fin et synchronisation automatique).
+    suspend fun syncPending(): SyncResult = syncMutex.withLock {
+        val sent = mutableMapOf<String, FinishWorkoutResponse>()
+        val errors = mutableMapOf<String, Exception>()
+        for (log in pendingLogs.all()) {
+            try {
+                sent[log.clientId] = api.finishWorkout(log.workoutId, log.toRequest())
+                pendingLogs.remove(log.clientId)
+            } catch (e: IOException) {
+                break
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errors[log.clientId] = e
+            }
+        }
+        SyncResult(sent, errors)
+    }
 
     suspend fun history(): List<WorkoutLog> = cached("history") { api.history().data }
 
@@ -114,3 +155,6 @@ class Repository(private val api: DokoApi, private val tokenStore: TokenStore, p
     suspend fun saveMaxes(performances: List<MaxPerformance>): List<ExerciseMax> =
         api.saveMaxes(SaveMaxesRequest(performances)).data
 }
+
+// Bilan d'un envoi de la file : séances reçues par le serveur et séances refusées, par client_id
+data class SyncResult(val sent: Map<String, FinishWorkoutResponse>, val errors: Map<String, Exception>)

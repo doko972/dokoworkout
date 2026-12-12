@@ -24,6 +24,7 @@ data class HomeUiState(
     val next: Workout? = null,                         // null = aucun programme
     val workouts: List<WorkoutSummary> = emptyList(),  // séances du programme actif
     val lastLogs: Map<Int, WorkoutLog> = emptyMap(),   // dernière réalisation, par id de séance
+    val pendingDates: Map<Int, String> = emptyMap(),   // dernière séance en attente d'envoi, par id de séance
 )
 
 class HomeViewModel(private val repository: Repository) : ViewModel() {
@@ -45,8 +46,13 @@ class HomeViewModel(private val repository: Repository) : ViewModel() {
                 val history = async { repository.history() }
 
                 // Le programme actif est celui de la prochaine séance
-                val nextWorkout = next.await()
-                val program = programs.await().find { it.id == nextWorkout?.programId }
+                val serverNext = next.await()
+                val program = programs.await().find { it.id == serverNext?.programId }
+
+                // Séances faites mais pas encore reçues par le serveur : il ne les connaît pas,
+                // donc la prochaine séance est celle qui suit la dernière en attente
+                val pending = repository.pendingLogs()
+                val nextWorkout = localNext(serverNext, program?.workouts.orEmpty(), pending.lastOrNull()?.workoutId)
 
                 val logs = history.await()
 
@@ -62,12 +68,28 @@ class HomeViewModel(private val repository: Repository) : ViewModel() {
                     workouts = program?.workouts.orEmpty(),
                     // L'historique arrive du plus récent au plus ancien : on garde la 1re séance trouvée par id
                     lastLogs = logs.distinctBy { it.workout.id }.associateBy { it.workout.id },
+                    pendingDates = pending.associate { it.workoutId to it.performedOn },   // la plus récente l'emporte
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 state.copy(loading = false, error = e.toUserMessage())
             }
+        }
+    }
+
+    // Séance qui suit la dernière en attente dans le programme (lue dans la copie locale si besoin)
+    private suspend fun localNext(serverNext: Workout?, workouts: List<WorkoutSummary>, lastPendingId: Int?): Workout? {
+        val index = workouts.indexOfFirst { it.id == lastPendingId }
+        if (index < 0) return serverNext
+        val nextId = workouts[(index + 1) % workouts.size].id
+        if (nextId == serverNext?.id) return serverNext
+        return try {
+            repository.workout(nextId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            serverNext   // séance jamais copiée sur le téléphone : on garde celle du serveur
         }
     }
 

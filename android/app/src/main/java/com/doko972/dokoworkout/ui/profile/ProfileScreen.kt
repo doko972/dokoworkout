@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.ProgressRing
@@ -56,6 +57,26 @@ fun ProfileScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onChangeProgram, modifier = Modifier.weight(1f)) { Text("Changer de programme") }
             OutlinedButton(onClick = onEditMaxes, modifier = Modifier.weight(1f)) { Text("Mes max") }
+        }
+
+        // Séances faites hors ligne : pas encore de détail ni de réussite (calculés par le serveur à l'envoi)
+        if (state.pending.isNotEmpty()) {
+            Text("En attente d'envoi (${state.pending.size})", style = MaterialTheme.typography.titleMedium)
+        }
+        state.pending.forEach { log ->
+            DokoCard {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(log.workoutName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "${shortDate(log.performedOn)} · ${formatDuration(log.durationSeconds)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Badge("En attente", MaterialTheme.colorScheme.primary)
+                }
+            }
         }
 
         Text("Historique (${state.history.size} séances)", style = MaterialTheme.typography.titleMedium)
@@ -98,6 +119,13 @@ fun ProfileScreen(
             }
         }
 
+        if (state.pending.isNotEmpty()) {
+            Text(
+                "Attention : si le back-office est injoignable, se déconnecter efface les séances en attente.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         TextButton(onClick = { viewModel.logout(onDone = onLoggedOut) }) {
             Text("Se déconnecter", color = MaterialTheme.colorScheme.error)
         }

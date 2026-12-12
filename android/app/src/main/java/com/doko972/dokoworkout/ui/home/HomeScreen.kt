@@ -58,7 +58,7 @@ fun HomeScreen(
             DokoCard(withImage = true, imageUrl = next.imageUrl) {
                 Text(next.name, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "${next.lines.size} exercices · ${lastTimeText(state.lastLogs[next.id])}",
+                    "${next.lines.size} exercices · ${lastTimeText(state.lastLogs[next.id], state.pendingDates[next.id])}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
@@ -73,7 +73,7 @@ fun HomeScreen(
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(workout.name, style = MaterialTheme.typography.titleMedium)
-                            Text(lastTimeText(log), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lastTimeText(log, state.pendingDates[workout.id]), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         ProgressRing(log?.completion ?: 0)
                     }
@@ -83,6 +83,9 @@ fun HomeScreen(
     }
 }
 
-// "Dernière fois : 4 déc. · 95 %" ou "Jamais réalisée"
-private fun lastTimeText(log: WorkoutLog?): String =
-    if (log == null) "Jamais réalisée" else "Dernière fois : ${shortDate(log.performedOn)} · ${log.completion} %"
+// "Dernière fois : 4 déc. · 95 %", "Dernière fois : 12 déc. · en attente d'envoi" ou "Jamais réalisée"
+private fun lastTimeText(log: WorkoutLog?, pendingDate: String?): String = when {
+    pendingDate != null -> "Dernière fois : ${shortDate(pendingDate)} · en attente d'envoi"
+    log == null -> "Jamais réalisée"
+    else -> "Dernière fois : ${shortDate(log.performedOn)} · ${log.completion} %"
+}

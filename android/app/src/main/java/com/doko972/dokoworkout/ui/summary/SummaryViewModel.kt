@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.doko972.dokoworkout.data.ActiveSession
+import com.doko972.dokoworkout.data.PendingLog
 import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.api.toUserMessage
@@ -16,6 +17,8 @@ import com.doko972.dokoworkout.ui.repository
 import com.doko972.dokoworkout.ui.sessionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
 
 // Fin de séance en deux temps : relecture/correction des séries, puis bilan renvoyé par le serveur
 class SummaryViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
@@ -30,6 +33,11 @@ class SummaryViewModel(private val repository: Repository, private val sessionSt
         private set
     var result by mutableStateOf<FinishWorkoutResponse?>(null)   // non null = séance enregistrée
         private set
+    var savedOffline by mutableStateOf(false)   // vrai = back-office injoignable, séance gardée sur le téléphone
+        private set
+
+    // Identifiant créé une seule fois : « Réessayer » renvoie la même séance, jamais une copie
+    private val clientId = UUID.randomUUID().toString()
 
     fun correctReps(position: Int, delta: Int) {
         val session = session ?: return
@@ -42,12 +50,21 @@ class SummaryViewModel(private val repository: Repository, private val sessionSt
         error = null
         viewModelScope.launch {
             try {
-                result = repository.finishWorkout(session.workout.id, durationSeconds, session.sets.toList())
-                sessionStore.clear()   // séance envoyée : elle ne peut plus être reprise ni renvoyée
+                val log = PendingLog(
+                    clientId = clientId,
+                    workoutId = session.workout.id,
+                    workoutName = session.workout.name,
+                    performedOn = LocalDate.now().toString(),
+                    durationSeconds = durationSeconds,
+                    sets = session.sets.toList(),
+                )
+                result = repository.finishWorkout(log)
+                savedOffline = result == null
+                sessionStore.clear()   // séance envoyée ou mise en attente : elle ne peut plus être reprise
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.toUserMessage()   // la séance reste en mémoire : on peut réessayer
+                error = e.toUserMessage()   // refusée par le serveur : la séance reste en mémoire, on peut corriger et réessayer
             } finally {
                 sending = false
             }

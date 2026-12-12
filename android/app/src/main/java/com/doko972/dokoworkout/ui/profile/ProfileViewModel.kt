@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.doko972.dokoworkout.data.PendingLog
 import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.api.toUserMessage
 import com.doko972.dokoworkout.data.model.ExerciseRecord
@@ -23,6 +24,7 @@ data class ProfileUiState(
     val user: User? = null,
     val history: List<WorkoutLog> = emptyList(),   // 20 séances les plus récentes
     val records: List<ExerciseRecord> = emptyList(),
+    val pending: List<PendingLog> = emptyList(),   // séances pas encore reçues par le back-office
 )
 
 class ProfileViewModel(private val repository: Repository) : ViewModel() {
@@ -40,7 +42,13 @@ class ProfileViewModel(private val repository: Repository) : ViewModel() {
                 val user = async { repository.me() }
                 val history = async { repository.history() }
                 val records = async { repository.records() }
-                ProfileUiState(loading = false, user = user.await(), history = history.await(), records = records.await())
+                ProfileUiState(
+                    loading = false,
+                    user = user.await(),
+                    history = history.await(),
+                    records = records.await(),
+                    pending = repository.pendingLogs().reversed(),   // la plus récente en premier, comme l'historique
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
