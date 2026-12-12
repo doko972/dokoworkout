@@ -25,6 +25,81 @@ L'app reste utilisable sans le back-office (hors du Wi-Fi de la maison, PC étei
 - **Séance en cours** : enregistrée dans `files/active-session.json` à chaque série, reprise depuis l'Accueil après une fermeture de l'app.
 - **En ligne uniquement** : connexion, inscription, choix du programme, saisie des max. La progression reste calculée par le serveur, à l'envoi.
 
+## Back-office en ligne (Hostinger)
+
+Le back-office tourne sur un hébergement mutualisé Hostinger, en HTTPS. Dans `android/local.properties`, l'app pointe vers lui :
+`api.base.url=https://tamacoach.ateliernormandduweb.fr/api/` (le `/` final est obligatoire).
+
+### Organisation sur le serveur
+
+- Le dépôt entier est cloné **hors du dossier web**, dans `~/dokoworkout` : le `.env` n'est donc jamais accessible depuis le navigateur. Les seeders ont aussi besoin de `data/db.json`.
+- Le dossier web du site `~/domains/<site>/public_html` est un **lien symbolique** vers `~/dokoworkout/backoffice/public`.
+- La lecture du dépôt privé passe par une **clé de déploiement** en lecture seule (`~/.ssh/github_dokoworkout`, déclarée dans `~/.ssh/config` et dans GitHub › Settings › Deploy keys).
+- Base MySQL créée dans hPanel. Le `.env` de production (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` en https, `APP_LOCALE=fr`, `SESSION_SECURE_COOKIE=true`, accès MySQL, `ADMIN_*`) est protégé par `chmod 600 .env`.
+
+### Particularités de Hostinger
+
+| Problème | Cause | Solution |
+|---|---|---|
+| `composer install` s'arrête sur « relies on proc_open » | `proc_open` est désactivé, donc Composer ne peut pas lancer les scripts `@php artisan …` | `composer install … --no-scripts`, puis `php artisan package:discover --ansi` à la main |
+| `php artisan storage:link` : « undefined function exec() » | `exec` est désactivé | `ln -s ~/dokoworkout/backoffice/storage/app/public ~/dokoworkout/backoffice/public/storage` |
+| Navigateur : « Your Composer dependencies require a PHP version >= 8.3.0 » | Le choix de PHP fait dans hPanel ne s'applique pas, car `public_html` est un lien | Ajouter en tête de `public/.htaccess` **sur le serveur uniquement** le bloc ci-dessous, puis `git update-index --skip-worktree backoffice/public/.htaccess` |
+| Pas de `npm` sur le serveur | Pas de Node.js sur l'hébergement mutualisé | Construire les assets sur le PC, puis les envoyer avec `scp` |
+
+```apache
+<FilesMatch ".(php4|php5|php3|php2|php|phtml)$">
+SetHandler application/x-lsphp83
+</FilesMatch>
+```
+
+Ce bloc ne doit pas être ajouté au dépôt, car il casserait PHP sous WAMP.
+
+### Première installation (résumé)
+
+```bash
+cd ~ && git clone git@github.com:doko972/dokoworkout.git
+cd ~/dokoworkout/backoffice
+composer install --no-dev --optimize-autoloader --no-scripts
+php artisan package:discover --ansi
+cp .env.example .env && nano .env        # réglages de production
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force              # compte admin, catalogue, programme
+chmod 600 .env
+ln -s ~/dokoworkout/backoffice/storage/app/public public/storage
+cd ~/domains/<site> && rmdir public_html && ln -s ~/dokoworkout/backoffice/public public_html
+cd ~/dokoworkout/backoffice && php artisan optimize
+```
+
+### Mettre à jour le serveur
+
+En SSH (`ssh -p 65002 <utilisateur>@<ip>`) :
+
+```bash
+cd ~/dokoworkout && git pull
+cd backoffice
+composer install --no-dev --optimize-autoloader --no-scripts
+php artisan package:discover --ansi
+php artisan migrate --force
+php artisan optimize
+```
+
+Si le CSS ou le JS a changé, construire les assets sur le PC (PowerShell, dans `backoffice/`) puis les envoyer :
+
+```powershell
+npm run build
+scp -P 65002 -r public\build <utilisateur>@<ip>:~/dokoworkout/backoffice/public/
+```
+
+Ensuite, sur le serveur, remettre les droits standards :
+
+```bash
+find public/build -type d -exec chmod 755 {} +
+find public/build -type f -exec chmod 644 {} +
+```
+
+`php artisan optimize` met la configuration en cache : le relancer après chaque modification du `.env`. Avant un `db:seed`, lancer `php artisan config:clear`, car `env()` renvoie `null` quand la configuration est en cache.
+
 ## Lancer la maquette
 
 Le projet est servi par WAMP : démarrer WAMP puis ouvrir http://localhost/dokoworkout
