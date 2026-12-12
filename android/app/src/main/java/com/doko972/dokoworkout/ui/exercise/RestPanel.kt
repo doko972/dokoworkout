@@ -1,11 +1,15 @@
 package com.doko972.dokoworkout.ui.exercise
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -25,15 +29,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.formatClock
+import com.doko972.dokoworkout.ui.theme.Black
 import com.doko972.dokoworkout.ui.theme.OnDark
+import com.doko972.dokoworkout.ui.theme.Success
 import kotlinx.coroutines.delay
 
-// Minuteur de repos (rest-overlay.js) : anneau qui se vide, +15 s, Passer, et ce qui suit
+// Minuteur de repos (rest-overlay.js) : fenêtre plein écran sombre posée par-dessus l'exercice,
+// avec la série validée, l'anneau qui se vide, +15 s, Passer, et ce qui suit
 @Composable
 fun RestPanel(
     endsAt: Long,
     totalSeconds: Int,
+    lastSetLabel: String?,
     nextLabel: String,
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
@@ -57,11 +66,20 @@ fun RestPanel(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Black.copy(alpha = 0.94f))
+            // Absorbe les appuis : on ne touche pas l'exercice caché dessous pendant le repos
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        Text("Repos", color = OnDark.copy(alpha = 0.65f))
+        lastSetLabel?.let {
+            Text("Série validée", color = OnDark.copy(alpha = 0.65f))
+            Badge(it, Success)
+        }
+        Text("Repos", style = MaterialTheme.typography.titleMedium, color = OnDark)
         Box(contentAlignment = Alignment.Center) {
             CircularProgressIndicator(
                 progress = { if (totalSeconds > 0) remaining / totalSeconds.toFloat() else 0f },

@@ -2,6 +2,7 @@ package com.doko972.dokoworkout.ui.exercise
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -70,86 +71,105 @@ fun ExerciseScreen(
 
     KeepScreenOn()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Dark, Black)))   // dégradé noir de la maquette
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        val line = session.line
-        val target = line.target
-        val done = session.setsDone(line.exercise.id)
-        val isFinished = done.size >= target.sets
+    val line = session.line
+    val target = line.target
+    val done = session.setsDone(line.exercise.id)
+    val isFinished = done.size >= target.sets
+    val restEndsAt = session.restEndsAt
 
-        // Haut : quitter (la séance reste en mémoire), chrono de la séance, position dans la séance
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onClose) { Text("✕ Quitter", color = OnDark) }
-            SessionClock(session.startedAt)
-            Text(
-                "Exercice ${session.index + 1}/${session.workout.lines.size}",
-                color = Muted,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.End,
-            )
+    // Box : l'exercice dessous, la fenêtre de repos par-dessus quand elle est ouverte
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Dark, Black)))   // dégradé noir de la maquette
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+
+            // Haut : quitter (la séance reste en mémoire), chrono de la séance, position dans la séance
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onClose) { Text("✕ Quitter", color = OnDark) }
+                SessionClock(session.startedAt)
+                Text(
+                    "Exercice ${session.index + 1}/${session.workout.lines.size}",
+                    color = Muted,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.End,
+                )
+            }
+
+            // Image de l'exercice, coins du haut arrondis comme .exercise-screen__media
+            DokoImage(line.exercise.imageUrl, modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
+
+            Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
+            target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = Muted) }
+            Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = Muted)
+
+            // Grand compteur : "8x" ou "45 s", puis la charge prévue
+            val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
+            Text(counter, style = MaterialTheme.typography.displayLarge, color = OnDark)
+            target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = OnDark) }
+
+            // Record et dernière perf côte à côte (.stats de la maquette), "—" si jamais fait
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Stat("Record", line.record?.let { formatBest(it.loadKg, it.reps, target.measure) } ?: "—", Modifier.weight(1f))
+                Stat("Dernière perf", line.last?.let { formatLast(it, target.measure) } ?: "—", Modifier.weight(1f))
+            }
+
+            if (restEndsAt != null) {
+                // Pendant le repos, la saisie est cachée : la fenêtre de repos couvre l'écran (plus bas)
+            } else if (isFinished) {
+                Text("Toutes les séries sont faites.", color = OnDark)
+                if (session.isLastExercise) {
+                    PrimaryButton("Terminer la séance", onClick = onFinish)
+                } else {
+                    PrimaryButton("Exercice suivant", onClick = viewModel::nextExercise)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Stepper(
+                        label = if (target.measure == "seconds") "Secondes" else "Répétitions",
+                        value = viewModel.reps.toString(),
+                        onMinus = { viewModel.changeReps(-1) },
+                        onPlus = { viewModel.changeReps(1) },
+                    )
+                    viewModel.load?.let { load ->
+                        Stepper("Charge (kg)", formatNumber(load), { viewModel.changeLoad(-1) }, { viewModel.changeLoad(1) })
+                    }
+                }
+                PrimaryButton("Valider la série", onClick = { viewModel.validateSet(onWorkoutDone = onFinish) })
+            }
+
+            // Séries déjà validées : "S1 : 8 × 80 kg"
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                done.forEach { set ->
+                    val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
+                    Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", Success)
+                }
+            }
         }
 
-        // Image de l'exercice, coins du haut arrondis comme .exercise-screen__media
-        DokoImage(line.exercise.imageUrl, modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
-
-        Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
-        target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = Muted) }
-        Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = Muted)
-
-        // Grand compteur : "8x" ou "45 s", puis la charge prévue
-        val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
-        Text(counter, style = MaterialTheme.typography.displayLarge, color = OnDark)
-        target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = OnDark) }
-
-        // Record et dernière perf côte à côte (.stats de la maquette), "—" si jamais fait
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Stat("Record", line.record?.let { formatBest(it.loadKg, it.reps, target.measure) } ?: "—", Modifier.weight(1f))
-            Stat("Dernière perf", line.last?.let { formatLast(it, target.measure) } ?: "—", Modifier.weight(1f))
-        }
-
-        val restEndsAt = session.restEndsAt
         if (restEndsAt != null) {
-            // Après une série : le repos remplace la saisie
             val nextLabel = if (session.nextExerciseAfterRest) {
                 session.nextLine?.exercise?.name.orEmpty()
             } else {
                 "${line.exercise.name} · Série ${done.size + 1} / ${target.sets}"
             }
-            RestPanel(restEndsAt, session.restTotalSeconds, nextLabel, onAddSeconds = viewModel::addRest, onEnd = viewModel::endRest)
-        } else if (isFinished) {
-            Text("Toutes les séries sont faites.", color = OnDark)
-            if (session.isLastExercise) {
-                PrimaryButton("Terminer la séance", onClick = onFinish)
-            } else {
-                PrimaryButton("Exercice suivant", onClick = viewModel::nextExercise)
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Stepper(
-                    label = if (target.measure == "seconds") "Secondes" else "Répétitions",
-                    value = viewModel.reps.toString(),
-                    onMinus = { viewModel.changeReps(-1) },
-                    onPlus = { viewModel.changeReps(1) },
-                )
-                viewModel.load?.let { load ->
-                    Stepper("Charge (kg)", formatNumber(load), { viewModel.changeLoad(-1) }, { viewModel.changeLoad(1) })
-                }
-            }
-            PrimaryButton("Valider la série", onClick = { viewModel.validateSet(onWorkoutDone = onFinish) })
-        }
-
-        // Séries déjà validées : "S1 : 8 × 80 kg"
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            done.forEach { set ->
+            // Série qui vient d'être validée, rappelée pendant le repos : "S1 : 8 × 81 kg"
+            val lastSetLabel = done.lastOrNull()?.let { set ->
                 val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
-                Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", Success)
+                "S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText"
             }
+            RestPanel(
+                endsAt = restEndsAt,
+                totalSeconds = session.restTotalSeconds,
+                lastSetLabel = lastSetLabel,
+                nextLabel = nextLabel,
+                onAddSeconds = viewModel::addRest,
+                onEnd = viewModel::endRest,
+            )
         }
     }
 }
