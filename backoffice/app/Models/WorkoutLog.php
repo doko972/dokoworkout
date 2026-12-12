@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Séance réalisée (historique)
-#[Fillable(['workout_id', 'performed_on', 'duration_seconds', 'completion'])]
+#[Fillable(['workout_id', 'client_id', 'performed_on', 'duration_seconds', 'completion'])]
 class WorkoutLog extends Model
 {
     protected function casts(): array

@@ -73,4 +73,27 @@ class FinishWorkoutTest extends TestCase
             'sets' => [['exercise_id' => $other->id, 'set_number' => 1, 'reps_done' => 5, 'load_kg' => 100]],
         ])->assertUnprocessable()->assertJsonValidationErrors('sets.0.exercise_id');
     }
+
+    // Séance faite hors ligne : envoyée plus tard avec sa vraie date
+    public function test_a_workout_done_offline_keeps_its_date(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->postJson("/api/workouts/{$this->tirage->id}/logs", [
+            'duration_seconds' => 3600, 'sets' => $this->fourSetsOfFive(), 'performed_on' => '2026-12-01',
+        ])->assertCreated()->assertJsonPath('log.performed_on', '2026-12-01');
+    }
+
+    // L'app renvoie la même séance après une coupure : enregistrée une seule fois, progression appliquée une seule fois
+    public function test_the_same_client_id_is_saved_only_once(): void
+    {
+        Sanctum::actingAs($this->user);
+        $body = ['duration_seconds' => 3600, 'sets' => $this->fourSetsOfFive(), 'client_id' => '9b2f6c1e-3a4d-4e8b-9f10-2c3d4e5f6a7b'];
+
+        $this->postJson("/api/workouts/{$this->tirage->id}/logs", $body)->assertCreated();
+        $this->postJson("/api/workouts/{$this->tirage->id}/logs", $body)->assertOk()->assertJsonPath('results', []);
+
+        $this->assertDatabaseCount('workout_logs', 1);
+        $this->assertDatabaseHas('workout_exercises', ['exercise_id' => $this->deadlift->id, 'load_kg' => 122.5]);
+    }
 }

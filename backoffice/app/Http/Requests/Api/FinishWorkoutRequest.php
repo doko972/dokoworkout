@@ -21,6 +21,10 @@ class FinishWorkoutRequest extends FormRequest
 
         return [
             'duration_seconds' => ['required', 'integer', 'min:0', 'max:86400'],
+            // Séance faite hors ligne puis envoyée plus tard : sa vraie date.
+            // "tomorrow" car le serveur est en UTC et le téléphone en heure de Paris.
+            'performed_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:tomorrow'],
+            'client_id' => ['nullable', 'uuid'],
             'sets' => ['present', 'array'],
             'sets.*.exercise_id' => ['required', 'integer', Rule::in($exerciseIds)],
             'sets.*.set_number' => ['required', 'integer', 'min:1', 'max:255'],
@@ -33,6 +37,7 @@ class FinishWorkoutRequest extends FormRequest
     {
         return [
             'duration_seconds' => 'durée',
+            'performed_on' => 'date de la séance',
             'sets' => 'séries',
             'sets.*.exercise_id' => 'exercice',
             'sets.*.set_number' => 'numéro de série',

@@ -70,9 +70,11 @@ class ProgressionService
      * Enregistre une séance terminée et applique la progression.
      *
      * @param  array<int, array{exercise_id: int, set_number: int, reps_done: int, load_kg: float|null}>  $sets
+     * @param  string|null  $performedOn  date de la séance (Y-m-d), aujourd'hui si null
+     * @param  string|null  $clientId  identifiant créé par le téléphone (anti-doublon)
      * @return array{log: WorkoutLog, results: array<int, array{exercise: string, reached: bool, text: string}>}
      */
-    public function finishWorkout(User $user, Workout $workout, array $sets, int $durationSeconds): array
+    public function finishWorkout(User $user, Workout $workout, array $sets, int $durationSeconds, ?string $performedOn = null, ?string $clientId = null): array
     {
         $lines = $workout->lines()->with('exercise.skill')->get();
         $setsByExercise = collect($sets)->sortBy('set_number')->groupBy('exercise_id');
@@ -80,10 +82,11 @@ class ProgressionService
         // Les objectifs sont lus AVANT de modifier les charges et les niveaux
         $targets = $lines->map(fn ($line) => $this->target($user, $line));
 
-        return DB::transaction(function () use ($user, $workout, $sets, $durationSeconds, $lines, $setsByExercise, $targets) {
+        return DB::transaction(function () use ($user, $workout, $sets, $durationSeconds, $performedOn, $clientId, $lines, $setsByExercise, $targets) {
             $log = $user->workoutLogs()->create([
                 'workout_id' => $workout->id,
-                'performed_on' => now()->toDateString(),
+                'client_id' => $clientId,
+                'performed_on' => $performedOn ?? now()->toDateString(),
                 'duration_seconds' => $durationSeconds,
                 'completion' => $this->completion($targets, $lines, $setsByExercise),
             ]);

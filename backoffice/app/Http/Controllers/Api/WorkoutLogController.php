@@ -39,11 +39,23 @@ class WorkoutLogController extends Controller
     // (charges augmentées, niveaux débloqués). Renvoie le bilan à afficher.
     public function store(FinishWorkoutRequest $request, Workout $workout, ProgressionService $progression): JsonResponse
     {
+        // Déjà reçue (renvoi après une coupure réseau) : on répond OK sans rien refaire
+        $clientId = $request->validated('client_id');
+        $existing = $clientId ? $request->user()->workoutLogs()->where('client_id', $clientId)->first() : null;
+        if ($existing) {
+            return response()->json([
+                'log' => new WorkoutLogResource($existing->load(['workout', 'sets.exercise'])),
+                'results' => [],
+            ]);
+        }
+
         $result = $progression->finishWorkout(
             $request->user(),
             $workout,
             $request->setsData(),
             $request->validated('duration_seconds'),
+            $request->validated('performed_on'),
+            $clientId,
         );
 
         return response()->json([
