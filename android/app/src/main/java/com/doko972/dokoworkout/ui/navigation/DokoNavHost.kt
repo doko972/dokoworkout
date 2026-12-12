@@ -92,6 +92,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                 HomeScreen(
                     onOpenWorkout = { id -> navController.navigate(Routes.workout(id)) },
                     onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
+                    onResumeWorkout = { id -> navController.navigate(Routes.exercise(id)) },
                 )
             }
             composable(Routes.SKILLS) { SkillsScreen() }

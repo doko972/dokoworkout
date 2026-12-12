@@ -29,6 +29,7 @@ import com.doko972.dokoworkout.ui.todayText
 fun HomeScreen(
     onOpenWorkout: (Int) -> Unit,
     onChooseProgram: () -> Unit,
+    onResumeWorkout: (Int) -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -45,6 +46,21 @@ fun HomeScreen(
         Column {
             Text(todayText(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Bonjour ${state.userName}", style = MaterialTheme.typography.titleLarge)
+        }
+
+        // Séance commencée puis interrompue (app fermée, autre écran) : on la reprend là où on en était
+        viewModel.inProgress?.let { session ->
+            DokoCard {
+                Text("Séance en cours", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(session.workout.name, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "${session.line.exercise.name} · ${session.sets.size} séries faites",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+                )
+                PrimaryButton("Reprendre la séance", onClick = { onResumeWorkout(session.workout.id) })
+            }
         }
 
         Text("Prochaine séance", style = MaterialTheme.typography.titleMedium)

@@ -7,12 +7,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.data.Repository
+import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.api.toUserMessage
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.data.model.WorkoutSummary
 import com.doko972.dokoworkout.ui.repository
+import com.doko972.dokoworkout.ui.sessionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -27,7 +30,10 @@ data class HomeUiState(
     val pendingDates: Map<Int, String> = emptyMap(),   // dernière séance en attente d'envoi, par id de séance
 )
 
-class HomeViewModel(private val repository: Repository) : ViewModel() {
+class HomeViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
+    // Séance commencée et pas terminée (même si l'app a été fermée entre-temps)
+    val inProgress: ActiveSession? get() = sessionStore.current
+
     var state by mutableStateOf(HomeUiState())
         private set
 
@@ -94,6 +100,6 @@ class HomeViewModel(private val repository: Repository) : ViewModel() {
     }
 
     companion object {
-        val Factory = viewModelFactory { initializer { HomeViewModel(repository()) } }
+        val Factory = viewModelFactory { initializer { HomeViewModel(repository(), sessionStore()) } }
     }
 }

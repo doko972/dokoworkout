@@ -61,5 +61,5 @@ class AppContainer(context: Context) {
         PendingLogs(context, json),
         scheduleSync = { SyncWorker.enqueue(context) },
     )
-    val sessionStore = SessionStore()
+    val sessionStore = SessionStore(context, json)
 }

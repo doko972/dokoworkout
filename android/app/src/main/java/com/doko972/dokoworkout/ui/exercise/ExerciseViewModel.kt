@@ -16,7 +16,7 @@ const val EXTRA_REST_SECONDS = 15   // bouton « +15 s » du repos
 
 // Saisie de l'exercice en cours. Les séries validées sont rangées dans la séance en mémoire.
 class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
-    // null si l'app a été fermée par Android pendant la séance (la séance en mémoire est perdue)
+    // Séance en cours (rechargée depuis le téléphone si l'app a été fermée) ; null s'il n'y en a pas
     val session: ActiveSession? = sessionStore.current
 
     var reps by mutableIntStateOf(0)
