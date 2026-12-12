@@ -18,6 +18,7 @@ import com.doko972.dokoworkout.ui.repository
 import com.doko972.dokoworkout.ui.sessionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 data class HomeUiState(
@@ -45,37 +46,41 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
         state = state.copy(loading = true, error = null)
         viewModelScope.launch {
             state = try {
-                // Les 4 appels partent en même temps (async), puis on attend leurs réponses (await)
-                val user = async { repository.me() }
-                val next = async { repository.nextWorkout() }
-                val programs = async { repository.programs() }
-                val history = async { repository.history() }
+                // coroutineScope : si un appel échoue (hors ligne sans copie locale), l'erreur arrive
+                // dans le catch ci-dessous au lieu de faire planter l'app
+                coroutineScope {
+                    // Les 4 appels partent en même temps (async), puis on attend leurs réponses (await)
+                    val user = async { repository.me() }
+                    val next = async { repository.nextWorkout() }
+                    val programs = async { repository.programs() }
+                    val history = async { repository.history() }
 
-                // Le programme actif est celui de la prochaine séance
-                val serverNext = next.await()
-                val program = programs.await().find { it.id == serverNext?.programId }
+                    // Le programme actif est celui de la prochaine séance
+                    val serverNext = next.await()
+                    val program = programs.await().find { it.id == serverNext?.programId }
 
-                // Séances faites mais pas encore reçues par le serveur : il ne les connaît pas,
-                // donc la prochaine séance est celle qui suit la dernière en attente
-                val pending = repository.pendingLogs()
-                val nextWorkout = localNext(serverNext, program?.workouts.orEmpty(), pending.lastOrNull()?.workoutId)
+                    // Séances faites mais pas encore reçues par le serveur : il ne les connaît pas,
+                    // donc la prochaine séance est celle qui suit la dernière en attente
+                    val pending = repository.pendingLogs()
+                    val nextWorkout = localNext(serverNext, program?.workouts.orEmpty(), pending.lastOrNull()?.workoutId)
 
-                val logs = history.await()
+                    val logs = history.await()
 
-                // En ligne : copie à l'avance les séances du programme et l'historique, pour la salle sans réseau
-                if (repository.offlineSince.value == null) {
-                    launch { repository.prefetch(program?.workouts.orEmpty().map { it.id }, logs.map { it.id }) }
+                    // En ligne : copie à l'avance les séances du programme et l'historique, pour la salle sans réseau
+                    if (repository.offlineSince.value == null) {
+                        viewModelScope.launch { repository.prefetch(program?.workouts.orEmpty().map { it.id }, logs.map { it.id }) }
+                    }
+
+                    HomeUiState(
+                        loading = false,
+                        userName = user.await().name,
+                        next = nextWorkout,
+                        workouts = program?.workouts.orEmpty(),
+                        // L'historique arrive du plus récent au plus ancien : on garde la 1re séance trouvée par id
+                        lastLogs = logs.distinctBy { it.workout.id }.associateBy { it.workout.id },
+                        pendingDates = pending.associate { it.workoutId to it.performedOn },   // la plus récente l'emporte
+                    )
                 }
-
-                HomeUiState(
-                    loading = false,
-                    userName = user.await().name,
-                    next = nextWorkout,
-                    workouts = program?.workouts.orEmpty(),
-                    // L'historique arrive du plus récent au plus ancien : on garde la 1re séance trouvée par id
-                    lastLogs = logs.distinctBy { it.workout.id }.associateBy { it.workout.id },
-                    pendingDates = pending.associate { it.workoutId to it.performedOn },   // la plus récente l'emporte
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

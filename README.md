@@ -15,6 +15,16 @@ Kotlin, Jetpack Compose, Navigation Compose, Retrofit + kotlinx.serialization, D
 
 La version debug autorise le `http` non chiffré (`src/debug/res/xml/network_security_config.xml`) ; la version release l'interdit.
 
+### Hors ligne
+
+L'app reste utilisable sans le back-office (hors du Wi-Fi de la maison, PC éteint) :
+
+- **Lecture** : chaque réponse de l'API est copiée dans `files/offline/*.json` (`data/OfflineCache.kt`). Sans réseau, l'app affiche cette copie avec un bandeau « Hors ligne · données du … ». À l'ouverture de l'Accueil en ligne, le détail des séances du programme et de l'historique récent est téléchargé à l'avance.
+- **Séances terminées** : gardées dans `files/pending-logs.json` (`data/PendingLogs.kt`), avec leur date et un `client_id` (UUID), puis envoyées dans l'ordre à `POST /api/workouts/{id}/logs`. Le serveur ignore un `client_id` déjà reçu : jamais de doublon.
+- **Envoi automatique** : `data/SyncWorker.kt` (WorkManager), dès qu'il y a du réseau et à chaque ouverture de l'app ; réessai de plus en plus espacé si le back-office ne répond pas.
+- **Séance en cours** : enregistrée dans `files/active-session.json` à chaque série, reprise depuis l'Accueil après une fermeture de l'app.
+- **En ligne uniquement** : connexion, inscription, choix du programme, saisie des max. La progression reste calculée par le serveur, à l'envoi.
+
 ## Lancer la maquette
 
 Le projet est servi par WAMP : démarrer WAMP puis ouvrir http://localhost/dokoworkout

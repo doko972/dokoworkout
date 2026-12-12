@@ -9,13 +9,16 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.doko972.dokoworkout.data.PendingLog
 import com.doko972.dokoworkout.data.Repository
+import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.api.toUserMessage
 import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.ui.repository
+import com.doko972.dokoworkout.ui.sessionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 data class ProfileUiState(
@@ -27,7 +30,7 @@ data class ProfileUiState(
     val pending: List<PendingLog> = emptyList(),   // séances pas encore reçues par le back-office
 )
 
-class ProfileViewModel(private val repository: Repository) : ViewModel() {
+class ProfileViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
     var state by mutableStateOf(ProfileUiState())
         private set
 
@@ -39,16 +42,20 @@ class ProfileViewModel(private val repository: Repository) : ViewModel() {
         state = state.copy(loading = true, error = null)
         viewModelScope.launch {
             state = try {
-                val user = async { repository.me() }
-                val history = async { repository.history() }
-                val records = async { repository.records() }
-                ProfileUiState(
-                    loading = false,
-                    user = user.await(),
-                    history = history.await(),
-                    records = records.await(),
-                    pending = repository.pendingLogs().reversed(),   // la plus récente en premier, comme l'historique
-                )
+                // coroutineScope : si un appel échoue (hors ligne sans copie locale), l'erreur arrive
+                // dans le catch ci-dessous au lieu de faire planter l'app
+                coroutineScope {
+                    val user = async { repository.me() }
+                    val history = async { repository.history() }
+                    val records = async { repository.records() }
+                    ProfileUiState(
+                        loading = false,
+                        user = user.await(),
+                        history = history.await(),
+                        records = records.await(),
+                        pending = repository.pendingLogs().reversed(),   // la plus récente en premier, comme l'historique
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -60,11 +67,12 @@ class ProfileViewModel(private val repository: Repository) : ViewModel() {
     fun logout(onDone: () -> Unit) {
         viewModelScope.launch {
             repository.logout()
+            sessionStore.clear()   // une séance commencée ne passe pas au compte suivant
             onDone()
         }
     }
 
     companion object {
-        val Factory = viewModelFactory { initializer { ProfileViewModel(repository()) } }
+        val Factory = viewModelFactory { initializer { ProfileViewModel(repository(), sessionStore()) } }
     }
 }
