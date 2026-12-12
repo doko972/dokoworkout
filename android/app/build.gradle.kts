@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)   // affichage des images téléchargées (AsyncImage)
+    implementation(libs.androidx.work.runtime)   // envoi des séances en attente quand le réseau revient
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

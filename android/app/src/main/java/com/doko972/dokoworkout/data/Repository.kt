@@ -32,6 +32,7 @@ class Repository(
     private val tokenStore: TokenStore,
     private val cache: OfflineCache,
     private val pendingLogs: PendingLogs,
+    private val scheduleSync: () -> Unit,   // programme l'envoi automatique (SyncWorker)
 ) {
     // Nom du jeton côté serveur (table personal_access_tokens), ex. "HONOR ELP-NX9"
     private val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}"
@@ -98,7 +99,9 @@ class Repository(
         pendingLogs.add(log)
         val result = syncPending()
         result.errors[log.clientId]?.let { throw it }   // refusée par le serveur (ex. 422) : message affiché
-        return result.sent[log.clientId]
+        val response = result.sent[log.clientId]
+        if (response == null) scheduleSync()   // hors ligne : envoi automatique au retour du réseau
+        return response
     }
 
     suspend fun pendingLogs(): List<PendingLog> = pendingLogs.all()

@@ -5,6 +5,7 @@ import com.doko972.dokoworkout.data.OfflineCache
 import com.doko972.dokoworkout.data.PendingLogs
 import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
+import com.doko972.dokoworkout.data.SyncWorker
 import com.doko972.dokoworkout.data.TokenStore
 import com.doko972.dokoworkout.data.api.DokoApi
 import kotlinx.coroutines.flow.first
@@ -53,6 +54,12 @@ class AppContainer(context: Context) {
         .build()
         .create(DokoApi::class.java)
 
-    val repository = Repository(api, tokenStore, OfflineCache(context, json), PendingLogs(context, json))
+    val repository = Repository(
+        api,
+        tokenStore,
+        OfflineCache(context, json),
+        PendingLogs(context, json),
+        scheduleSync = { SyncWorker.enqueue(context) },
+    )
     val sessionStore = SessionStore()
 }
