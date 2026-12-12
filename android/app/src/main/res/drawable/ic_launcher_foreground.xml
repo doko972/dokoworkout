@@ -1,26 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dessin de l'icône : un haltère blanc, centré dans la zone visible (cercle de 66 dp au centre) -->
+<!-- Dessin de l'icône : le logo DokoWorkout (D + haltère), tracé d'origine dans un repère
+     de 145 × 149, réduit (× 0,41) et centré dans la zone visible (cercle de 66 dp au centre). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Barre -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,51h32v6h-32z" />
-    <!-- Disques de gauche : grand puis petit -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M33,38h6a2,2 0,0 1,2 2v28a2,2 0,0 1,-2 2h-6a2,2 0,0 1,-2 -2v-28a2,2 0,0 1,2 -2z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M26,44h4a2,2 0,0 1,2 2v16a2,2 0,0 1,-2 2h-4a2,2 0,0 1,-2 -2v-16a2,2 0,0 1,2 -2z" />
-    <!-- Disques de droite : grand puis petit -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M69,38h6a2,2 0,0 1,2 2v28a2,2 0,0 1,-2 2h-6a2,2 0,0 1,-2 -2v-28a2,2 0,0 1,2 -2z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M78,44h4a2,2 0,0 1,2 2v16a2,2 0,0 1,-2 2h-4a2,2 0,0 1,-2 -2v-16a2,2 0,0 1,2 -2z" />
+    <group
+        android:scaleX="0.41"
+        android:scaleY="0.41"
+        android:translateX="24.685"
+        android:translateY="22.84">
+        <!-- Le D (contour arrondi pour adoucir les angles) -->
+        <path
+            android:fillColor="#EEF1F5"
+            android:strokeColor="#EEF1F5"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M33,11H90C116,13 137,32 137,58V66C137,100 115,128 80,141H27L54,113H80C97,108 110,95 111,74V64C111,50 104,40 92,39H28Z" />
+        <!-- Haltère, de gauche à droite : petit disque, grand disque, barre, grand disque, petit disque -->
+        <path
+            android:fillColor="#EEF1F5"
+            android:pathData="M11,66h2a5,5 0,0 1,5 5v17a5,5 0,0 1,-5 5h-2a5,5 0,0 1,-5 -5v-17a5,5 0,0 1,5 -5z" />
+        <path
+            android:fillColor="#EEF1F5"
+            android:pathData="M29,54h1a6,6 0,0 1,6 6v39a6,6 0,0 1,-6 6h-1a6,6 0,0 1,-6 -6v-39a6,6 0,0 1,6 -6z" />
+        <path
+            android:fillColor="#EEF1F5"
+            android:pathData="M41,74h22v11h-22z" />
+        <path
+            android:fillColor="#EEF1F5"
+            android:pathData="M67,50h1a6,6 0,0 1,6 6v43a6,6 0,0 1,-6 6h-1a6,6 0,0 1,-6 -6v-43a6,6 0,0 1,6 -6z" />
+        <path
+            android:fillColor="#EEF1F5"
+            android:pathData="M82,66H85A10,13.5 0,0 1,85 93H82A2,2 0,0 1,80 91V68A2,2 0,0 1,82 66Z" />
+    </group>
 </vector>
