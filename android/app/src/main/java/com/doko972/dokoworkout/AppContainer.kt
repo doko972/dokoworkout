@@ -1,6 +1,7 @@
 package com.doko972.dokoworkout
 
 import android.content.Context
+import com.doko972.dokoworkout.data.OfflineCache
 import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.TokenStore
@@ -12,8 +13,9 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.util.concurrent.TimeUnit
 
-// Crée une seule fois les objets partagés par toute l'app (jeton, client HTTP, API, repository, séance en cours)
+// Crée une seule fois les objets partagés par toute l'app (jeton, client HTTP, API, copie locale, repository, séance en cours)
 class AppContainer(context: Context) {
     private val tokenStore = TokenStore(context)
 
@@ -21,6 +23,9 @@ class AppContainer(context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val httpClient = OkHttpClient.Builder()
+        // Hors du Wi-Fi de la maison, l'adresse du PC ne répond jamais : on abandonne après 5 s
+        // (10 s par défaut) pour afficher plus vite la copie locale
+        .connectTimeout(5, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             // runBlocking est sans risque ici : OkHttp exécute les appels hors du fil de l'interface
             val token = runBlocking { tokenStore.token.first() }
@@ -47,6 +52,6 @@ class AppContainer(context: Context) {
         .build()
         .create(DokoApi::class.java)
 
-    val repository = Repository(api, tokenStore)
+    val repository = Repository(api, tokenStore, OfflineCache(context, json))
     val sessionStore = SessionStore()
 }

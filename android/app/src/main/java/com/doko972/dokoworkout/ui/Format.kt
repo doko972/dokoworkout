@@ -1,7 +1,9 @@
 package com.doko972.dokoworkout.ui
 
 import com.doko972.dokoworkout.data.model.LastPerformance
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -15,6 +17,12 @@ fun todayText(): String = LocalDate.now().format(todayFormat)
 
 // "2026-12-04" -> "4 déc."
 fun shortDate(isoDate: String): String = LocalDate.parse(isoDate).format(shortDateFormat)
+
+private val savedAtFormat = DateTimeFormatter.ofPattern("dd/MM 'à' HH:mm", Locale.FRENCH)
+
+// Heure en millisecondes (ex. date d'un fichier) -> "12/12 à 08:30", à l'heure du téléphone
+fun formatSavedAt(millis: Long): String =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(savedAtFormat)
 
 // 96.0 -> "96" ; 82.5 -> "82,5"
 fun formatNumber(value: Double): String =

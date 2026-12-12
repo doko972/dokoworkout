@@ -17,6 +17,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
+import com.doko972.dokoworkout.ui.components.OfflineBanner
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
 import com.doko972.dokoworkout.ui.history.HistoryDetailScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
@@ -40,6 +41,9 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     // Premier écran choisi une seule fois, au lancement : Accueil si un jeton existe, sinon Connexion
     val startDestination = remember { if (loggedIn) Routes.HOME else Routes.LOGIN }
 
+    // Heure de la copie locale affichée quand le back-office est injoignable (null = à jour)
+    val offlineSince by repository.offlineSince.collectAsState()
+
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -51,6 +55,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     }
 
     Scaffold(
+        topBar = { OfflineBanner(offlineSince) },
         bottomBar = {
             if (isTab(currentRoute)) {
                 BottomBar(currentRoute) { route -> navController.navigateToTab(route) }

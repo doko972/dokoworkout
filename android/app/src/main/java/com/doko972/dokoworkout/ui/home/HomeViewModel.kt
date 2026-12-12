@@ -48,13 +48,20 @@ class HomeViewModel(private val repository: Repository) : ViewModel() {
                 val nextWorkout = next.await()
                 val program = programs.await().find { it.id == nextWorkout?.programId }
 
+                val logs = history.await()
+
+                // En ligne : copie à l'avance les séances du programme et l'historique, pour la salle sans réseau
+                if (repository.offlineSince.value == null) {
+                    launch { repository.prefetch(program?.workouts.orEmpty().map { it.id }, logs.map { it.id }) }
+                }
+
                 HomeUiState(
                     loading = false,
                     userName = user.await().name,
                     next = nextWorkout,
                     workouts = program?.workouts.orEmpty(),
                     // L'historique arrive du plus récent au plus ancien : on garde la 1re séance trouvée par id
-                    lastLogs = history.await().distinctBy { it.workout.id }.associateBy { it.workout.id },
+                    lastLogs = logs.distinctBy { it.workout.id }.associateBy { it.workout.id },
                 )
             } catch (e: CancellationException) {
                 throw e
