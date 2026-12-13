@@ -26,6 +26,10 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
+        if ($user->isDisabled()) {
+            throw ValidationException::withMessages(['email' => 'Ce compte est désactivé.']);
+        }
+
         return response()->json([
             'token' => $user->createToken($request->device_name)->plainTextToken,
             'user' => new UserResource($user),

@@ -13,6 +13,8 @@
                         <th>Programmes</th>
                         <th>Séances</th>
                         <th>Dernière séance</th>
+                        <th>Statut</th>
+                        <th><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -23,6 +25,19 @@
                             <td>{{ $user->programs_count }}</td>
                             <td>{{ $user->workout_logs_count }}</td>
                             <td>{{ $user->workout_logs_max_performed_on ? \Illuminate\Support\Carbon::parse($user->workout_logs_max_performed_on)->translatedFormat('j F Y') : '—' }}</td>
+                            <td>{{ $user->isDisabled() ? 'Désactivé' : 'Actif' }}</td>
+                            <td class="table__actions">
+                                {{-- Pas d'action sur son propre compte --}}
+                                @unless ($user->is(auth()->user()))
+                                    <form method="POST" action="{{ route('admin.users.toggle', $user) }}"
+                                          @unless ($user->isDisabled()) onsubmit="return confirm('Désactiver le compte de « {{ $user->name }} » ? Il sera déconnecté du site et de l\'app.')" @endunless>
+                                        @csrf
+                                        <button class="link {{ $user->isDisabled() ? '' : 'link--danger' }}" type="submit">
+                                            {{ $user->isDisabled() ? 'Réactiver' : 'Désactiver' }}
+                                        </button>
+                                    </form>
+                                @endunless
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

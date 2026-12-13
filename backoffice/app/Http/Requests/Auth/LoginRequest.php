@@ -55,6 +55,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Compte désactivé par l'admin : on referme aussitôt la session ouverte
+        if (Auth::user()->isDisabled()) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Ce compte est désactivé.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

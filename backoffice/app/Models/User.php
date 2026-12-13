@@ -30,6 +30,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'disabled_at' => 'datetime',
         ];
     }
 
@@ -37,6 +38,12 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    // Vrai si l'admin a désactivé le compte (connexion refusée, données gardées)
+    public function isDisabled(): bool
+    {
+        return $this->disabled_at !== null;
     }
 
     // Programmes d'entraînement du compte

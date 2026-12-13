@@ -43,6 +43,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Niveaux imbriqués dans leur skill : /admin/skills/{skill}/levels/{level}/edit
     Route::resource('skills.levels', SkillLevelController::class)->except(['index', 'show'])->scoped();
     Route::get('users', [UserController::class, 'index'])->name('users.index');
+    // Désactiver / réactiver un compte (bascule)
+    Route::post('users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 });
 
 require __DIR__.'/auth.php';
