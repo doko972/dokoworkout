@@ -17,11 +17,21 @@
   padding: var(--space-4) var(--space-3);
 }
 
+// Logo (image) au-dessus du nom de l'app
 .guest__logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
   font-size: var(--text-logo);
   font-weight: var(--font-black);
   font-style: italic;
   color: var(--color-on-dark);
+}
+
+.guest__logo-img {
+  width: 96px;
+  height: 96px;
 }
 
 .guest__card {

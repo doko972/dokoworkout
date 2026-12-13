@@ -1,5 +1,6 @@
 // ==========================================================================
 // Charte graphique, reprise de la maquette (assets/css/variables.css)
+// Identité Doko Saiyan : doré du logo + bleu de la tenue Saiyan, fonds clairs
 // ==========================================================================
 
 // Points de rupture : en SCSS, on peut les utiliser dans les @media
@@ -11,18 +12,20 @@ $bp-desktop: 1025px;
   // --- Couleurs ---
   --color-bg: #f4f4f5;            // fond de page
   --color-surface: #ffffff;       // fond des cartes
-  --color-text: #111111;          // texte principal
+  --color-text: #1a2550;          // bleu nuit : texte principal, texte des boutons dorés
   --color-text-muted: #5a5a5a;    // texte secondaire
-  --color-accent: #6ec1f0;        // bleu clair : boutons, lien actif
-  --color-accent-dark: #3a9bd9;   // bleu foncé : survol, focus
-  --color-accent-soft: rgba(110, 193, 240, 0.18); // fond du lien actif
+  --color-accent: #ffb629;        // doré : boutons principaux
+  --color-accent-dark: #b87510;   // doré foncé : survol, focus
+  --color-accent-soft: rgba(255, 182, 41, 0.25); // halo doré : champ actif, lien actif du menu
+  --color-secondary: #2347a8;     // bleu tenue : liens
+  --color-night: #1a2550;         // bleu nuit : menu latéral
   --color-success: #3dbe7a;
   --color-success-text: #1e7a4b;  // texte vert lisible sur fond clair
   --color-danger: #e5636b;
   --color-danger-text: #c0303a;   // texte d'erreur lisible sur fond clair
   --color-on-danger: #111111;     // texte sur bouton rouge
   --color-border: #d4d4d8;        // bordure des champs
-  --color-dark: #121212;          // fond des pages de connexion
+  --color-dark: #0b1019;          // bleu nuit très foncé du logo : fond des pages de connexion
   --color-on-dark: #ffffff;       // texte sur fond sombre
 
   // --- Typographie ---

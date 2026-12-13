@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Logo Doko Saiyan : emblème doré sur carré arrondi bleu nuit -->
+  <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE5A0"/><stop offset="50%" stop-color="#FFB629"/><stop offset="100%" stop-color="#B87510"/></linearGradient><linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#252E40"/><stop offset="100%" stop-color="#0B1019"/></linearGradient></defs>
+  <rect x="3" y="3" width="294" height="294" rx="56" fill="url(#dark)" stroke="#35435A" stroke-width="2"/>
+  <g fill="url(#gold)" transform="translate(30 20) scale(0.8)"><path d="M150 0 L198 64 L167 64 L167 155 L235 91 L207 80 L291 69 L179 185 L121 185 L9 69 L93 80 L65 91 L133 155 L133 64 L102 64 Z"/><rect x="124" y="198" width="52" height="16" rx="1"/><rect x="124" y="224" width="52" height="16" rx="1"/><path d="M47 145 L5 195 L23 187 C24 246 72 274 144 281 L150 299 L156 281 C228 274 276 246 277 187 L295 195 L253 145 L253 192 C253 234 211 255 150 255 C89 255 47 234 47 192 Z"/></g>
+</svg>
