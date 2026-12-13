@@ -1,9 +1,10 @@
 {{-- Champ « Image » des formulaires : aperçu de l'image actuelle, choix d'un fichier,
-     case pour retirer l'image. Le formulaire doit avoir enctype="multipart/form-data". --}}
-@props(['path' => null])
+     case pour retirer l'image. Le formulaire doit avoir enctype="multipart/form-data".
+     maxMb : taille max affichée (doit suivre imageRules) ; animated : signale que le webp animé est accepté. --}}
+@props(['path' => null, 'maxMb' => 2, 'animated' => false])
 
 <div class="form__field">
-    <x-input-label for="image" value="Image (jpg, png ou webp, 2 Mo max, format 16:9 conseillé)" />
+    <x-input-label for="image" :value="'Image (jpg, png ou webp'.($animated ? ', webp animé accepté' : '').', '.$maxMb.' Mo max, format 16:9 conseillé)'" />
 
     @if ($path)
         <img class="image-field__preview" src="{{ asset('storage/'.$path) }}" alt="Image actuelle">

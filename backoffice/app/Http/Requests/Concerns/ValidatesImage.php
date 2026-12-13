@@ -5,10 +5,11 @@ namespace App\Http\Requests\Concerns;
 // Règles du champ « Image » partagées par les formulaires exercice, skill, programme et séance
 trait ValidatesImage
 {
-    protected function imageRules(): array
+    // $maxMb : taille max du fichier en Mo (2 par défaut, 5 pour les exercices)
+    protected function imageRules(int $maxMb = 2): array
     {
         return [
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],   // 2 Mo
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.($maxMb * 1024)],   // en Ko
             'remove_image' => ['boolean'],
         ];
     }

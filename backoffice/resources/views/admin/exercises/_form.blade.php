@@ -39,4 +39,4 @@
     </div>
 </div>
 
-<x-image-field :path="$exercise->image_path" />
+<x-image-field :path="$exercise->image_path" :max-mb="App\Models\Exercise::IMAGE_MAX_MB" animated />

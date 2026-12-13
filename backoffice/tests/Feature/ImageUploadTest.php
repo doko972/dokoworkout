@@ -89,11 +89,13 @@ class ImageUploadTest extends TestCase
             ->post('/admin/exercises', $this->exerciseForm(['image' => UploadedFile::fake()->create('notes.pdf', 100, 'application/pdf')]))
             ->assertSessionHasErrors('image');
 
+        // Hors exercices, la limite reste 2 Mo (ici un programme)
         $this->actingAs($admin)
-            ->post('/admin/exercises', $this->exerciseForm(['image' => UploadedFile::fake()->image('big.jpg')->size(3000)]))
+            ->post('/programs', ['name' => 'Force', 'image' => UploadedFile::fake()->image('big.jpg')->size(3000)])
             ->assertSessionHasErrors('image');
 
         $this->assertSame(0, Exercise::count());
+        $this->assertSame(0, $admin->programs()->count());
     }
 
     public function test_a_user_adds_an_image_to_a_workout_of_his_program(): void
@@ -135,5 +137,31 @@ class ImageUploadTest extends TestCase
 
         Storage::disk('public')->assertExists($template->image_path);
         Storage::disk('public')->assertExists('workouts/poussee.jpg');
+    }
+
+    public function test_an_animated_webp_is_stored_untouched(): void
+    {
+        $source = base_path('tests/fixtures/anime.webp');   // 4 images, en boucle
+
+        $this->actingAs($this->admin())
+            ->post('/admin/exercises', $this->exerciseForm(['image' => new UploadedFile($source, 'anime.webp', 'image/webp', null, true)]))
+            ->assertRedirect('/admin/exercises');
+
+        $path = Exercise::first()->image_path;
+        $this->assertStringEndsWith('.webp', $path);
+        $this->assertSame(file_get_contents($source), Storage::disk('public')->get($path));   // octet pour octet
+    }
+
+    public function test_an_exercise_image_can_weigh_up_to_5_mb(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/exercises', $this->exerciseForm(['image' => UploadedFile::fake()->image('lourde.webp')->size(5000)]))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->post('/admin/exercises', $this->exerciseForm(['image' => UploadedFile::fake()->image('trop-lourde.webp')->size(6000)]))
+            ->assertSessionHasErrors('image');
     }
 }

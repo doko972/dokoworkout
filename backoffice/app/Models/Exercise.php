@@ -22,6 +22,9 @@ class Exercise extends Model
         'charge' => 'Charge',
         'poids_du_corps' => 'Poids du corps',
     ];
+
+    // Taille max de l'image (Mo) : plus grande que les autres images pour les webp animés
+    public const IMAGE_MAX_MB = 5;
     public function skill(): BelongsTo
     {
         return $this->belongsTo(Skill::class);
