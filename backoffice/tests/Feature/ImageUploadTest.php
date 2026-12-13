@@ -164,4 +164,18 @@ class ImageUploadTest extends TestCase
             ->post('/admin/exercises', $this->exerciseForm(['image' => UploadedFile::fake()->image('trop-lourde.webp')->size(6000)]))
             ->assertSessionHasErrors('image');
     }
+
+    public function test_a_gif_is_accepted_for_an_exercise_only(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/exercises', $this->exerciseForm(['image' => UploadedFile::fake()->image('curl.gif')]))
+            ->assertSessionHasNoErrors();
+        $this->assertStringEndsWith('.gif', Exercise::first()->image_path);
+
+        $this->actingAs($admin)
+            ->post('/programs', ['name' => 'Force', 'image' => UploadedFile::fake()->image('force.gif')])
+            ->assertSessionHasErrors('image');
+    }
 }

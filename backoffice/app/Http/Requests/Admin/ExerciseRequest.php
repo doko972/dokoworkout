@@ -20,7 +20,7 @@ class ExerciseRequest extends FormRequest
             'type' => ['required', Rule::in(array_keys(Exercise::TYPES))],
             // Poids du corps : skill obligatoire. Charge : le skill est ignoré.
             'skill_id' => ['exclude_if:type,charge', 'required', 'exists:skills,id'],
-        ] + $this->imageRules(Exercise::IMAGE_MAX_MB);
+        ] + $this->imageRules(Exercise::IMAGE_MAX_MB, animated: true);
     }
 
     // Noms des champs dans les messages d'erreur ("Le champ groupe musculaire est obligatoire.")

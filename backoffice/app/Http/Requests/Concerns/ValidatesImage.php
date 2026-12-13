@@ -6,10 +6,13 @@ namespace App\Http\Requests\Concerns;
 trait ValidatesImage
 {
     // $maxMb : taille max du fichier en Mo (2 par défaut, 5 pour les exercices)
-    protected function imageRules(int $maxMb = 2): array
+    // $animated : accepte aussi le gif (images animées des exercices)
+    protected function imageRules(int $maxMb = 2, bool $animated = false): array
     {
+        $types = $animated ? 'jpg,jpeg,png,webp,gif' : 'jpg,jpeg,png,webp';
+
         return [
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.($maxMb * 1024)],   // en Ko
+            'image' => ['nullable', 'image', 'mimes:'.$types, 'max:'.($maxMb * 1024)],   // en Ko
             'remove_image' => ['boolean'],
         ];
     }
