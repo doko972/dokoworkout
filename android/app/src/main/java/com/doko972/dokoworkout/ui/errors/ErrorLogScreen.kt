@@ -65,7 +65,7 @@ fun ErrorLogScreen() {
             PrimaryButton("Partager", onClick = {
                 val send = Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "Journal des erreurs DokoWorkout")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Journal des erreurs Doko Saiyan")
                     .putExtra(Intent.EXTRA_TEXT, entries.joinToString("\n\n") { it.toShareText() })
                 context.startActivity(Intent.createChooser(send, "Partager le journal"))
             })
