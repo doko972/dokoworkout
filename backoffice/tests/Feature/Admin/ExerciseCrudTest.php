@@ -56,6 +56,15 @@ class ExerciseCrudTest extends TestCase
         $this->assertDatabaseHas('exercises', ['name' => 'Rowing', 'skill_id' => null]);
     }
 
+    public function test_an_exercise_can_be_in_the_abdos_group(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/exercises', ['name' => 'Crunch lesté', 'muscle_group' => 'abdos', 'type' => 'charge'])
+            ->assertRedirect('/admin/exercises');
+
+        $this->assertDatabaseHas('exercises', ['name' => 'Crunch lesté', 'muscle_group' => 'abdos']);
+    }
+
     public function test_an_exercise_used_in_a_program_cannot_be_deleted(): void
     {
         $admin = $this->admin();
