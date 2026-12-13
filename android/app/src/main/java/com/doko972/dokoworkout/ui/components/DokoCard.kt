@@ -13,11 +13,13 @@ import androidx.compose.ui.unit.dp
 
 // Carte blanche arrondie avec une ombre légère, comme .card dans la maquette.
 // withImage = true : image 16:9 bord à bord en haut de la carte (zone grise si imageUrl est null)
+// animatedImage = true : image animée jouée (images d'exercices, voir DokoImage)
 @Composable
 fun DokoCard(
     modifier: Modifier = Modifier,
     withImage: Boolean = false,
     imageUrl: String? = null,
+    animatedImage: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -26,7 +28,7 @@ fun DokoCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
-        if (withImage) DokoImage(imageUrl)   // la forme arrondie de la carte rogne ses coins
+        if (withImage) DokoImage(imageUrl, animated = animatedImage)   // la forme arrondie de la carte rogne ses coins
         Column(modifier = Modifier.padding(24.dp), content = content)
     }
 }

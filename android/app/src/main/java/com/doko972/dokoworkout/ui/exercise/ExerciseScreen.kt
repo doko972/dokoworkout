@@ -101,7 +101,7 @@ fun ExerciseScreen(
             }
 
             // Image de l'exercice, coins du haut arrondis comme .exercise-screen__media
-            DokoImage(line.exercise.imageUrl, modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
+            DokoImage(line.exercise.imageUrl, animated = true, modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
 
             Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
             target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = Muted) }
