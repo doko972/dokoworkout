@@ -34,6 +34,7 @@ fun ProfileScreen(
     onChangeProgram: () -> Unit,
     onEditMaxes: () -> Unit,
     onOpenLog: (Int) -> Unit,
+    onOpenErrors: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
@@ -118,6 +119,9 @@ fun ProfileScreen(
                 }
             }
         }
+
+        // Plantages et erreurs du back-office notés sur le téléphone, à partager pour les corriger
+        OutlinedButton(onClick = onOpenErrors, modifier = Modifier.fillMaxWidth()) { Text("Journal des erreurs") }
 
         if (state.pending.isNotEmpty()) {
             Text(

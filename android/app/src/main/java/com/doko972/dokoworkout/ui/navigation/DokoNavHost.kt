@@ -18,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
 import com.doko972.dokoworkout.ui.components.OfflineBanner
+import com.doko972.dokoworkout.ui.errors.ErrorLogScreen
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
 import com.doko972.dokoworkout.ui.history.HistoryDetailScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
@@ -97,6 +98,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onOpenWorkout = { id -> navController.navigate(Routes.workout(id)) },
                     onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
                     onResumeWorkout = { id -> navController.navigate(Routes.exercise(id)) },
+                    onOpenErrors = { navController.navigate(Routes.ERRORS) },
                 )
             }
             composable(Routes.SKILLS) { SkillsScreen() }
@@ -105,6 +107,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onChangeProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
                     onEditMaxes = { navController.navigate(Routes.MAXES) },
                     onOpenLog = { id -> navController.navigate(Routes.historyDetail(id)) },
+                    onOpenErrors = { navController.navigate(Routes.ERRORS) },
                     // Retour à la connexion en vidant tout l'historique
                     onLoggedOut = { navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } } },
                 )
@@ -112,6 +115,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
             composable(Routes.HISTORY_DETAIL, arguments = listOf(navArgument("logId") { type = NavType.IntType })) {
                 HistoryDetailScreen()
             }
+            composable(Routes.ERRORS) { ErrorLogScreen() }
             composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
                 WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
             }

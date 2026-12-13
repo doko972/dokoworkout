@@ -11,7 +11,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,6 +26,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.errors.rememberErrorLog
 import com.doko972.dokoworkout.ui.shortDate
 import com.doko972.dokoworkout.ui.todayText
 
@@ -30,6 +36,7 @@ fun HomeScreen(
     onOpenWorkout: (Int) -> Unit,
     onChooseProgram: () -> Unit,
     onResumeWorkout: (Int) -> Unit,
+    onOpenErrors: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -46,6 +53,23 @@ fun HomeScreen(
         Column {
             Text(todayText(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Bonjour ${state.userName}", style = MaterialTheme.typography.titleLarge)
+        }
+
+        // L'app s'est fermée sur une erreur depuis la dernière visite : on le dit, une seule fois
+        val errorLog = rememberErrorLog()
+        var crashNotice by remember { mutableStateOf(errorLog.crashNotice) }
+        if (crashNotice) {
+            DokoCard {
+                Text("L'app s'est fermée à cause d'une erreur.", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "Elle est notée dans le journal : ouvre-le et partage-le pour la faire corriger.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+                )
+                PrimaryButton("Voir le journal", onClick = onOpenErrors)
+                TextButton(onClick = { errorLog.dismissCrashNotice(); crashNotice = false }) { Text("Ignorer") }
+            }
         }
 
         // Séance commencée puis interrompue (app fermée, autre écran) : on la reprend là où on en était

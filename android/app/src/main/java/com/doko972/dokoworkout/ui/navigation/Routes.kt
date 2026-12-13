@@ -13,6 +13,7 @@ object Routes {
     const val EXERCISE = "workout/{workoutId}/run"      // exercice en cours, plein écran
     const val SUMMARY = "workout/{workoutId}/summary"   // fin de séance
     const val HISTORY_DETAIL = "history/{logId}"
+    const val ERRORS = "errors"                         // journal des erreurs (depuis Profil ou Accueil)
 
     fun workout(workoutId: Int) = "workout/$workoutId"
     fun exercise(workoutId: Int) = "workout/$workoutId/run"

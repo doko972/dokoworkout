@@ -24,6 +24,7 @@ data class ErrorEntry(
 class ErrorLog(context: Context, private val json: Json) {
     private val file = File(context.filesDir, "error-log.json")
     private val serializer = ListSerializer(ErrorEntry.serializer())
+    private val noticeFile = File(context.filesDir, "crash-notice")   // présent = plantage pas encore signalé
     private val lock = Any()   // une seule écriture à la fois (réseau et plantage arrivent sur des fils différents)
 
     // Écran affiché, mis à jour par DokoNavHost. @Volatile : lu depuis d'autres fils
@@ -36,7 +37,10 @@ class ErrorLog(context: Context, private val json: Json) {
     fun catchCrashes() {
         val androidHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { add("plantage", error.javaClass.simpleName + (error.message?.let { " : $it" } ?: ""), error.stackTraceToString()) }
+            runCatching {
+                add("plantage", error.javaClass.simpleName + (error.message?.let { " : $it" } ?: ""), error.stackTraceToString())
+                noticeFile.createNewFile()   // l'Accueil le signalera à la prochaine ouverture
+            }
             androidHandler?.uncaughtException(thread, error)
         }
     }
@@ -44,6 +48,22 @@ class ErrorLog(context: Context, private val json: Json) {
     // Réponse en erreur du back-office (400 et plus), ex. "500 GET /api/workouts/next"
     fun serverError(code: Int, method: String, path: String, body: String) {
         add("serveur", "$code $method $path", body)
+    }
+
+    // Erreurs notées, la plus récente en premier (fichier de quelques dizaines de Ko : lecture directe)
+    fun all(): List<ErrorEntry> = synchronized(lock) { read() }
+
+    fun clear(): Unit = synchronized(lock) {
+        file.delete()
+        noticeFile.delete()
+        Unit
+    }
+
+    // Vrai si l'app a planté depuis la dernière fois que l'utilisateur l'a vu
+    val crashNotice: Boolean get() = noticeFile.exists()
+
+    fun dismissCrashNotice() {
+        noticeFile.delete()
     }
 
     // Écrit tout de suite (pas en arrière-plan) : après un plantage, l'app est fermée juste après
