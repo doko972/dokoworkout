@@ -45,10 +45,15 @@ fun WorkoutScreen(
     ) {
         Text(workout.name, style = MaterialTheme.typography.titleLarge)
         Text("${workout.lines.size} exercices", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        PrimaryButton("Démarrer la séance", onClick = {
-            viewModel.start()
-            onStart(workout.id)
-        })
+        // Sans exercice, rien à faire : l'écran d'exercice planterait (aucun exercice à afficher)
+        if (workout.lines.isEmpty()) {
+            Text("Cette séance n'a pas encore d'exercice. Ajoute-les dans le back-office.", style = MaterialTheme.typography.bodyLarge)
+        } else {
+            PrimaryButton("Démarrer la séance", onClick = {
+                viewModel.start()
+                onStart(workout.id)
+            })
+        }
 
         workout.lines.forEach { line -> ExerciseCard(line) }
     }

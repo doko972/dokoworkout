@@ -152,11 +152,12 @@ class SessionStore(context: Context, private val json: Json) {
         }
     }
 
-    // Lecture au lancement de l'app (fichier minuscule). Une séance commencée il y a plus de 12 h est oubliée.
+    // Lecture au lancement de l'app (fichier minuscule). Une séance commencée il y a plus de 12 h est oubliée,
+    // ainsi qu'une séance sans exercice à l'endroit enregistré : l'afficher ferait planter l'app au lancement.
     private fun load(): ActiveSession? {
         if (!file.exists()) return null
         val saved = runCatching { json.decodeFromString(SavedSession.serializer(), file.readText()) }.getOrNull()
-        if (saved == null || System.currentTimeMillis() - saved.startedAt > MAX_AGE_MS) {
+        if (saved == null || System.currentTimeMillis() - saved.startedAt > MAX_AGE_MS || saved.index !in saved.workout.lines.indices) {
             file.delete()
             return null
         }
