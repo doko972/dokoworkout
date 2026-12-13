@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Skill;
 use App\Models\SkillLevel;
 use App\Models\User;
 use App\Models\Workout;
@@ -31,13 +32,52 @@ class ProgressionService
         $exercise = $line->exercise;
 
         if ($exercise->type === 'poids_du_corps') {
-            $current = $user->skillLevels()->where('skill_id', $exercise->skill_id)->value('current_level') ?? 1;
-            $level = $exercise->skill->levels()->where('level', $current)->firstOrFail();
+            $level = $this->currentLevel($user, $exercise->skill);
 
             return ['sets' => $level->target_sets, 'value' => $level->target_value, 'load_kg' => null, 'level' => $level];
         }
 
         return ['sets' => $line->sets, 'value' => $line->reps, 'load_kg' => (float) $line->load_kg, 'level' => null];
+    }
+
+    // Niveau actuel du compte sur un skill (niveau 1 tant que rien n'est enregistré)
+    public function currentLevel(User $user, Skill $skill): SkillLevel
+    {
+        $current = $user->skillLevels()->where('skill_id', $skill->id)->value('current_level') ?? 1;
+
+        return $skill->levels()->where('level', $current)->firstOrFail();
+    }
+
+    /**
+     * Test d'un skill hors séance : les répétitions (ou secondes) de chaque série,
+     * jugées avec la même règle qu'en séance ; réussi -> niveau suivant débloqué.
+     *
+     * @param  array<int, int>  $values  une valeur par série, dans l'ordre
+     * @return array{reached: bool, text: string}
+     */
+    public function testSkill(User $user, Skill $skill, array $values): array
+    {
+        $level = $this->currentLevel($user, $skill);
+        $target = ['sets' => $level->target_sets, 'value' => $level->target_value, 'load_kg' => null];
+        $sets = collect($values)->map(fn ($value) => ['reps_done' => $value, 'load_kg' => null]);
+
+        if (! $this->isTargetReached($target, $sets)) {
+            return ['reached' => false, 'text' => 'Objectif non atteint : niveau identique'];
+        }
+
+        return ['reached' => true, 'text' => $this->unlockNextLevel($user, $level)];
+    }
+
+    // Objectif d'un niveau atteint : enregistre le niveau suivant, s'il existe, et renvoie le message à afficher
+    private function unlockNextLevel(User $user, SkillLevel $level): string
+    {
+        $next = $level->skill->levels()->where('level', $level->level + 1)->first();
+        if (! $next) {
+            return 'Dernier niveau atteint, bravo !';
+        }
+        $user->skillLevels()->updateOrCreate(['skill_id' => $next->skill_id], ['current_level' => $next->level]);
+
+        return "Niveau {$next->level} débloqué : {$next->name}";
     }
 
     // Nouvelle charge après un objectif atteint : 80 + 2 kg = 82 ; 45 + 2,5 % = 46,125 -> 46
@@ -131,13 +171,7 @@ class ProgressionService
 
         // Poids du corps : niveau suivant, s'il existe
         if ($target['level']) {
-            $next = $target['level']->skill->levels()->where('level', $target['level']->level + 1)->first();
-            if (! $next) {
-                return ['exercise' => $name, 'reached' => true, 'text' => 'Dernier niveau atteint, bravo !'];
-            }
-            $user->skillLevels()->updateOrCreate(['skill_id' => $next->skill_id], ['current_level' => $next->level]);
-
-            return ['exercise' => $name, 'reached' => true, 'text' => "Niveau {$next->level} débloqué : {$next->name}"];
+            return ['exercise' => $name, 'reached' => true, 'text' => $this->unlockNextLevel($user, $target['level'])];
         }
 
         // Charge : nouvelle charge pour la prochaine séance

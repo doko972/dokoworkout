@@ -6,7 +6,8 @@ use App\Services\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-// Skill, son échelle de niveaux et le niveau actuel du compte connecté (1 par défaut)
+// Skill, son échelle de niveaux, le niveau actuel du compte connecté (1 par défaut)
+// et les séances de son programme actif qui le travaillent
 class SkillResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -23,6 +24,10 @@ class SkillResource extends JsonResource
                 'target_sets' => $level->target_sets,
                 'target_value' => $level->target_value,
             ]),
+            'trained_in' => $this->whenLoaded('trainedIn', fn () => $this->trainedIn->map(fn ($workout) => [
+                'id' => $workout->id,
+                'name' => $workout->name,
+            ])),
         ];
     }
 }
