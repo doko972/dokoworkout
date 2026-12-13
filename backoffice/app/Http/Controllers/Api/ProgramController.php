@@ -12,6 +12,6 @@ class ProgramController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        return ProgramResource::collection($request->user()->programs()->where('is_template', false)->with('workouts')->orderBy('name')->get());
+        return ProgramResource::collection($request->user()->programs()->where('is_template', false)->inUse()->with('workouts')->orderBy('name')->get());
     }
 }

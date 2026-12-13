@@ -51,10 +51,10 @@ class User extends Authenticatable
         return $this->belongsTo(Program::class, 'current_program_id');
     }
 
-    // Programme utilisé par l'app : celui choisi, sinon le premier programme personnel (pas un modèle)
+    // Programme utilisé par l'app : celui choisi, sinon le premier programme personnel (pas un modèle, pas archivé)
     public function activeProgram(): ?Program
     {
-        return $this->currentProgram ?? $this->programs()->where('is_template', false)->orderBy('id')->first();
+        return $this->currentProgram ?? $this->programs()->where('is_template', false)->inUse()->orderBy('id')->first();
     }
 
     // Max de chaque exercice avec charge

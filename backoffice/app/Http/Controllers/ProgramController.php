@@ -18,10 +18,12 @@ class ProgramController extends Controller
     // Uniquement les programmes du compte connecté
     public function index(Request $request): View
     {
-        $programs = $request->user()->programs()->withCount('workouts')->orderBy('name')->get();
+        $all = $request->user()->programs()->withCount('workouts')->orderBy('name')->get();
+        // partition : [programmes en service, programmes archivés]
+        [$programs, $archived] = $all->partition(fn (Program $program) => $program->archived_at === null);
         $activeId = $request->user()->activeProgram()?->id;   // programme utilisé par l'app
 
-        return view('programs.index', compact('programs', 'activeId'));
+        return view('programs.index', compact('programs', 'archived', 'activeId'));
     }
 
     public function create(): View
@@ -81,6 +83,28 @@ class ProgramController extends Controller
         return redirect()->route('programs.index')->with('success', "Tu suis maintenant « {$program->name} ».");
     }
 
+    // Archive le programme, ou le restaure s'il l'était déjà.
+    // Archiver le programme actif le retire de l'app : elle prend alors le premier programme perso restant.
+    public function archive(Request $request, Program $program): RedirectResponse
+    {
+        Gate::authorize('manage', $program);
+
+        if ($program->archived_at) {
+            $program->forceFill(['archived_at' => null])->save();
+
+            return redirect()->route('programs.index')->with('success', "« {$program->name} » est restauré.");
+        }
+
+        $program->forceFill(['archived_at' => now()])->save();
+        $user = $request->user();
+        if ((int) $user->current_program_id === $program->id) {
+            $user->current_program_id = null;
+            $user->save();
+        }
+
+        return redirect()->route('programs.index')->with('success', "« {$program->name} » est archivé. Son historique est gardé.");
+    }
+
     // Supprime aussi ses séances et leurs lignes, sauf si une séance a déjà un historique
     // Les images de ses séances sont supprimées aussi, si plus rien ne les utilise
     public function destroy(Program $program, ImageStorage $images): RedirectResponse
@@ -92,7 +116,7 @@ class ProgramController extends Controller
             $program->delete();
             $paths->each(fn ($path) => $images->deleteIfUnused($path));
         } catch (QueryException) {
-            return back()->with('error', "« {$program->name} » a des séances dans l'historique : suppression impossible.");
+            return back()->with('error', "« {$program->name} » a des séances dans l'historique : suppression impossible. Archive-le plutôt.");
         }
 
         return redirect()->route('programs.index')->with('success', 'Programme supprimé.');

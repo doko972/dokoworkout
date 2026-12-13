@@ -9,18 +9,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Programme d'entraînement d'un utilisateur, ou programme modèle (is_template) créé par un admin
+// archived_at n'est pas fillable : modifié seulement par ProgramController@archive
 #[Fillable(['name', 'is_template', 'image_path'])]
 class Program extends Model
 {
     protected function casts(): array
     {
-        return ['is_template' => 'boolean'];
+        return ['is_template' => 'boolean', 'archived_at' => 'datetime'];
     }
 
     // Program::templates() : uniquement les programmes modèles
     public function scopeTemplates(Builder $query): void
     {
-        $query->where('is_template', true);
+        $query->where('is_template', true)->whereNull('archived_at');
+    }
+
+    // Program::inUse() : programmes non archivés
+    public function scopeInUse(Builder $query): void
+    {
+        $query->whereNull('archived_at');
     }
 
     public function user(): BelongsTo

@@ -27,6 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('programs', ProgramController::class)->except('show');
     // « Suivre ce programme » : il devient le programme actif utilisé par l'app
     Route::post('programs/{program}/follow', [ProgramController::class, 'follow'])->name('programs.follow');
+    // Archiver / restaurer : le programme sort de la liste et de l'app, son historique reste
+    Route::post('programs/{program}/archive', [ProgramController::class, 'archive'])->name('programs.archive');
     Route::resource('programs.workouts', WorkoutController::class)->except(['index', 'show'])->scoped();
     Route::resource('programs.workouts.lines', WorkoutExerciseController::class)->except(['index', 'show'])->scoped();
 

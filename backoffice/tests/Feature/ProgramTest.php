@@ -100,4 +100,31 @@ class ProgramTest extends TestCase
 
         $this->actingAs(User::factory()->create())->post("/programs/{$other->id}/follow")->assertForbidden();
     }
+
+    public function test_archiving_the_active_program_hides_it_and_keeps_its_history(): void
+    {
+        $me = User::factory()->create();
+        $old = $me->programs()->create(['name' => 'Ancien']);
+        $tirage = $old->workouts()->create(['name' => 'Tirage', 'position' => 1]);
+        $me->workoutLogs()->create(['workout_id' => $tirage->id, 'performed_on' => '2026-12-04', 'duration_seconds' => 3600, 'completion' => 100]);
+        $this->actingAs($me)->post("/programs/{$old->id}/follow");
+
+        $this->actingAs($me)->post("/programs/{$old->id}/archive")->assertRedirect('/programs');
+
+        $this->assertNotNull($old->fresh()->archived_at);
+        $this->assertNull($me->fresh()->current_program_id);
+        $this->assertNull($me->fresh()->nextWorkout());   // plus rien dans l'app
+        $this->assertSame(1, $me->workoutLogs()->count());   // historique gardé
+    }
+
+    public function test_an_archived_program_can_be_restored(): void
+    {
+        $me = User::factory()->create();
+        $program = $me->programs()->create(['name' => 'Ancien']);
+        $program->forceFill(['archived_at' => now()])->save();
+
+        $this->actingAs($me)->post("/programs/{$program->id}/archive");
+
+        $this->assertNull($program->fresh()->archived_at);
+    }
 }
