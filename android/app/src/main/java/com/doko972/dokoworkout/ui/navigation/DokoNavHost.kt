@@ -33,7 +33,8 @@ import com.doko972.dokoworkout.ui.workout.WorkoutScreen
 // Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
 @Composable
 fun DokoNavHost(navController: NavHostController = rememberNavController()) {
-    val repository = (LocalContext.current.applicationContext as DokoApp).container.repository
+    val container = (LocalContext.current.applicationContext as DokoApp).container
+    val repository = container.repository
 
     // Lecture du jeton enregistré : null tant qu'elle n'est pas finie (une fraction de seconde)
     val isLoggedIn by repository.isLoggedIn.collectAsState(initial = null)
@@ -46,6 +47,9 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    // Écran affiché, noté avec chaque erreur du journal
+    LaunchedEffect(currentRoute) { container.errorLog.screen = currentRoute }
 
     // Jeton effacé pendant l'utilisation (refusé par le serveur) : retour à Connexion
     LaunchedEffect(loggedIn) {

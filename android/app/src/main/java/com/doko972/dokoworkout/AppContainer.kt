@@ -1,6 +1,7 @@
 package com.doko972.dokoworkout
 
 import android.content.Context
+import com.doko972.dokoworkout.data.ErrorLog
 import com.doko972.dokoworkout.data.OfflineCache
 import com.doko972.dokoworkout.data.PendingLogs
 import com.doko972.dokoworkout.data.Repository
@@ -17,12 +18,15 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-// Crée une seule fois les objets partagés par toute l'app (jeton, client HTTP, API, copie locale, séances en attente, repository, séance en cours)
+// Crée une seule fois les objets partagés par toute l'app (journal des erreurs, jeton, client HTTP, API, copie locale, séances en attente, repository, séance en cours)
 class AppContainer(context: Context) {
     private val tokenStore = TokenStore(context)
 
     // ignoreUnknownKeys : un champ JSON en plus côté Laravel ne fait pas planter l'app
     private val json = Json { ignoreUnknownKeys = true }
+
+    // Journal des erreurs (plantages + erreurs du back-office), créé avant le client HTTP qui l'utilise
+    val errorLog = ErrorLog(context, json)
 
     private val httpClient = OkHttpClient.Builder()
         // Hors du Wi-Fi de la maison, l'adresse du PC ne répond jamais : on abandonne après 5 s
@@ -37,6 +41,14 @@ class AppContainer(context: Context) {
                 .apply { if (token != null) header("Authorization", "Bearer $token") }
                 .build()
             val response = chain.proceed(request)
+
+            // Erreur du back-office (400 et plus) : notée dans le journal, avec le début de sa réponse.
+            // peekBody lit une copie : la réponse reste intacte pour Retrofit.
+            if (response.code >= 400) {
+                runCatching {
+                    errorLog.serverError(response.code, request.method, request.url.encodedPath, response.peekBody(2000).string())
+                }
+            }
 
             // Jeton refusé (supprimé dans le back-office, compte effacé...) : on l'oublie,
             // et l'app revient à l'écran Connexion (voir DokoNavHost)
