@@ -9,7 +9,8 @@ export function renderWelcome() {
       <div class="placeholder placeholder--circle welcome__visual"></div>
 
       <div class="welcome__text">
-        <h1 class="logo">DokoWorkout</h1>
+        <img class="welcome__logo" src="assets/img/logo.svg" alt="">
+        <h1 class="logo">Doko Saiyan</h1>
         <p>Progresse en musculation et en street workout.</p>
       </div>
 

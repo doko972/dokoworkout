@@ -7,7 +7,7 @@ export function renderRegister() {
     <section class="screen screen--auth">
       <a class="back-link" href="#/accueil">← Retour</a>
 
-      <h1 class="logo">DokoWorkout</h1>
+      <h1 class="logo">Doko Saiyan</h1>
       <h2>Inscription</h2>
 
       <form class="stack" data-redirect="/seances">

@@ -9,11 +9,13 @@
   /* --- Couleurs ------------------------------------------------------- */
   --color-bg: #f4f4f5;            /* fond de page */
   --color-surface: #ffffff;       /* fond des cartes */
-  --color-text: #111111;          /* texte principal */
+  --color-text: #1a2550;          /* bleu nuit : texte principal, texte des boutons dorés */
   --color-text-muted: #5a5a5a;    /* texte secondaire */
   --color-placeholder: #6b6b6b;   /* zones d'image grises */
-  --color-accent: #6ec1f0;        /* bleu clair : boutons, anneaux */
-  --color-accent-dark: #3a9bd9;   /* bleu foncé : survol, focus */
+  --color-accent: #ffb629;        /* doré (logo Doko Saiyan) : boutons, anneaux */
+  --color-accent-dark: #b87510;   /* doré foncé : survol, focus */
+  --color-secondary: #2347a8;     /* bleu tenue Saiyan : liens, badges, onglet actif */
+  --color-secondary-soft: rgba(35, 71, 168, 0.12); /* fond des badges et de l'onglet actif */
   --color-success: #3dbe7a;       /* objectif atteint */
   --color-danger: #e5636b;        /* échec, alerte */
   --color-dark: #121212;          /* écran d'exercice (haut du dégradé) */

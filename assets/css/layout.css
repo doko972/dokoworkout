@@ -60,6 +60,11 @@
   display: none;                  /* visible seulement sur desktop */
 }
 
+.nav__logo-img {
+  width: 56px;
+  height: 56px;
+}
+
 .nav__list {
   display: flex;
   height: 100%;
@@ -85,7 +90,7 @@
 }
 
 .nav__link.is-active {
-  color: var(--color-accent-dark);
+  color: var(--color-secondary);
   font-weight: var(--font-bold);
 }
 
@@ -113,6 +118,13 @@
 .screen--welcome {
   justify-content: space-between;
   text-align: center;
+}
+
+.welcome__logo {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto var(--space-3);
 }
 
 .welcome__visual {
@@ -176,8 +188,11 @@
     box-shadow: 2px 0 12px rgba(0, 0, 0, 0.06);
   }
 
+  /* Logo au-dessus du nom */
   .nav__logo {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     margin-bottom: var(--space-5);
     font-size: var(--text-xl);
   }
@@ -198,7 +213,7 @@
   }
 
   .nav__link.is-active {
-    background-color: rgba(110, 193, 240, 0.18);
+    background-color: var(--color-secondary-soft);
   }
 
   /* La page laisse la place du menu à gauche, le contenu reste centré
