@@ -14,6 +14,7 @@
                         <tr>
                             <th>Nom</th>
                             <th>Séances</th>
+                            <th>Dans l'app</th>
                             <th><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
@@ -27,6 +28,17 @@
                                     @endif
                                 </td>
                                 <td>{{ $program->workouts_count }}</td>
+                                <td>
+                                    @if ($program->id === $activeId)
+                                        <strong>Programme actif</strong>
+                                    @else
+                                        {{-- Un modèle est copié avant d'être suivi (voir ProgramController@follow) --}}
+                                        <form method="POST" action="{{ route('programs.follow', $program) }}">
+                                            @csrf
+                                            <button class="link" type="submit">{{ $program->is_template ? 'Suivre (copie)' : 'Suivre ce programme' }}</button>
+                                        </form>
+                                    @endif
+                                </td>
                                 <td class="table__actions">
                                     <a class="link" href="{{ route('programs.edit', $program) }}">Modifier</a>
                                     <form method="POST" action="{{ route('programs.destroy', $program) }}"

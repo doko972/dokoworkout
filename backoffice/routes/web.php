@@ -25,6 +25,8 @@ Route::middleware('auth')->group(function () {
 
     // Programmes du compte connecté et leurs séances (accès contrôlé par ProgramPolicy)
     Route::resource('programs', ProgramController::class)->except('show');
+    // « Suivre ce programme » : il devient le programme actif utilisé par l'app
+    Route::post('programs/{program}/follow', [ProgramController::class, 'follow'])->name('programs.follow');
     Route::resource('programs.workouts', WorkoutController::class)->except(['index', 'show'])->scoped();
     Route::resource('programs.workouts.lines', WorkoutExerciseController::class)->except(['index', 'show'])->scoped();
 

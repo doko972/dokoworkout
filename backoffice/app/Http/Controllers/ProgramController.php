@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProgramRequest;
 use App\Models\Program;
 use App\Services\ImageStorage;
+use App\Services\ProgramTemplateService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,8 +19,9 @@ class ProgramController extends Controller
     public function index(Request $request): View
     {
         $programs = $request->user()->programs()->withCount('workouts')->orderBy('name')->get();
+        $activeId = $request->user()->activeProgram()?->id;   // programme utilisé par l'app
 
-        return view('programs.index', compact('programs'));
+        return view('programs.index', compact('programs', 'activeId'));
     }
 
     public function create(): View
@@ -56,6 +58,27 @@ class ProgramController extends Controller
         $images->deleteIfUnused($oldPath);
 
         return redirect()->route('programs.edit', $program)->with('success', 'Programme modifié.');
+    }
+
+    // Fait de ce programme le programme actif (celui de l'app).
+    // Un modèle est d'abord copié, comme dans l'app : la progression modifie les charges du programme
+    // suivi, et le modèle doit rester intact pour les autres comptes.
+    public function follow(Request $request, Program $program, ProgramTemplateService $templates): RedirectResponse
+    {
+        Gate::authorize('manage', $program);
+        $user = $request->user();
+
+        if ($program->is_template) {
+            $copy = $templates->choose($user, $program);
+
+            return redirect()->route('programs.index')
+                ->with('success', "Copie de « {$copy->name} » créée : c'est ton programme actif. Vérifie tes max dans l'app.");
+        }
+
+        $user->current_program_id = $program->id;   // pas fillable : modifié ici volontairement
+        $user->save();
+
+        return redirect()->route('programs.index')->with('success', "Tu suis maintenant « {$program->name} ».");
     }
 
     // Supprime aussi ses séances et leurs lignes, sauf si une séance a déjà un historique
