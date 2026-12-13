@@ -44,6 +44,7 @@ import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatLast
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
+import com.doko972.dokoworkout.ui.components.DarkSystemBars
 import com.doko972.dokoworkout.ui.theme.Black
 import com.doko972.dokoworkout.ui.theme.Dark
 import com.doko972.dokoworkout.ui.theme.OnDark
@@ -60,6 +61,7 @@ fun ExerciseScreen(
     onFinish: () -> Unit,
     viewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory),
 ) {
+    DarkSystemBars()   // heure et batterie en blanc sur le fond noir
     val session = viewModel.session
     if (session == null) {
         Column(modifier = Modifier.fillMaxSize().background(Dark).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

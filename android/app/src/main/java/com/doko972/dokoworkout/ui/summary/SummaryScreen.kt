@@ -29,6 +29,7 @@ import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
+import com.doko972.dokoworkout.ui.components.DarkSystemBars
 import com.doko972.dokoworkout.ui.theme.Black
 import com.doko972.dokoworkout.ui.theme.Danger
 import com.doko972.dokoworkout.ui.theme.Dark
@@ -44,6 +45,7 @@ fun SummaryScreen(
     onDone: () -> Unit,
     viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory),
 ) {
+    DarkSystemBars()   // heure et batterie en blanc sur le fond noir
     Column(
         modifier = Modifier
             .fillMaxSize()
