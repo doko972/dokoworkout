@@ -16,6 +16,7 @@ class Exercise extends Model
         'tirage' => 'Tirage',
         'poussee' => 'Poussée',
         'jambes' => 'Jambes',
+        'abdos' => 'Abdos',
     ];
 
     public const TYPES = [
