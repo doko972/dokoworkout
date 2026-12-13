@@ -32,5 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/history', [WorkoutLogController::class, 'index']);
     Route::get('/history/{workoutLog}', [WorkoutLogController::class, 'show']);
     Route::get('/skills', [SkillController::class, 'index']);
+    Route::put('/skills/{skill}/level', [SkillController::class, 'updateLevel']);   // « Je suis à ce niveau »
+    Route::post('/skills/{skill}/test', [SkillController::class, 'test']);           // test du niveau en cours
     Route::get('/records', [RecordController::class, 'index']);
 });
