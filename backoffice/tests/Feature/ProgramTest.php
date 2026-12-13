@@ -67,4 +67,37 @@ class ProgramTest extends TestCase
 
         $this->assertDatabaseHas('programs', ['name' => 'Volume', 'is_template' => false]);
     }
+
+    public function test_following_my_program_makes_it_active(): void
+    {
+        $me = User::factory()->create();
+        $me->programs()->create(['name' => 'Ancien']);
+        $mine = $me->programs()->create(['name' => 'Mon vrai programme']);
+
+        $this->actingAs($me)->post("/programs/{$mine->id}/follow")->assertRedirect('/programs');
+
+        $this->assertSame($mine->id, $me->fresh()->current_program_id);
+        $this->actingAs($me)->get('/programs')->assertSee('Programme actif');
+    }
+
+    public function test_following_a_template_follows_a_copy(): void
+    {
+        $admin = User::factory()->create();
+        $template = $admin->programs()->create(['name' => 'Volume', 'is_template' => true]);
+        $template->workouts()->create(['name' => 'Poussée', 'position' => 1]);
+
+        $this->actingAs($admin)->post("/programs/{$template->id}/follow");
+
+        $copy = $admin->fresh()->currentProgram;
+        $this->assertNotSame($template->id, $copy->id);
+        $this->assertFalse($copy->is_template);
+        $this->assertSame('Poussée', $admin->fresh()->nextWorkout()->name);
+    }
+
+    public function test_i_cannot_follow_the_program_of_someone_else(): void
+    {
+        $other = User::factory()->create()->programs()->create(['name' => 'Programme voisin']);
+
+        $this->actingAs(User::factory()->create())->post("/programs/{$other->id}/follow")->assertForbidden();
+    }
 }
