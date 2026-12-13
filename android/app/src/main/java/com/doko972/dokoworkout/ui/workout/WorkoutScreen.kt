@@ -22,7 +22,7 @@ import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatRest
 import com.doko972.dokoworkout.ui.formatValue
-import com.doko972.dokoworkout.ui.theme.Accent
+import com.doko972.dokoworkout.ui.theme.SaiyanBlue
 import com.doko972.dokoworkout.ui.theme.Success
 
 // Détail d'une séance (workout.js) : chaque exercice avec son objectif du jour
@@ -61,7 +61,7 @@ private fun ExerciseCard(line: WorkoutLine) {
 
     // Poids du corps : niveau du skill ; charge : charge prévue + incrément si objectif atteint
     val (text, badge, badgeColor) = if (target.level != null) {
-        Triple("${target.level.name} · $setsAndValue", "Niv. ${target.level.level}", Accent)
+        Triple("${target.level.name} · $setsAndValue", "Niv. ${target.level.level}", SaiyanBlue)
     } else {
         val unit = if (line.incrementType == "kg") "kg" else "%"
         Triple(

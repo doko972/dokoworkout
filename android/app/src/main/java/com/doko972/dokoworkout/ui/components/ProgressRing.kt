@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.doko972.dokoworkout.ui.theme.Gold
 import com.doko972.dokoworkout.ui.theme.Placeholder
 
 // Anneau de progression avec le pourcentage au centre (.progress-ring de la maquette)
@@ -18,7 +19,7 @@ fun ProgressRing(percent: Int, modifier: Modifier = Modifier) {
         CircularProgressIndicator(
             progress = { percent / 100f },
             modifier = Modifier.size(56.dp),
-            color = MaterialTheme.colorScheme.primary,
+            color = Gold,
             trackColor = Placeholder.copy(alpha = 0.3f),
             strokeWidth = 5.dp,
         )

@@ -32,6 +32,7 @@ import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.theme.Black
 import com.doko972.dokoworkout.ui.theme.Danger
 import com.doko972.dokoworkout.ui.theme.Dark
+import com.doko972.dokoworkout.ui.theme.Gold
 import com.doko972.dokoworkout.ui.theme.OnDark
 import com.doko972.dokoworkout.ui.theme.Success
 
@@ -124,6 +125,7 @@ private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, o
         CircularProgressIndicator(
             progress = { result.log.completion / 100f },
             modifier = Modifier.size(180.dp),
+            color = Gold,
             strokeWidth = 10.dp,
             trackColor = OnDark.copy(alpha = 0.15f),
         )

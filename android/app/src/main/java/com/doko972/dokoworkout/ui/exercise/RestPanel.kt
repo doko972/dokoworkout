@@ -30,8 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doko972.dokoworkout.ui.components.Badge
+import com.doko972.dokoworkout.ui.components.goldButtonColors
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.theme.Black
+import com.doko972.dokoworkout.ui.theme.Gold
 import com.doko972.dokoworkout.ui.theme.OnDark
 import com.doko972.dokoworkout.ui.theme.Success
 import kotlinx.coroutines.delay
@@ -84,6 +86,7 @@ fun RestPanel(
             CircularProgressIndicator(
                 progress = { if (totalSeconds > 0) remaining / totalSeconds.toFloat() else 0f },
                 modifier = Modifier.size(220.dp),
+                color = Gold,
                 strokeWidth = 10.dp,
                 trackColor = OnDark.copy(alpha = 0.15f),
             )
@@ -96,7 +99,7 @@ fun RestPanel(
                 border = BorderStroke(2.dp, OnDark),
                 modifier = Modifier.heightIn(min = 48.dp),
             ) { Text("+$EXTRA_REST_SECONDS s", color = OnDark) }
-            Button(onClick = onEnd, modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
+            Button(onClick = onEnd, colors = goldButtonColors(), modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
         }
         Text("À suivre", color = OnDark.copy(alpha = 0.65f))
         Text(nextLabel, style = MaterialTheme.typography.titleMedium, color = OnDark)

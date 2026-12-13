@@ -3,14 +3,15 @@ package com.doko972.dokoworkout.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Couleurs de la maquette (assets/css/variables.css), mêmes noms
+// Identité Doko Saiyan : doré du logo + bleu de la tenue Saiyan, fonds clairs inchangés
 val Bg = Color(0xFFF4F4F5)            // fond de page
 val CardSurface = Color(0xFFFFFFFF)       // fond des cartes
-val TextMain = Color(0xFF111111)          // texte principal
+val TextMain = Color(0xFF1A2550)          // bleu nuit : texte principal, titres, texte des boutons dorés
 val TextMuted = Color(0xFF5A5A5A)     // texte secondaire
 val Placeholder = Color(0xFF6B6B6B)   // zones d'image grises
-val Accent = Color(0xFF6EC1F0)        // bleu clair : boutons, anneaux
-val AccentLight = Color(0xFFDDF0FB)   // bleu très pâle : élément sélectionné
-val AccentDark = Color(0xFF3A9BD9)    // bleu foncé : bouton appuyé
+val Gold = Color(0xFFFFB629)          // doré : boutons principaux, anneaux
+val SaiyanBlue = Color(0xFF2347A8)    // bleu tenue : liens, boutons texte, badges, champs actifs
+val SaiyanBlueLight = Color(0xFFDCE3F5) // bleu tenue très pâle : onglet sélectionné, bandeau
 val Success = Color(0xFF3DBE7A)       // objectif atteint
 val Danger = Color(0xFFE5636B)        // échec, alerte
 val Dark = Color(0xFF121212)          // écran d'exercice (haut du dégradé)

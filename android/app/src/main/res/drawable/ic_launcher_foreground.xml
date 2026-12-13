@@ -1,38 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dessin de l'icône : le logo DokoWorkout (D + haltère), tracé d'origine dans un repère
-     de 145 × 149, réduit (× 0,41) et centré dans la zone visible (cercle de 66 dp au centre). -->
+<!-- Dessin de l'icône : l'emblème doré du logo Doko Saiyan (assets/img/logo.svg),
+     réduit (× 0,2) et centré dans la zone visible (cercle de 66 dp au centre).
+     Chaque forme a son propre dégradé doré, comme dans le SVG d'origine. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.41"
-        android:scaleY="0.41"
-        android:translateX="24.685"
-        android:translateY="22.84">
-        <!-- Le D (contour arrondi pour adoucir les angles) -->
-        <path
-            android:fillColor="#EEF1F5"
-            android:strokeColor="#EEF1F5"
-            android:strokeWidth="3"
-            android:strokeLineJoin="round"
-            android:pathData="M33,11H90C116,13 137,32 137,58V66C137,100 115,128 80,141H27L54,113H80C97,108 110,95 111,74V64C111,50 104,40 92,39H28Z" />
-        <!-- Haltère, de gauche à droite : petit disque, grand disque, barre, grand disque, petit disque -->
-        <path
-            android:fillColor="#EEF1F5"
-            android:pathData="M11,66h2a5,5 0,0 1,5 5v17a5,5 0,0 1,-5 5h-2a5,5 0,0 1,-5 -5v-17a5,5 0,0 1,5 -5z" />
-        <path
-            android:fillColor="#EEF1F5"
-            android:pathData="M29,54h1a6,6 0,0 1,6 6v39a6,6 0,0 1,-6 6h-1a6,6 0,0 1,-6 -6v-39a6,6 0,0 1,6 -6z" />
-        <path
-            android:fillColor="#EEF1F5"
-            android:pathData="M41,74h22v11h-22z" />
-        <path
-            android:fillColor="#EEF1F5"
-            android:pathData="M67,50h1a6,6 0,0 1,6 6v43a6,6 0,0 1,-6 6h-1a6,6 0,0 1,-6 -6v-43a6,6 0,0 1,6 -6z" />
-        <path
-            android:fillColor="#EEF1F5"
-            android:pathData="M82,66H85A10,13.5 0,0 1,85 93H82A2,2 0,0 1,80 91V68A2,2 0,0 1,82 66Z" />
-    </group>
+    <!-- Flèche et branches -->
+    <path android:pathData="M54,24L63.6,36.8L57.4,36.8L57.4,55L71,42.2L65.4,40L82.2,37.8L59.8,61L48.2,61L25.8,37.8L42.6,40L37,42.2L50.6,55L50.6,36.8L44.4,36.8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="25.8" android:startY="24.0"
+                android:endX="82.2" android:endY="61.0">
+                <item android:offset="0" android:color="#FFFFE5A0" />
+                <item android:offset="0.5" android:color="#FFFFB629" />
+                <item android:offset="1" android:color="#FFB87510" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Barre du haut -->
+    <path android:pathData="M48.8,63.6L59.2,63.6L59.2,66.8L48.8,66.8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="48.8" android:startY="63.6"
+                android:endX="59.2" android:endY="66.8">
+                <item android:offset="0" android:color="#FFFFE5A0" />
+                <item android:offset="0.5" android:color="#FFFFB629" />
+                <item android:offset="1" android:color="#FFB87510" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Barre du bas -->
+    <path android:pathData="M48.8,68.8L59.2,68.8L59.2,72L48.8,72Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="48.8" android:startY="68.8"
+                android:endX="59.2" android:endY="72.0">
+                <item android:offset="0" android:color="#FFFFE5A0" />
+                <item android:offset="0.5" android:color="#FFFFB629" />
+                <item android:offset="1" android:color="#FFB87510" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Arc du bas -->
+    <path android:pathData="M33.4,53L25,63L28.6,61.4C28.8,73.2 38.4,78.8 52.8,80.2L54,83.8L55.2,80.2C69.6,78.8 79.2,73.2 79.4,61.4L83,63L74.6,53L74.6,62.4C74.6,70.8 66.2,75 54,75C41.8,75 33.4,70.8 33.4,62.4Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="25.0" android:startY="53.0"
+                android:endX="83.0" android:endY="83.8">
+                <item android:offset="0" android:color="#FFFFE5A0" />
+                <item android:offset="0.5" android:color="#FFFFB629" />
+                <item android:offset="1" android:color="#FFB87510" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

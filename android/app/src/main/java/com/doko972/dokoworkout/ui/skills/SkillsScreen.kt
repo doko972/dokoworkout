@@ -24,7 +24,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.ProgressRing
 import com.doko972.dokoworkout.ui.formatValue
-import com.doko972.dokoworkout.ui.theme.Accent
+import com.doko972.dokoworkout.ui.theme.SaiyanBlue
 import com.doko972.dokoworkout.ui.theme.Placeholder
 import com.doko972.dokoworkout.ui.theme.Success
 
@@ -76,12 +76,12 @@ private fun SkillCard(skill: Skill, opened: Boolean, onClick: () -> Unit) {
     }
 }
 
-// Une marche de l'échelle : validée (✓ vert), en cours (bleu) ou verrouillée (gris)
+// Une marche de l'échelle : validée (✓ vert), en cours (bleu tenue) ou verrouillée (gris)
 @Composable
 private fun LadderStep(level: SkillLevel, currentLevel: Int, measure: String) {
     val (mark, color) = when {
         level.level < currentLevel -> "✓" to Success
-        level.level == currentLevel -> "${level.level}" to Accent
+        level.level == currentLevel -> "${level.level}" to SaiyanBlue
         else -> "🔒" to Placeholder
     }
     Row(
