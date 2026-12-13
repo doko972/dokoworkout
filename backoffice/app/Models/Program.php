@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Programme d'entraînement d'un utilisateur, ou programme modèle (is_template) créé par un admin
-// archived_at n'est pas fillable : modifié seulement par ProgramController@archive
+// archived_at et template_id ne sont pas fillables : modifiés par ProgramController@archive et ProgramTemplateService
 #[Fillable(['name', 'is_template', 'image_path'])]
 class Program extends Model
 {

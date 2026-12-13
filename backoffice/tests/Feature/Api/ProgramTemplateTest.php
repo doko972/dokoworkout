@@ -69,6 +69,18 @@ class ProgramTemplateTest extends TestCase
         $this->assertSame(1, $copy->workouts()->first()->lines()->count());
     }
 
+    public function test_choosing_the_same_template_again_reuses_my_copy(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->postJson("/api/program-templates/{$this->volume->id}/choose");
+        $this->postJson("/api/program-templates/{$this->volume->id}/choose");
+
+        $this->assertSame(1, $user->programs()->count());
+        $this->assertSame($user->programs()->first()->id, $user->fresh()->current_program_id);
+    }
+
     public function test_a_normal_program_cannot_be_chosen(): void
     {
         $user = User::factory()->create();

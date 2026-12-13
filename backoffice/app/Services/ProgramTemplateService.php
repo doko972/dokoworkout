@@ -26,12 +26,22 @@ class ProgramTemplateService
         return round($maxKg * $percent / 100 * 2) / 2;
     }
 
-    // Copie le modèle pour l'utilisateur, en fait son programme actif et calcule ses charges
+    // Copie le modèle pour l'utilisateur, en fait son programme actif et calcule ses charges.
+    // S'il a déjà une copie de ce modèle (non archivée), on la reprend telle quelle, avec sa progression.
     public function choose(User $user, Program $template): Program
     {
+        $existing = $user->programs()->where('template_id', $template->id)->inUse()->orderBy('id')->first();
+        if ($existing) {
+            $user->current_program_id = $existing->id;
+            $user->save();
+
+            return $existing;
+        }
+
         return DB::transaction(function () use ($user, $template) {
             // Les images sont partagées avec le modèle (même fichier, voir ImageStorage)
             $copy = $user->programs()->create($template->only('name', 'image_path'));
+            $copy->forceFill(['template_id' => $template->id])->save();
 
             foreach ($template->workouts()->with('lines')->get() as $workout) {
                 $newWorkout = $copy->workouts()->create($workout->only('name', 'position', 'image_path'));
