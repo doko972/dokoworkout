@@ -1,7 +1,7 @@
 {{-- Menu latéral du back-office. Alpine.js gère l'ouverture du menu sur mobile (open). --}}
 <nav class="sidebar" x-data="{ open: false }" aria-label="Navigation principale">
     <div class="sidebar__bar">
-        <a class="sidebar__logo" href="{{ route('dashboard') }}">DokoWorkout</a>
+        <a class="sidebar__logo" href="{{ route('dashboard') }}">{{ config('app.name') }}</a>
 
         <button class="sidebar__toggle" type="button" @click="open = ! open"
                 :aria-expanded="open.toString()" aria-controls="sidebar-menu" aria-label="Ouvrir ou fermer le menu">

@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'DokoWorkout') }}</title>
+        <title>{{ config('app.name') }}</title>
 
         <!-- Police Inter, comme la maquette -->
         <link rel="preconnect" href="https://fonts.bunny.net">
