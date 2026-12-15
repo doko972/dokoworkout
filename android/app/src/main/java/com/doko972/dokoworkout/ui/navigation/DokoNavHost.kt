@@ -21,6 +21,7 @@ import com.doko972.dokoworkout.DokoApp
 import com.doko972.dokoworkout.ui.components.OfflineBanner
 import com.doko972.dokoworkout.ui.errors.ErrorLogScreen
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
+import com.doko972.dokoworkout.ui.exercise.rememberIsInPip
 import com.doko972.dokoworkout.ui.history.HistoryDetailScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
@@ -65,9 +66,12 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     // passe en noir lui aussi, sinon l'heure en blanc se retrouve sur le fond clair de l'app
     val darkScreen = currentRoute == Routes.EXERCISE || currentRoute == Routes.SUMMARY
 
+    val inPip = rememberIsInPip()
+
     Scaffold(
         containerColor = if (darkScreen) Dark else MaterialTheme.colorScheme.background,
-        topBar = { OfflineBanner(offlineSince) },
+        // Pas de bandeau « hors ligne » dans la mini-fenêtre : la place manque
+        topBar = { if (!inPip) OfflineBanner(offlineSince) },
         bottomBar = {
             if (isTab(currentRoute)) {
                 BottomBar(currentRoute) { route -> navController.navigateToTab(route) }
