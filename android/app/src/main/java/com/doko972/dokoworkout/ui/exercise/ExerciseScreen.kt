@@ -74,6 +74,12 @@ fun ExerciseScreen(
     KeepScreenOn()
     PictureInPictureOnLeave()   // quitter l'app pendant l'exercice ouvre la mini-fenêtre
 
+    // En mini-fenêtre : l'essentiel seulement (repos ou série en cours), sans boutons
+    if (rememberIsInPip()) {
+        PipView(session, onRestEnd = viewModel::endRest)
+        return
+    }
+
     val line = session.line
     val target = line.target
     val done = session.setsDone(line.exercise.id)

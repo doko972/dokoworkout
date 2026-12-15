@@ -8,6 +8,12 @@ import android.os.Build
 import android.util.Rational
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.app.PictureInPictureModeChangedInfo
+import androidx.core.util.Consumer
 import androidx.compose.ui.platform.LocalContext
 import com.doko972.dokoworkout.MainActivity
 
@@ -37,6 +43,19 @@ fun PictureInPictureOnLeave() {
             activity.setPictureInPictureParams(pipParams(autoEnter = false))
         }
     }
+}
+
+// Vrai pendant que l'app est affichée en mini-fenêtre ; l'écran se redessine à l'entrée et à la sortie
+@Composable
+fun rememberIsInPip(): Boolean {
+    val activity = LocalContext.current.findMainActivity() ?: return false
+    var inPip by remember { mutableStateOf(activity.isInPictureInPictureMode) }
+    DisposableEffect(activity) {
+        val listener = Consumer<PictureInPictureModeChangedInfo> { inPip = it.isInPictureInPictureMode }
+        activity.addOnPictureInPictureModeChangedListener(listener)
+        onDispose { activity.removeOnPictureInPictureModeChangedListener(listener) }
+    }
+    return inPip
 }
 
 // Remonte du contexte Compose jusqu'à l'activité

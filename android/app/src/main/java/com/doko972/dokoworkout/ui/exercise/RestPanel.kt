@@ -52,23 +52,7 @@ fun RestPanel(
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val currentOnEnd by rememberUpdatedState(onEnd)
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val remaining = ((endsAt - now + 999) / 1000).toInt().coerceAtLeast(0)   // arrondi à la seconde supérieure
-
-    // 4 vérifications par seconde ; relancé si l'heure de fin change (+15 s)
-    LaunchedEffect(endsAt) {
-        while (true) {
-            now = System.currentTimeMillis()
-            if (now >= endsAt) {
-                vibrate(context)
-                currentOnEnd()
-                break
-            }
-            delay(250)
-        }
-    }
+    val remaining = rememberRestRemaining(endsAt, onEnd)
 
     Column(
         modifier = Modifier
@@ -114,4 +98,27 @@ fun RestPanel(
             nextSetLabel?.let { Text(it, color = OnDark.copy(alpha = 0.65f)) }
         }
     }
+}
+
+// Secondes de repos restantes, recalculées 4 fois par seconde. À zéro : vibration puis onEnd.
+// Partagé par la fenêtre de repos et la mini-fenêtre, pour que le minuteur tourne dans les deux.
+@Composable
+fun rememberRestRemaining(endsAt: Long, onEnd: () -> Unit): Int {
+    val context = LocalContext.current
+    val currentOnEnd by rememberUpdatedState(onEnd)
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    // Relancé si l'heure de fin change (+15 s)
+    LaunchedEffect(endsAt) {
+        while (true) {
+            now = System.currentTimeMillis()
+            if (now >= endsAt) {
+                vibrate(context)
+                currentOnEnd()
+                break
+            }
+            delay(250)
+        }
+    }
+    return ((endsAt - now + 999) / 1000).toInt().coerceAtLeast(0)   // arrondi à la seconde supérieure
 }
