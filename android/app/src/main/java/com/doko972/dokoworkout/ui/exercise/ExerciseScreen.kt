@@ -72,6 +72,7 @@ fun ExerciseScreen(
     }
 
     KeepScreenOn()
+    PictureInPictureOnLeave()   // quitter l'app pendant l'exercice ouvre la mini-fenêtre
 
     val line = session.line
     val target = line.target

@@ -1,0 +1,47 @@
+package com.doko972.dokoworkout.ui.exercise
+
+import android.app.PictureInPictureParams
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.PackageManager
+import android.os.Build
+import android.util.Rational
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import com.doko972.dokoworkout.MainActivity
+
+// Mini-fenêtre « à la YouTube » (Picture-in-Picture) pendant une séance
+
+// Réglages de la mini-fenêtre : carrée ; autoEnter = s'ouvre toute seule quand on quitte l'app (Android 12 et plus)
+fun pipParams(autoEnter: Boolean): PictureInPictureParams =
+    PictureInPictureParams.Builder()
+        .setAspectRatio(Rational(1, 1))
+        .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(autoEnter) }
+        .build()
+
+// Le téléphone sait-il afficher une mini-fenêtre ? (certains appareils ne le proposent pas)
+fun Context.supportsPip(): Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+// À appeler dans un écran : tant qu'il est affiché, quitter l'app ouvre la mini-fenêtre.
+// En quittant l'écran, on revient au comportement normal (l'app se ferme sans mini-fenêtre).
+@Composable
+fun PictureInPictureOnLeave() {
+    val activity = LocalContext.current.findMainActivity() ?: return
+    if (!activity.supportsPip()) return
+    DisposableEffect(activity) {
+        activity.pipOnLeave = true
+        activity.setPictureInPictureParams(pipParams(autoEnter = true))
+        onDispose {
+            activity.pipOnLeave = false
+            activity.setPictureInPictureParams(pipParams(autoEnter = false))
+        }
+    }
+}
+
+// Remonte du contexte Compose jusqu'à l'activité
+private fun Context.findMainActivity(): MainActivity? = when (this) {
+    is MainActivity -> this
+    is ContextWrapper -> baseContext.findMainActivity()
+    else -> null
+}
