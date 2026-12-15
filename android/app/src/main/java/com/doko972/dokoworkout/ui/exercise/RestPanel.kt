@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doko972.dokoworkout.ui.components.Badge
@@ -45,7 +46,9 @@ fun RestPanel(
     endsAt: Long,
     totalSeconds: Int,
     lastSetLabel: String?,
-    nextLabel: String,
+    upcomingExercise: String?,
+    nextName: String,
+    nextSetLabel: String?,
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
 ) {
@@ -77,6 +80,9 @@ fun RestPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
+        upcomingExercise?.let {
+            Text("Exercice suivant : $it", style = MaterialTheme.typography.bodySmall, color = OnDark.copy(alpha = 0.5f), textAlign = TextAlign.Center)
+        }
         lastSetLabel?.let {
             Text("Série validée", color = OnDark.copy(alpha = 0.65f))
             Badge(it, Success)
@@ -102,6 +108,10 @@ fun RestPanel(
             Button(onClick = onEnd, colors = goldButtonColors(), modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
         }
         Text("À suivre", color = OnDark.copy(alpha = 0.65f))
-        Text(nextLabel, style = MaterialTheme.typography.titleMedium, color = OnDark)
+        // Deux lignes : le nom de l'exercice, puis la série en dessous
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(nextName, style = MaterialTheme.typography.titleMedium, color = OnDark, textAlign = TextAlign.Center)
+            nextSetLabel?.let { Text(it, color = OnDark.copy(alpha = 0.65f)) }
+        }
     }
 }

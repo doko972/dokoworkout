@@ -154,11 +154,9 @@ fun ExerciseScreen(
         }
 
         if (restEndsAt != null) {
-            val nextLabel = if (session.nextExerciseAfterRest) {
-                session.nextLine?.exercise?.name.orEmpty()
-            } else {
-                "${line.exercise.name} · Série ${done.size + 1} / ${target.sets}"
-            }
+            // À suivre : le nom de l'exercice, puis la série en dessous ("Série 3 / 3")
+            val nextLine = if (session.nextExerciseAfterRest) session.nextLine else line
+            val nextSet = if (session.nextExerciseAfterRest) 1 else done.size + 1
             // Série qui vient d'être validée, rappelée pendant le repos : "S1 : 8 × 81 kg"
             val lastSetLabel = done.lastOrNull()?.let { set ->
                 val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
@@ -168,7 +166,10 @@ fun ExerciseScreen(
                 endsAt = restEndsAt,
                 totalSeconds = session.restTotalSeconds,
                 lastSetLabel = lastSetLabel,
-                nextLabel = nextLabel,
+                // Exercice d'après, en petit en haut ; masqué si « À suivre » le montre déjà (ou s'il n'y en a pas)
+                upcomingExercise = if (session.nextExerciseAfterRest) null else session.nextLine?.exercise?.name,
+                nextName = nextLine?.exercise?.name.orEmpty(),
+                nextSetLabel = nextLine?.let { "Série $nextSet / ${it.target.sets}" },
                 onAddSeconds = viewModel::addRest,
                 onEnd = viewModel::endRest,
             )

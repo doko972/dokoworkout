@@ -1,6 +1,7 @@
 package com.doko972.dokoworkout.ui.navigation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,7 @@ import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
 import com.doko972.dokoworkout.ui.skills.SkillsScreen
 import com.doko972.dokoworkout.ui.summary.SummaryScreen
+import com.doko972.dokoworkout.ui.theme.Dark
 import com.doko972.dokoworkout.ui.workout.WorkoutScreen
 
 // Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
@@ -59,7 +61,12 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
         }
     }
 
+    // Écrans noirs (exercice, fin de séance) : le fond derrière la barre d'état et la barre de navigation
+    // passe en noir lui aussi, sinon l'heure en blanc se retrouve sur le fond clair de l'app
+    val darkScreen = currentRoute == Routes.EXERCISE || currentRoute == Routes.SUMMARY
+
     Scaffold(
+        containerColor = if (darkScreen) Dark else MaterialTheme.colorScheme.background,
         topBar = { OfflineBanner(offlineSince) },
         bottomBar = {
             if (isTab(currentRoute)) {
