@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -28,55 +30,65 @@ import com.doko972.dokoworkout.ui.theme.OnDark
 
 private val Muted = OnDark.copy(alpha = 0.65f)
 
-// Contenu de la mini-fenêtre (environ 180 dp de côté) : pendant le repos, l'anneau et le temps restant ;
-// sinon l'exercice, la série en cours et l'objectif. Aucun bouton : trop petit pour être touché précisément.
+// Contenu de la mini-fenêtre (format 16:9, comme YouTube) : pendant le repos, l'anneau à gauche et ce qui suit
+// à droite ; sinon l'exercice, la série en cours et l'objectif. Les boutons viennent d'Android (+15 s, Passer).
 @Composable
 fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
     val line = session.line
     val target = line.target
     val done = session.setsDone(line.exercise.id)
     val restEndsAt = session.restEndsAt
+    val modifier = Modifier.fillMaxSize().background(Black).padding(8.dp)
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(Black).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
-        if (restEndsAt != null) {
-            // Le minuteur continue ici : vibration et fin du repos même si l'app est réduite
-            val remaining = rememberRestRemaining(restEndsAt, onRestEnd)
-            val total = session.restTotalSeconds
-            Text("Repos", style = MaterialTheme.typography.bodySmall, color = Muted)
-            Box(modifier = Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
+    if (restEndsAt != null) {
+        // Le minuteur continue ici : vibration et fin du repos même si l'app est réduite
+        val remaining = rememberRestRemaining(restEndsAt, onRestEnd)
+        val total = session.restTotalSeconds
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(modifier = Modifier.fillMaxHeight().aspectRatio(1f), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { if (total > 0) remaining / total.toFloat() else 0f },
                     modifier = Modifier.fillMaxSize(),
                     color = Gold,
-                    strokeWidth = 6.dp,
+                    strokeWidth = 5.dp,
                     trackColor = OnDark.copy(alpha = 0.15f),
                 )
-                Text(formatClock(remaining), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = OnDark)
+                Text(formatClock(remaining), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = OnDark)
             }
-            // Ce qui suit le repos, sur une ligne
-            val next = if (session.nextExerciseAfterRest) session.nextLine?.exercise?.name else line.exercise.name
-            next?.let { SmallLine("Ensuite : $it") }
-        } else {
+            // Ce qui suit le repos
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Repos", style = MaterialTheme.typography.titleSmall, color = OnDark)
+                val next = if (session.nextExerciseAfterRest) session.nextLine?.exercise?.name else line.exercise.name
+                next?.let {
+                    SmallLine("Ensuite :")
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        ) {
             Text(
                 line.exercise.name,
                 style = MaterialTheme.typography.titleSmall,
                 color = OnDark,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (done.size >= target.sets) {
                 SmallLine("Séries terminées")
             } else {
                 SmallLine("Série ${done.size + 1} / ${target.sets}")
-                // Objectif : "8x" ou "45 s", puis la charge
+                // Objectif : "8x" ou "45 s", et la charge à côté
                 val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
-                Text(counter, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = OnDark)
-                target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.bodyMedium, color = OnDark) }
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(counter, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = OnDark)
+                    target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.bodyMedium, color = OnDark) }
+                }
             }
         }
     }
