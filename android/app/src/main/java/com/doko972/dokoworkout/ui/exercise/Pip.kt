@@ -33,11 +33,11 @@ import com.doko972.dokoworkout.R
 private const val ACTION_ADD_REST = "com.doko972.dokoworkout.PIP_ADD_REST"
 private const val ACTION_END_REST = "com.doko972.dokoworkout.PIP_END_REST"
 
-// Réglages de la mini-fenêtre : carrée ; autoEnter = s'ouvre toute seule quand on quitte l'app (Android 12 et plus) ;
+// Réglages de la mini-fenêtre : 16:9 comme YouTube (en carré, le Honor n'affichait pas ses boutons) ; autoEnter = s'ouvre toute seule quand on quitte l'app (Android 12 et plus) ;
 // actions = boutons affichés par Android quand on touche la fenêtre
 fun pipParams(autoEnter: Boolean, actions: List<RemoteAction> = emptyList()): PictureInPictureParams =
     PictureInPictureParams.Builder()
-        .setAspectRatio(Rational(1, 1))
+        .setAspectRatio(Rational(16, 9))
         .setActions(actions)
         .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(autoEnter) }
         .build()
