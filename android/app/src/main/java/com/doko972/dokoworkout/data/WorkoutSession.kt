@@ -37,6 +37,7 @@ data class SavedSession(
     val restEndsAt: Long?,
     val restTotalSeconds: Int,
     val nextExerciseAfterRest: Boolean,
+    val finishedAt: Long? = null,   // null : séance pas encore finie (anciens fichiers compris)
 )
 
 // Séance en cours (équivalent de session.js). Les listes et compteurs "state" font se redessiner
@@ -62,6 +63,16 @@ class ActiveSession(
         private set
     var nextExerciseAfterRest = false   // vrai si la série validée était la dernière de l'exercice
         private set
+
+    // Heure de la dernière série : la durée de la séance s'arrête là, même si l'écran de fin
+    // n'est rouvert que plus tard (app fermée entre-temps). null = séance en cours.
+    var finishedAt by mutableStateOf<Long?>(null)
+        private set
+
+    fun finish() {
+        if (finishedAt == null) finishedAt = System.currentTimeMillis()
+        onChange()
+    }
 
     fun setsDone(exerciseId: Int): List<DoneSet> = sets.filter { it.exerciseId == exerciseId }
 
@@ -101,7 +112,7 @@ class ActiveSession(
         if (nextExerciseAfterRest) nextExercise() else onChange()
     }
 
-    fun snapshot() = SavedSession(workout, startedAt, sets.toList(), index, restEndsAt, restTotalSeconds, nextExerciseAfterRest)
+    fun snapshot() = SavedSession(workout, startedAt, sets.toList(), index, restEndsAt, restTotalSeconds, nextExerciseAfterRest, finishedAt)
 
     // Remet la séance dans l'état enregistré (après une fermeture de l'app)
     fun restore(saved: SavedSession) {
@@ -110,6 +121,7 @@ class ActiveSession(
         restEndsAt = saved.restEndsAt
         restTotalSeconds = saved.restTotalSeconds
         nextExerciseAfterRest = saved.nextExerciseAfterRest
+        finishedAt = saved.finishedAt
     }
 }
 

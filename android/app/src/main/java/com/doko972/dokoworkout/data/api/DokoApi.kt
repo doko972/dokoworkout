@@ -1,8 +1,11 @@
 package com.doko972.dokoworkout.data.api
 
 import com.doko972.dokoworkout.data.model.AuthResponse
+import com.doko972.dokoworkout.data.model.BodyMeasurement
+import com.doko972.dokoworkout.data.model.Calendar
 import com.doko972.dokoworkout.data.model.DataResponse
 import com.doko972.dokoworkout.data.model.ExerciseMax
+import com.doko972.dokoworkout.data.model.ExerciseProgress
 import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
@@ -13,9 +16,11 @@ import com.doko972.dokoworkout.data.model.SaveMaxesRequest
 import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.Workout
+import com.doko972.dokoworkout.data.model.WeeklyGoalRequest
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -64,6 +69,27 @@ interface DokoApi {
     // Un record par exercice déjà fait, triés par nom
     @GET("records")
     suspend fun records(): DataResponse<List<ExerciseRecord>>
+
+    // Courbe de progression d'un exercice
+    @GET("exercises/{id}/progress")
+    suspend fun exerciseProgress(@Path("id") exerciseId: Int): DataResponse<ExerciseProgress>
+
+    // Suivi du corps : toutes les mesures, de la plus ancienne à la plus récente
+    @GET("body")
+    suspend fun bodyMeasurements(): DataResponse<List<BodyMeasurement>>
+
+    // Même date qu'une mesure existante : elle est remplacée
+    @POST("body")
+    suspend fun saveBodyMeasurement(@Body body: BodyMeasurement): DataResponse<BodyMeasurement>
+
+    @DELETE("body/{id}")
+    suspend fun deleteBodyMeasurement(@Path("id") id: Int): Response<Unit>
+
+    @GET("calendar")
+    suspend fun calendar(): DataResponse<Calendar>
+
+    @PUT("calendar/goal")
+    suspend fun saveWeeklyGoal(@Body body: WeeklyGoalRequest): DataResponse<Calendar>
 
     @GET("program-templates")
     suspend fun programTemplates(): DataResponse<List<Program>>

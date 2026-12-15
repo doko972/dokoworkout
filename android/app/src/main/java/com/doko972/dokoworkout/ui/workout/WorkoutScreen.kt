@@ -7,9 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -49,10 +55,29 @@ fun WorkoutScreen(
         if (workout.lines.isEmpty()) {
             Text("Cette séance n'a pas encore d'exercice. Ajoute-les dans le back-office.", style = MaterialTheme.typography.bodyLarge)
         } else {
-            PrimaryButton("Démarrer la séance", onClick = {
+            val inProgress = viewModel.sessionInProgress
+            val other = inProgress?.takeIf { it.workout.id != workout.id }   // autre séance commencée
+            var confirmReplace by remember { mutableStateOf(false) }
+            val start = {
                 viewModel.start()
                 onStart(workout.id)
-            })
+            }
+            PrimaryButton(
+                if (inProgress != null && other == null) "Reprendre la séance" else "Démarrer la séance",
+                onClick = { if (other != null) { confirmReplace = true } else { start() } },
+            )
+            // Démarrer celle-ci efface l'autre : on demande avant
+            if (confirmReplace && other != null) {
+                AlertDialog(
+                    onDismissRequest = { confirmReplace = false },
+                    title = { Text("Une autre séance est en cours") },
+                    text = { Text("« ${other.workout.name} » (${other.sets.size} séries faites) sera abandonnée.") },
+                    confirmButton = {
+                        TextButton(onClick = { confirmReplace = false; start() }) { Text("Démarrer quand même") }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text("Annuler") } },
+                )
+            }
         }
 
         workout.lines.forEach { line -> ExerciseCard(line) }

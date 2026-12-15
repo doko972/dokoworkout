@@ -14,6 +14,9 @@ import com.doko972.dokoworkout.data.api.toUserMessage
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.data.model.WorkoutSummary
+import com.doko972.dokoworkout.ui.calendar.WeekStats
+import com.doko972.dokoworkout.ui.calendar.trainedDays
+import com.doko972.dokoworkout.ui.calendar.weekStats
 import com.doko972.dokoworkout.ui.repository
 import com.doko972.dokoworkout.ui.sessionStore
 import kotlinx.coroutines.CancellationException
@@ -29,11 +32,16 @@ data class HomeUiState(
     val workouts: List<WorkoutSummary> = emptyList(),  // séances du programme actif
     val lastLogs: Map<Int, WorkoutLog> = emptyMap(),   // dernière réalisation, par id de séance
     val pendingDates: Map<Int, String> = emptyMap(),   // dernière séance en attente d'envoi, par id de séance
+    val week: WeekStats? = null,                       // régularité (null : calendrier indisponible)
+    val weeklyGoal: Int = 3,
 )
 
 class HomeViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
     // Séance commencée et pas terminée (même si l'app a été fermée entre-temps)
     val inProgress: ActiveSession? get() = sessionStore.current
+
+    // Séance abandonnée : effacée du téléphone (la carte disparaît d'elle-même)
+    fun abandon() = sessionStore.clear()
 
     var state by mutableStateOf(HomeUiState())
         private set
@@ -54,6 +62,8 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                     val next = async { repository.nextWorkout() }
                     val programs = async { repository.programs() }
                     val history = async { repository.history() }
+                    // Facultatif : si le calendrier ne répond pas (back-office pas encore à jour...), l'Accueil s'affiche sans
+                    val calendar = async { runCatching { repository.calendar() }.getOrNull() }
 
                     // Le programme actif est celui de la prochaine séance
                     val serverNext = next.await()
@@ -65,6 +75,7 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                     val nextWorkout = localNext(serverNext, program?.workouts.orEmpty(), pending.lastOrNull()?.workoutId)
 
                     val logs = history.await()
+                    val cal = calendar.await()
 
                     // En ligne : copie à l'avance les séances du programme et l'historique, pour la salle sans réseau
                     if (repository.offlineSince.value == null) {
@@ -79,6 +90,8 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                         // L'historique arrive du plus récent au plus ancien : on garde la 1re séance trouvée par id
                         lastLogs = logs.distinctBy { it.workout.id }.associateBy { it.workout.id },
                         pendingDates = pending.associate { it.workoutId to it.performedOn },   // la plus récente l'emporte
+                        week = cal?.let { weekStats(trainedDays(repository, it.days), it.weeklyGoal) },
+                        weeklyGoal = cal?.weeklyGoal ?: 3,
                     )
                 }
             } catch (e: CancellationException) {

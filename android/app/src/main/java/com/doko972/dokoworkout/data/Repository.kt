@@ -2,7 +2,10 @@ package com.doko972.dokoworkout.data
 
 import android.os.Build
 import com.doko972.dokoworkout.data.api.DokoApi
+import com.doko972.dokoworkout.data.model.BodyMeasurement
+import com.doko972.dokoworkout.data.model.Calendar
 import com.doko972.dokoworkout.data.model.ExerciseMax
+import com.doko972.dokoworkout.data.model.ExerciseProgress
 import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
@@ -12,6 +15,7 @@ import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
 import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
+import com.doko972.dokoworkout.data.model.WeeklyGoalRequest
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import kotlinx.coroutines.CancellationException
@@ -24,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.serializer
+import retrofit2.HttpException
 import java.io.IOException
 
 // Point d'accès unique aux données : les écrans passent par ici, jamais directement par l'API
@@ -134,6 +139,26 @@ class Repository(
     suspend fun skills(): List<Skill> = cached("skills") { api.skills().data }
 
     suspend fun records(): List<ExerciseRecord> = cached("records") { api.records().data }
+
+    suspend fun exerciseProgress(exerciseId: Int): ExerciseProgress =
+        cached("progress-$exerciseId") { api.exerciseProgress(exerciseId).data }
+
+    suspend fun bodyMeasurements(): List<BodyMeasurement> = cached("body") { api.bodyMeasurements().data }
+
+    // Écriture : réseau obligatoire (l'écran le dit s'il manque). La copie locale est relue ensuite.
+    suspend fun saveBodyMeasurement(measurement: BodyMeasurement) {
+        api.saveBodyMeasurement(measurement)
+    }
+
+    suspend fun deleteBodyMeasurement(id: Int) {
+        val response = api.deleteBodyMeasurement(id)
+        if (!response.isSuccessful) throw HttpException(response)   // Response<Unit> ne lève pas d'erreur tout seul
+    }
+
+    suspend fun calendar(): Calendar = cached("calendar") { api.calendar().data }
+
+    suspend fun saveWeeklyGoal(goal: Int): Calendar =
+        api.saveWeeklyGoal(WeeklyGoalRequest(goal)).data.also { cache.write("calendar", serializer<Calendar>(), it) }
 
     // En ligne : télécharge à l'avance le détail des séances du programme et de l'historique récent,
     // pour pouvoir les ouvrir plus tard sans réseau. On s'arrête dès que le réseau manque.

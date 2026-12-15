@@ -139,7 +139,7 @@ fun ExerciseScreen(
             } else if (isFinished) {
                 Text("Toutes les séries sont faites.", color = OnDark)
                 if (session.isLastExercise) {
-                    PrimaryButton("Terminer la séance", onClick = onFinish)
+                    PrimaryButton("Terminer la séance", onClick = { viewModel.finish(onFinish) })
                 } else {
                     PrimaryButton("Exercice suivant", onClick = viewModel::nextExercise)
                 }

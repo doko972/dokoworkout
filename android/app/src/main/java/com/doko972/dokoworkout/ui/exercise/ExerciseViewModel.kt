@@ -49,10 +49,16 @@ class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
 
         val exerciseDone = session.setsDone(line.exercise.id).size >= line.target.sets
         if (exerciseDone && session.isLastExercise) {
-            onWorkoutDone()
+            finish(onWorkoutDone)
         } else {
             session.startRest(line.restSeconds, thenNextExercise = exerciseDone)
         }
+    }
+
+    // Séance finie : l'heure de fin est enregistrée avant d'ouvrir l'écran de fin
+    fun finish(onDone: () -> Unit) {
+        session?.finish()
+        onDone()
     }
 
     fun addRest() { session?.addRest(EXTRA_REST_SECONDS) }

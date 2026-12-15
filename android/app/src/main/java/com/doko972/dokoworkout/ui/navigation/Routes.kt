@@ -14,9 +14,13 @@ object Routes {
     const val SUMMARY = "workout/{workoutId}/summary"   // fin de séance
     const val HISTORY_DETAIL = "history/{logId}"
     const val ERRORS = "errors"                         // journal des erreurs (depuis Profil ou Accueil)
+    const val PROGRESS = "progress/{exerciseId}"        // courbes d'un exercice (depuis les records du Profil)
+    const val BODY = "body"                             // suivi du corps (depuis Profil)
+    const val CALENDAR = "calendar"                     // jours entraînés et série de semaines (depuis Accueil)
 
     fun workout(workoutId: Int) = "workout/$workoutId"
     fun exercise(workoutId: Int) = "workout/$workoutId/run"
     fun summary(workoutId: Int) = "workout/$workoutId/summary"
     fun historyDetail(logId: Int) = "history/$logId"
+    fun progress(exerciseId: Int) = "progress/$exerciseId"
 }
