@@ -1,6 +1,20 @@
 package com.doko972.dokoworkout.ui.profile
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.doko972.dokoworkout.ui.theme.Gold
+import com.doko972.dokoworkout.ui.theme.TextMain
+import com.doko972.dokoworkout.ui.theme.TextMuted
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,12 +71,14 @@ fun ProfileScreen(
             Text(user.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onChangeProgram, modifier = Modifier.weight(1f)) { Text("Changer de programme") }
-            OutlinedButton(onClick = onEditMaxes, modifier = Modifier.weight(1f)) { Text("Mes max") }
+        // Raccourcis du compte : une carte, une ligne par écran (pastille dorée, titre, explication, chevron)
+        DokoCard {
+            MenuRow(Icons.AutoMirrored.Filled.List, "Mon programme", "Changer de programme", onChangeProgram)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            MenuRow(Icons.Filled.Edit, "Mes max", "Perfs de référence des charges", onEditMaxes)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            MenuRow(Icons.Filled.Face, "Mon corps", "Poids et mensurations", onOpenBody)
         }
-        // Poids et mensurations, avec leur courbe
-        OutlinedButton(onClick = onOpenBody, modifier = Modifier.fillMaxWidth()) { Text("Mon corps : poids et mensurations") }
 
         // Séances faites hors ligne : pas encore de détail ni de réussite (calculés par le serveur à l'envoi)
         if (state.pending.isNotEmpty()) {
@@ -146,5 +162,24 @@ fun ProfileScreen(
         TextButton(onClick = { viewModel.logout(onDone = onLoggedOut) }) {
             Text("Se déconnecter", color = MaterialTheme.colorScheme.error)
         }
+    }
+}
+
+// Ligne de menu : toute la ligne est cliquable, le texte tient sur une ligne chacun
+@Composable
+private fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(modifier = Modifier.size(40.dp).background(Gold, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = TextMain, modifier = Modifier.size(22.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TextMuted)
     }
 }
