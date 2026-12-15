@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BodyMeasurementController;
+use App\Http\Controllers\Api\CalendarController;
+use App\Http\Controllers\Api\ExerciseProgressController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\ProgramTemplateController;
 use App\Http\Controllers\Api\RecordController;
@@ -35,4 +38,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/skills/{skill}/level', [SkillController::class, 'updateLevel']);   // « Je suis à ce niveau »
     Route::post('/skills/{skill}/test', [SkillController::class, 'test']);           // test du niveau en cours
     Route::get('/records', [RecordController::class, 'index']);
+    Route::get('/exercises/{exercise}/progress', ExerciseProgressController::class);   // courbes de progression
+    Route::get('/body', [BodyMeasurementController::class, 'index']);                  // suivi du corps
+    Route::post('/body', [BodyMeasurementController::class, 'store']);
+    Route::delete('/body/{bodyMeasurement}', [BodyMeasurementController::class, 'destroy']);
+    Route::get('/calendar', [CalendarController::class, 'index']);                     // jours entraînés
+    Route::put('/calendar/goal', [CalendarController::class, 'updateGoal']);           // séances par semaine
 });

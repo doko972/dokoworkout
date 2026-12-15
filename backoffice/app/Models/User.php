@@ -20,6 +20,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    // Valeur par défaut aussi avant la première lecture en base (comme la colonne)
+    protected $attributes = ['weekly_goal' => 3];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -31,6 +34,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'disabled_at' => 'datetime',
+            'weekly_goal' => 'integer',
         ];
     }
 
@@ -80,6 +84,12 @@ class User extends Authenticatable
     public function workoutLogs(): HasMany
     {
         return $this->hasMany(WorkoutLog::class);
+    }
+
+    // Poids et mensurations (suivi du corps)
+    public function bodyMeasurements(): HasMany
+    {
+        return $this->hasMany(BodyMeasurement::class);
     }
 
     // Comme dans la maquette : la séance qui suit, dans l'ordre du programme actif,

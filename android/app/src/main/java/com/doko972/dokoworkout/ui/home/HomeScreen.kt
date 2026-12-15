@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,8 +36,9 @@ import com.doko972.dokoworkout.ui.todayText
 fun HomeScreen(
     onOpenWorkout: (Int) -> Unit,
     onChooseProgram: () -> Unit,
-    onResumeWorkout: (Int) -> Unit,
+    onResumeWorkout: () -> Unit,
     onOpenErrors: () -> Unit,
+    onOpenCalendar: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -72,18 +74,59 @@ fun HomeScreen(
             }
         }
 
-        // Séance commencée puis interrompue (app fermée, autre écran) : on la reprend là où on en était
+        // Séance commencée puis interrompue (app fermée, autre écran) : on la reprend là où on en était,
+        // ou on l'abandonne (rien n'est envoyé au back-office)
         viewModel.inProgress?.let { session ->
+            var confirmAbandon by remember { mutableStateOf(false) }
+            val finished = session.finishedAt != null
             DokoCard {
-                Text("Séance en cours", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (finished) "Séance finie, pas encore enregistrée" else "Séance en cours",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(session.workout.name, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "${session.line.exercise.name} · ${session.sets.size} séries faites",
+                    if (finished) "${session.sets.size} séries faites" else "${session.line.exercise.name} · ${session.sets.size} séries faites",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
                 )
-                PrimaryButton("Reprendre la séance", onClick = { onResumeWorkout(session.workout.id) })
+                PrimaryButton(if (finished) "Enregistrer la séance" else "Reprendre la séance", onClick = onResumeWorkout)
+                TextButton(onClick = { confirmAbandon = true }) { Text("Abandonner", color = MaterialTheme.colorScheme.error) }
+            }
+            if (confirmAbandon) {
+                AlertDialog(
+                    onDismissRequest = { confirmAbandon = false },
+                    title = { Text("Abandonner la séance ?") },
+                    text = { Text("Les ${session.sets.size} séries faites seront effacées du téléphone.") },
+                    confirmButton = {
+                        TextButton(onClick = { confirmAbandon = false; viewModel.abandon() }) {
+                            Text("Abandonner", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmAbandon = false }) { Text("Garder") } },
+                )
+            }
+        }
+
+        // Régularité : série de semaines tenues et séances de la semaine ; un appui ouvre le calendrier
+        state.week?.let { week ->
+            DokoCard(modifier = Modifier.clickable(onClick = onOpenCalendar)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Série : ${week.current} semaine${if (week.current > 1) "s" else ""}",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            "Cette semaine : ${week.thisWeek} / ${state.weeklyGoal} séances",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ProgressRing((week.thisWeek * 100 / state.weeklyGoal).coerceAtMost(100))
+                }
             }
         }
 

@@ -7,7 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
@@ -18,7 +21,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.doko972.dokoworkout.DokoApp
+import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.ui.components.OfflineBanner
+import com.doko972.dokoworkout.ui.body.BodyScreen
+import com.doko972.dokoworkout.ui.calendar.CalendarScreen
 import com.doko972.dokoworkout.ui.errors.ErrorLogScreen
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
 import com.doko972.dokoworkout.ui.exercise.rememberIsInPip
@@ -27,6 +33,7 @@ import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
 import com.doko972.dokoworkout.ui.profile.ProfileScreen
+import com.doko972.dokoworkout.ui.progress.ProgressScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
 import com.doko972.dokoworkout.ui.skills.SkillsScreen
@@ -59,6 +66,17 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     LaunchedEffect(loggedIn) {
         if (!loggedIn && currentRoute != null && currentRoute != Routes.LOGIN && currentRoute != Routes.REGISTER) {
             navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
+
+    // Séance interrompue (app fermée par Android, batterie, téléphone redémarré...) : rouverte
+    // directement au lancement, là où on en était. Une seule fois : pas après une rotation de l'écran.
+    var resumeChecked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!resumeChecked) {
+            resumeChecked = true
+            val session = container.sessionStore.current
+            if (loggedIn && session != null) navController.resume(session)
         }
     }
 
@@ -108,8 +126,9 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                 HomeScreen(
                     onOpenWorkout = { id -> navController.navigate(Routes.workout(id)) },
                     onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
-                    onResumeWorkout = { id -> navController.navigate(Routes.exercise(id)) },
+                    onResumeWorkout = { container.sessionStore.current?.let { navController.resume(it) } },
                     onOpenErrors = { navController.navigate(Routes.ERRORS) },
+                    onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
                 )
             }
             composable(Routes.SKILLS) { SkillsScreen() }
@@ -119,6 +138,8 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onEditMaxes = { navController.navigate(Routes.MAXES) },
                     onOpenLog = { id -> navController.navigate(Routes.historyDetail(id)) },
                     onOpenErrors = { navController.navigate(Routes.ERRORS) },
+                    onOpenProgress = { id -> navController.navigate(Routes.progress(id)) },
+                    onOpenBody = { navController.navigate(Routes.BODY) },
                     // Retour à la connexion en vidant tout l'historique
                     onLoggedOut = { navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } } },
                 )
@@ -127,6 +148,11 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                 HistoryDetailScreen()
             }
             composable(Routes.ERRORS) { ErrorLogScreen() }
+            composable(Routes.BODY) { BodyScreen() }
+            composable(Routes.CALENDAR) { CalendarScreen() }
+            composable(Routes.PROGRESS, arguments = listOf(navArgument("exerciseId") { type = NavType.IntType })) {
+                ProgressScreen()
+            }
             composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
                 WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
             }
@@ -149,6 +175,18 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
 
 // Paramètre {workoutId} des routes de séance, converti en nombre entier
 private val workoutIdArgument = navArgument("workoutId") { type = NavType.IntType }
+
+// Reprise d'une séance : l'écran de fin si toutes les séries sont faites, sinon l'exercice en cours
+// (avec la séance en dessous : « Quitter » y ramène, comme d'habitude)
+private fun NavHostController.resume(session: ActiveSession) {
+    val id = session.workout.id
+    if (session.finishedAt != null) {
+        navigate(Routes.summary(id))
+    } else {
+        navigate(Routes.workout(id))
+        navigate(Routes.exercise(id))
+    }
+}
 
 // Vers Accueil en vidant l'historique : Retour ne réaffiche ni Connexion, ni Inscription, ni Mes max
 private fun NavHostController.goHome() {

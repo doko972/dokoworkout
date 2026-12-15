@@ -53,6 +53,18 @@ class PerformanceService
             ->values();
     }
 
+    // Courbe de progression d'un exercice : la meilleure série de chaque séance, de la plus ancienne
+    // à la plus récente (une séance = un point). Même règle de « meilleure série » que le record.
+    public function progress(User $user, int $exerciseId): Collection
+    {
+        return $this->setsOf($user)->where('exercise_id', $exerciseId)->get()
+            ->groupBy('workout_log_id')
+            ->map(fn ($sets) => $this->format($this->best($sets)) + ['log_id' => $sets->first()->workout_log_id])
+            ->sortBy(fn ($point) => [$point['performed_on'], $point['log_id']])
+            ->map(fn ($point) => collect($point)->except('log_id')->all())
+            ->values();
+    }
+
     // Séries du compte (avec la date de leur séance)
     private function setsOf(User $user)
     {

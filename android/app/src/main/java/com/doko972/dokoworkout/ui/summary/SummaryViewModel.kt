@@ -24,8 +24,9 @@ import java.util.UUID
 class SummaryViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
     val session: ActiveSession? = sessionStore.current
 
-    // Durée figée à l'arrivée sur cet écran (la correction des reps ne compte pas dans la séance)
-    val durationSeconds: Int = session?.let { ((System.currentTimeMillis() - it.startedAt) / 1000).toInt() } ?: 0
+    // Durée arrêtée à la dernière série (la correction des reps ne compte pas dans la séance,
+    // ni le temps passé app fermée si l'écran de fin est rouvert plus tard)
+    val durationSeconds: Int = session?.let { (((it.finishedAt ?: System.currentTimeMillis()) - it.startedAt) / 1000).toInt() } ?: 0
 
     var sending by mutableStateOf(false)
         private set

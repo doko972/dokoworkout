@@ -35,6 +35,8 @@ fun ProfileScreen(
     onEditMaxes: () -> Unit,
     onOpenLog: (Int) -> Unit,
     onOpenErrors: () -> Unit,
+    onOpenProgress: (Int) -> Unit,
+    onOpenBody: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
@@ -59,6 +61,8 @@ fun ProfileScreen(
             OutlinedButton(onClick = onChangeProgram, modifier = Modifier.weight(1f)) { Text("Changer de programme") }
             OutlinedButton(onClick = onEditMaxes, modifier = Modifier.weight(1f)) { Text("Mes max") }
         }
+        // Poids et mensurations, avec leur courbe
+        OutlinedButton(onClick = onOpenBody, modifier = Modifier.fillMaxWidth()) { Text("Mon corps : poids et mensurations") }
 
         // Séances faites hors ligne : pas encore de détail ni de réussite (calculés par le serveur à l'envoi)
         if (state.pending.isNotEmpty()) {
@@ -100,21 +104,30 @@ fun ProfileScreen(
             }
         }
 
-        // Records (profile.js) : une ligne par exercice déjà fait
-        Text("Records", style = MaterialTheme.typography.titleMedium)
+        // Records (profile.js) : une ligne par exercice déjà fait ; un appui ouvre ses courbes de progression
+        Text("Records et progression", style = MaterialTheme.typography.titleMedium)
         if (state.records.isEmpty()) {
             Text("Pas encore de record : termine une séance.", style = MaterialTheme.typography.bodyLarge)
         } else {
+            Text(
+                "Touche un exercice pour voir sa courbe.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             DokoCard {
                 state.records.forEachIndexed { index, record ->
                     if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { onOpenProgress(record.exercise.id) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(record.exercise.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Text(
                             formatBest(record.loadKg, record.reps, record.measure),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
                         )
+                        Text("  ›", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

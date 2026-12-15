@@ -48,6 +48,9 @@ class WorkoutViewModel(
         }
     }
 
+    // Séance déjà commencée sur le téléphone : celle-ci (bouton « Reprendre ») ou une autre (à confirmer)
+    val sessionInProgress get() = sessionStore.current
+
     // Démarre (ou reprend) la séance en mémoire avec les objectifs chargés
     fun start() {
         state.workout?.let { sessionStore.start(it) }
