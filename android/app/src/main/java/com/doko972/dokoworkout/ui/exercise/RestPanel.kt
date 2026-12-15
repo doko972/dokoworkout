@@ -46,6 +46,7 @@ fun RestPanel(
     endsAt: Long,
     totalSeconds: Int,
     lastSetLabel: String?,
+    upcomingExercise: String?,
     nextName: String,
     nextSetLabel: String?,
     onAddSeconds: () -> Unit,
@@ -79,6 +80,9 @@ fun RestPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
+        upcomingExercise?.let {
+            Text("Exercice suivant : $it", style = MaterialTheme.typography.bodySmall, color = OnDark.copy(alpha = 0.5f), textAlign = TextAlign.Center)
+        }
         lastSetLabel?.let {
             Text("Série validée", color = OnDark.copy(alpha = 0.65f))
             Badge(it, Success)

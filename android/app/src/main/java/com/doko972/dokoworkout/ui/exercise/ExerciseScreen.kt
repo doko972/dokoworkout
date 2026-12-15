@@ -166,6 +166,8 @@ fun ExerciseScreen(
                 endsAt = restEndsAt,
                 totalSeconds = session.restTotalSeconds,
                 lastSetLabel = lastSetLabel,
+                // Exercice d'après, en petit en haut ; masqué si « À suivre » le montre déjà (ou s'il n'y en a pas)
+                upcomingExercise = if (session.nextExerciseAfterRest) null else session.nextLine?.exercise?.name,
                 nextName = nextLine?.exercise?.name.orEmpty(),
                 nextSetLabel = nextLine?.let { "Série $nextSet / ${it.target.sets}" },
                 onAddSeconds = viewModel::addRest,
