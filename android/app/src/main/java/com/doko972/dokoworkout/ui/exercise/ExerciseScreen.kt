@@ -72,7 +72,12 @@ fun ExerciseScreen(
     }
 
     KeepScreenOn()
-    PictureInPictureOnLeave()   // quitter l'app pendant l'exercice ouvre la mini-fenêtre
+    // Quitter l'app pendant l'exercice ouvre la mini-fenêtre (+15 s et Passer pendant le repos)
+    PictureInPictureOnLeave(
+        resting = session.restEndsAt != null,
+        onAddRest = viewModel::addRest,
+        onEndRest = viewModel::endRest,
+    )
 
     // En mini-fenêtre : l'essentiel seulement (repos ou série en cours), sans boutons
     if (rememberIsInPip()) {
@@ -101,6 +106,8 @@ fun ExerciseScreen(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onClose) { Text("✕ Quitter", color = OnDark) }
                 SessionClock(session.startedAt)
+                // Réduire : ouvre la mini-fenêtre sans changer d'app (absent si le téléphone ne la propose pas)
+                rememberEnterPip()?.let { enterPip -> TextButton(onClick = enterPip) { Text("Réduire", color = OnDark) } }
                 Text(
                     "Exercice ${session.index + 1}/${session.workout.lines.size}",
                     color = Muted,
