@@ -1,5 +1,6 @@
 package com.doko972.dokoworkout
 
+import android.app.PictureInPictureParams
 import android.os.Build
 import android.os.Bundle
 import android.graphics.Color
@@ -8,14 +9,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.doko972.dokoworkout.data.SyncWorker
-import com.doko972.dokoworkout.ui.exercise.pipParams
 import com.doko972.dokoworkout.ui.navigation.DokoNavHost
 import com.doko972.dokoworkout.ui.theme.DokoWorkoutTheme
 
 // Point d'entrée de l'app : applique le thème et affiche la navigation
 class MainActivity : ComponentActivity() {
-    // Vrai tant que l'écran d'exercice est affiché : quitter l'app ouvre alors la mini-fenêtre
-    var pipOnLeave = false
+    // Réglages de la mini-fenêtre tant que l'écran d'exercice est affiché (null ailleurs : pas de mini-fenêtre)
+    var pipParamsOnLeave: PictureInPictureParams? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,8 +39,9 @@ class MainActivity : ComponentActivity() {
     // tout seul (autoEnter) ; avant Android 12, il faut le demander ici.
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (pipOnLeave && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            runCatching { enterPictureInPictureMode(pipParams(autoEnter = false)) }   // refusé si l'option est coupée dans les réglages
+        val params = pipParamsOnLeave ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            runCatching { enterPictureInPictureMode(params) }   // refusé si l'option est coupée dans les réglages
         }
     }
 }
