@@ -1,0 +1,491 @@
+ciqual_code,name,food_group,kcal,protein_g,carbs_g,sugars_g,fat_g,fiber_g,salt_g
+6201,"Boeuf, steak ou bifteck cru",viandes crues,229,18.7,0.06,0,17.2,0,0.15
+6250,"Boeuf, steak haché 5% MG cru",viandes crues,130,21.9,0.3,0,4.59,0,0.097
+6252,"Boeuf, steak haché 10% MG cru",viandes crues,170,20,0,0,10,0,0.17
+6254,"Boeuf, steak haché 15% MG cru",viandes crues,215,20.2,0.47,0,14.8,0,0.1
+6256,"Boeuf, steak haché 20% MG cru",viandes crues,249,17.2,0,0,20,0,0.17
+6103,"Boeuf, entrecôte crue",viandes crues,231,19.4,0,0,17.1,0,0.075
+6111,"Boeuf, faux-filet cru",viandes crues,152,22.3,0.6,0,6.74,0,0.082
+6116,"Boeuf, filet cru",viandes crues,132,21.6,0.22,0,4.95,0,0.15
+6206,"Boeuf, rumsteck cru",viandes crues,118,23.5,0.4,0,2.5,0,0.14
+6521,"Veau, escalope crue",viandes crues,114,20.5,0.58,0,3.28,0,0.097
+28204,"Porc, filet mignon cru",viandes crues,123,21.2,0.4,0,4.09,0,0.11
+28460,"Porc, escalope de jambon crue",viandes crues,129,21.5,0,0,4.76,0,0.12
+28104,"Porc, carré cru",viandes crues,146,22.7,0.4,0,5.94,0,0.094
+36017,"Poulet, filet sans peau cru",viandes crues,110,23.4,0,0,1.5,0,0.11
+36003,"Poulet, viande crue",viandes crues,109,20.9,0,0,2.89,0,0.19
+36024,"Poulet, cuisse, viande crue",viandes crues,114,19.3,0,0,4.05,0,0.23
+36304,"Dinde, escalope crue",viandes crues,108,23.7,0,0,1.48,0,0.28
+36301,"Dinde, viande crue",viandes crues,108,22.6,0,0,1.93,0,0.3
+21502,"Agneau, gigot cru",viandes crues,128,20,0.48,0,5.13,0,0.12
+34001,"Lapin, viande crue",viandes crues,188,20.4,0.58,0,11.6,0,0.14
+36206,"Canard, magret cru",viandes crues,337,17.9,0.1,0.1,29.4,0,0.21
+6900,"Cheval, viande crue",viandes crues,132,20.2,0.5,0,5.5,0,0.14
+6200,"Boeuf, steak ou bifteck grillé/poêlé",viandes cuites,128,27.6,0,0,1.95,0,0.16
+6251,"Boeuf, steak haché 5% MG cuit",viandes cuites,155,25.5,0,0,5.85,0,0.16
+6253,"Boeuf, steak haché 10% MG cuit",viandes cuites,210,26.1,0,0,11.8,0,0.17
+6255,"Boeuf, steak haché 15% MG cuit",viandes cuites,239,23.6,0,0,16.1,0,0.21
+6257,"Boeuf, steak haché 20% MG cuit",viandes cuites,265,23,0,0,19.2,0,0.19
+6259,"Boeuf, steak haché, cuit (aliment moyen)",viandes cuites,229,23.8,0,0,14.9,0,0.2
+6100,"Boeuf, entrecôte, partie maigre grillée/poêlée",viandes cuites,198,25.5,0,0,10.7,0,0.15
+6110,"Boeuf, faux-filet grillé/poêlé",viandes cuites,182,27.1,0,0,8.17,0,0.14
+6207,"Boeuf, rumsteck grillé/poêlé",viandes cuites,138,29,0,0,2.1,0,0.16
+6210,"Boeuf, rosbif rôti/cuit au four",viandes cuites,126,24.1,0.3,0,3.16,0,0
+6211,"Boeuf, bavette d'aloyau grillée/poêlée",viandes cuites,162,25,0,0,6.94,0,
+6230,"Boeuf, à bourguignon ou pot-au-feu, cuit",viandes cuites,172,34,0,0,4.05,0,0.15
+6520,"Veau, escalope cuite",viandes cuites,147,31,0,0,2.5,0,0.15
+28203,"Porc, filet mignon cuit",viandes cuites,168,26.1,0,0,7.1,0,0.13
+28101,"Porc, côte grillée/poêlée",viandes cuites,211,29.6,0,0,10.3,0,0.14
+28301,"Porc, rôti cuit",viandes cuites,163,30.5,0.65,0,4.31,0,0.081
+28461,"Porc, escalope de jambon cuite",viandes cuites,200,36,0,0,6.2,0,0.19
+28205,"Porc, viande, cuite (aliment moyen)",viandes cuites,207,29.4,0.22,0,9.89,0,0.12
+36018,"Poulet, filet sans peau grillé/poêlé",viandes cuites,141,30.1,0,0,2,0,0.14
+36006,"Poulet, cuisse, viande rôtie/cuite au four",viandes cuites,171,24.8,0,0,8.03,0,0.26
+36005,"Poulet, viande et peau rôties/cuites au four",viandes cuites,204,28.9,0,0,9.88,0,0.4
+36004,"Poulet, cuisse, viande et peau rôtie/cuite au four",viandes cuites,205,25.9,0,0,11.3,0,0.23
+36032,"Poulet, poitrine, viande et peau rôties/cuites au four",viandes cuites,189,29.8,0,0,7.78,0,0.18
+36306,"Dinde, escalope grillée/poêlée",viandes cuites,124,28.5,0,,1.09,0,0.16
+36302,"Dinde, viande rôtie/cuite au four",viandes cuites,151,29.1,0,0,3.84,0,0.25
+21501,"Agneau, côtelette grillée/poêlée",viandes cuites,240,25.7,0,0,15.2,0,0.31
+21503,"Agneau, gigot rôti/cuit au four",viandes cuites,169,26.8,0,0,6.85,0,0.19
+34002,"Lapin, viande cuite",viandes cuites,167,20.5,0.5,0,9.2,0,0.16
+36205,"Canard, magret grillé/poêlé",viandes cuites,188,26.7,0,0,9.05,0,1.09
+6902,"Cheval, viande rôtie/cuite au four",viandes cuites,138,28,0,0,2.85,0,0.1
+40105,"Foie, génisse, cuit",viandes cuites,165,26.3,2.2,0,5.71,0,0.19
+22000,Oeuf cru,oeufs,140,12.8,0.06,0.06,9.83,0,0.31
+22001,"Oeuf, blanc (blanc d'oeuf), cru",oeufs,48.1,10.9,0.73,0.71,0.17,0,0.42
+22010,Oeuf dur,oeufs,134,13.5,0.52,0.52,8.62,0,0.31
+22014,Oeuf à la coque,oeufs,142,12.2,1.08,0.77,9.82,0,0.2
+22011,Oeuf poché,oeufs,139,12.5,0.89,0.37,9.47,0,0.2
+22505,"Oeuf au plat, sans matière grasse",oeufs,157,14.6,1.4,0.35,10.4,0,0.42
+22502,"Oeuf brouillé, avec matière grasse",oeufs,167,11.9,0.44,0.44,13,0,0.48
+22500,"Omelette nature, faite maison",oeufs,196,13.8,0.9,0.31,15.3,0,0.6
+22008,"Oeuf, blanc (blanc d'oeuf), cuit",oeufs,47.3,10.3,1.12,0.7,0.17,0,0.39
+26036,"Saumon, élevage, cru",poissons crus,193,20.5,0,0,12.4,0,0.16
+26043,"Cabillaud, cru",poissons crus,77.4,18.1,0,0,0.57,0,0.23
+26053,"Thon, cru",poissons crus,155,24,2.72,0,5.38,0,0.12
+26051,"Maquereau, cru",poissons crus,198,18.1,0.93,0,13.5,0,0.16
+26065,"Sardine, crue",poissons crus,160,19.5,0,0,9.17,0,0.22
+26129,"Lieu jaune ou colin, cru",poissons crus,75.5,17.7,0,0,0.51,0,0.29
+26134,"Lieu noir, cru",poissons crus,82.5,18.8,0,0,0.8,0,0.2
+27009,"Truite arc en ciel, élevage, crue",poissons crus,132,19,0,0,6.24,0,0.11
+26122,"Églefin, cru",poissons crus,76.2,17.3,1.02,0,0.35,0,0.16
+26044,"Merlu, cru",poissons crus,82.6,17.6,0,0,1.35,0,0.22
+26208,"Baudroie rousse ou Lotte, crue",poissons crus,70.2,16.7,0,0,0.37,0,0.32
+27019,"Tilapia, cru",poissons crus,91.6,18.1,0,0,2.13,0,0.071
+26048,"Merlu, filet, surgelé, cru",poissons crus,88.8,15.1,1.7,0,2.4,0,0.53
+25996,"Saumon, cuit, sans précision (aliment moyen)",poissons cuits,205,23.2,0.61,0,12.2,0,0.13
+25997,"Cabillaud, cuit, sans précision (aliment moyen)",poissons cuits,100,23.3,0,0,0.76,0,0.2
+26229,"Saumon, grillé/poêlé",poissons cuits,223,25.5,0,0,13.5,0,0.11
+26038,"Saumon, cuit à la vapeur",poissons cuits,199,23,0.9,0,11.5,0,0.13
+26023,"Cabillaud, rôti/cuit au four",poissons cuits,94.6,22.3,0,0,0.6,0,0.23
+26025,"Cabillaud, cuit à la vapeur",poissons cuits,106,24.5,0,0,0.95,0,0.16
+26041,"Thon, rôti/cuit au four",poissons cuits,136,29.9,0,0,1.83,0,0.14
+26019,"Maquereau, rôti/cuit au four",poissons cuits,228,21.5,0,0,15.8,0,0.21
+26136,"Sardine,  grillée/poêlée",poissons cuits,194,25.1,0,0,10.4,0,0.35
+26192,"Lieu jaune ou colin, cuit",poissons cuits,97.8,24.4,0,0,0,0,0.23
+26015,"Lieu noir, cuit",poissons cuits,99.7,23.1,0,0,0.81,0,0.25
+26022,"Merlan, cuit à la vapeur",poissons cuits,98.3,23,0,0,0.7,0,0.28
+27006,"Truite, rôtie/cuite au four",poissons cuits,183,26.6,0,0,8.47,0,0.17
+26126,"Églefin, grillé/poêlé",poissons cuits,84.9,20,0,0,0.55,0,0.65
+26120,"Merlu, cuit à l'étouffée",poissons cuits,112,21.2,0,0,3,0,0.25
+27031,"Dorade royale ou daurade ou vraie daurade, rôtie/cuite au four",poissons cuits,148,23.6,0,0,5.9,0,0.18
+27030,"Bar commun ou loup, rôti/cuit au four",poissons cuits,151,22.2,1.02,0,6.51,0,0.17
+26039,"Thon, au naturel, appertisé, égoutté",produits à base de poissons et produits de la mer,143,26.8,0,0,3.94,0,0.74
+26181,"Thon albacore, au naturel, appertisé, égoutté",produits à base de poissons et produits de la mer,127,24.8,3.67,0,1.46,0,0.78
+26180,"Thon à l'huile de tournesol, entier, appertisé, égoutté",produits à base de poissons et produits de la mer,206,23.3,0.76,,12.2,0,0.93
+26179,"Thon germon ou thon blanc, à l'huile d'olive, appertisé, égoutté",produits à base de poissons et produits de la mer,192,31.3,1.01,0,6.95,0,0.67
+26245,"Thon à l'huile de tournesol, miettes, appertisées, égouttées",produits à base de poissons et produits de la mer,227,23.4,0,0,14.8,0,0.85
+26034,"Sardine, à l'huile, appertisée, égouttée",produits à base de poissons et produits de la mer,217,23.3,0.31,0,13.7,0,0.88
+26040,"Sardine, à l'huile d'olive, appertisée, égouttée",produits à base de poissons et produits de la mer,224,23.3,0.11,0,14.5,0,0.79
+26035,"Sardine, sauce tomate, appertisée, égouttée",produits à base de poissons et produits de la mer,194,20.2,1.83,0.5,11.6,1,0.7
+26123,"Maquereau, filet (grillé ou non), au naturel, appertisé, égoutté",produits à base de poissons et produits de la mer,221,18.8,0.018,0,16.2,0,0.86
+26086,"Maquereau, filet sauce tomate, appertisé, égoutté",produits à base de poissons et produits de la mer,240,17.7,5.5,1.9,16.3,0.1,0.58
+26037,Saumon fumé,produits à base de poissons et produits de la mer,184,22.2,0.13,0.13,10.5,0.26,2.86
+26696,"Saumon, élevage, fumé",produits à base de poissons et produits de la mer,188,22.1,0.14,0,11,0,2.86
+26090,Haddock (fumé) ou églefin fumé,produits à base de poissons et produits de la mer,97,22.6,0,0,0.73,0,1.91
+26087,"Maquereau, fumé",produits à base de poissons et produits de la mer,289,19.8,0.92,0,22.9,0,1.54
+26046,"Surimi, bâtonnets, tranche ou râpé saveur crabe",produits à base de poissons et produits de la mer,117,7.54,11.8,2.71,4.33,0.73,1.77
+26119,"Saumon, appertisé, égoutté",produits à base de poissons et produits de la mer,144,21,4.9,0,4.5,0,1.02
+26010,"Hareng mariné ou rollmops, préemballé",produits à base de poissons et produits de la mer,189,13.7,1.95,0.88,13.8,0,2.18
+10007,"Crevette, cuite",mollusques et crustacés cuits,91.3,20.5,0.2,0,0.79,0,1.61
+10086,"Crevettes, décortiquées, cuites, réfrigérées, préemballées",mollusques et crustacés cuits,92.5,18.3,2.6,0.055,1.02,0.1,1.8
+10013,"Moule, bouillie/cuite à l'eau",mollusques et crustacés cuits,108,17.2,5.12,0,2.09,0,0.8
+10004,"Coquille Saint-Jacques, noix et corail, cuite",mollusques et crustacés cuits,110,20.2,3.22,0,1.77,0,0.46
+10037,"Calmar ou calamar ou encornet, bouilli/cuit à l'eau",mollusques et crustacés cuits,149,32.5,1.64,0,1.4,0,1.86
+10079,"Poulpe, cuit",mollusques et crustacés cuits,156,29.8,4.4,0,2.08,0,1.15
+10080,"Fruits de mer, mélange ou cocktail, surgelés, cuits",mollusques et crustacés cuits,79.5,13.5,2.83,0,1.57,0,0.99
+10044,"Langoustine, bouillie/cuite à l'eau",mollusques et crustacés cuits,92.6,20.9,0,0,0.98,0,0.67
+28900,"Jambon cuit, supérieur",charcuteries et alternatives végétales,113,21,0.76,0.69,2.83,0,1.87
+28910,"Jambon cuit, choix",charcuteries et alternatives végétales,125,19.5,1.7,1.7,4.5,0.08,2.1
+28925,"Jambon cuit, de Paris, découenné dégraissé",charcuteries et alternatives végétales,115,20,1.08,,3.42,0,
+28906,"Jambon cuit, supérieur, découenné dégraissé",charcuteries et alternatives végétales,115,20.3,0.14,0.14,3.66,0.32,1.82
+28964,Jambon de dinde ou blanc de dinde en tranche,charcuteries et alternatives végétales,99.3,20.9,0.023,0.023,1.67,0.39,1.9
+28963,Jambon de poulet ou blanc de poulet en tranche,charcuteries et alternatives végétales,105,20.7,1.39,1.13,1.79,0.53,1.86
+28800,Jambon cru,charcuteries et alternatives végétales,239,25.9,4.27,0.75,13.2,0,5.67
+28811,Jambon de Bayonne,charcuteries et alternatives végétales,243,28,4.51,0.5,12.6,0,5.75
+28844,Jambon sec de Parme,charcuteries et alternatives végétales,248,27.2,0.3,0.3,15.4,0,5.53
+28812,Jambon sec,charcuteries et alternatives végétales,230,28.7,0.48,0.33,12.6,0,5.7
+30300,Saucisson sec,charcuteries et alternatives végétales,418,24.2,5.48,2.55,33.1,0.73,4.75
+30315,Chorizo,charcuteries et alternatives végétales,425,23.5,1.24,1.24,36.1,0.93,4.24
+30350,Salami,charcuteries et alternatives végétales,457,17.7,2.59,0,41.8,0,4.05
+28501,"Lardon nature, cru",charcuteries et alternatives végétales,269,16.6,1.01,0.78,22.1,0.38,2.72
+28504,"Lardon nature, cuit",charcuteries et alternatives végétales,324,23.8,2,,24.5,0,3.8
+28720,"Lardon fumé, cru",charcuteries et alternatives végétales,272,16.7,0.35,0.35,22.6,0.34,2.63
+30134,Saucisse de Francfort,charcuteries et alternatives végétales,279,13.7,3.37,1,23.4,0,2
+30742,"Saucisse de Strasbourg ou knack, à cuire",charcuteries et alternatives végétales,291,12.4,1.39,1.06,25.9,1.37,1.99
+30005,Chipolata cuite,charcuteries et alternatives végétales,283,18.8,0.8,0.4,22.4,0,2.15
+30011,Saucisse de Toulouse cuite,charcuteries et alternatives végétales,279,18.8,1.28,0.6,22.1,0,1.71
+30150,Merguez crue,charcuteries et alternatives végétales,301,13.8,1.15,1.15,26.8,0,2.01
+8211,Pâté ou terrine de campagne,charcuteries et alternatives végétales,323,15.5,1.5,0.62,28.2,0,1.54
+8001,Rillettes pur porc,charcuteries et alternatives végétales,413,16.7,0.13,0,38.3,0.21,0.97
+28503,Bresaola,charcuteries et alternatives végétales,172,32.8,0.49,0,4.3,0,5.15
+28860,Viande des Grisons,charcuteries et alternatives végétales,207,38.9,0.56,0.56,5.47,0,3.83
+8111,"Canard, magret fumé",charcuteries et alternatives végétales,362,18,0.5,0.5,32,0,2.75
+30789,Mortadelle,charcuteries et alternatives végétales,310,15.2,0.69,0.67,27.4,0.000017,2.3
+19041,"Lait demi-écrémé, UHT",laits,47.7,3.48,5,4.96,1.56,0,0.088
+19042,"Lait demi-écrémé, pasteurisé",laits,46.4,3.19,4.9,4.81,1.54,0,0.078
+19050,"Lait écrémé, UHT",laits,34.4,3.6,5.01,4.68,0.021,0,0.085
+19051,"Lait écrémé, pasteurisé",laits,32.7,3.37,4.7,4.7,0.08,0,0.11
+19023,"Lait entier, UHT",laits,64.6,3.46,4.77,4.64,3.55,0,0.093
+19024,"Lait entier, pasteurisé",laits,61.8,3.3,4.8,3.2,3.3,0,0.2
+19033,Lait demi-écrémé (aliment moyen),laits,47.5,3.46,4.97,4.91,1.55,0,0.087
+19016,Lait entier (aliment moyen),laits,63.9,3.42,4.78,4.29,3.49,0,0.12
+19593,"Yaourt ou lait fermenté, nature",produits laitiers frais et alternatives végétales,50.1,3.83,4.26,4,1.68,0,0.1
+19594,"Yaourt ou lait fermenté, nature, 0% MG",produits laitiers frais et alternatives végétales,39.1,4.16,4.89,4.63,0,0.031,0.11
+19598,"Yaourt ou lait fermenté, nature, à la crème",produits laitiers frais et alternatives végétales,107,3.22,3.8,3.56,8.5,0.000017,0.085
+19599,"Yaourt ou lait fermenté, nature, sucré",produits laitiers frais et alternatives végétales,81.7,2.92,10.7,10.1,2.81,0.031,0.075
+19587,"Yaourt ou lait fermenté, aux fruits, sucré",produits laitiers frais et alternatives végétales,88.9,3.23,12.6,11.6,2.41,0.6,0.095
+19581,"Yaourt ou lait fermenté, aux fruits, 0% MG, avec édulcorants",produits laitiers frais et alternatives végétales,45.1,4.38,5.66,5.4,0,0.7,0.12
+19575,"Yaourt ou lait fermenté, aromatisé, sucré",produits laitiers frais et alternatives végétales,86.1,3.15,12.7,12.5,2.25,0.017,0.083
+19550,"Yaourt à la grecque nature, au lait de brebis",produits laitiers frais et alternatives végétales,124,4.82,4.28,3.06,9.78,0,0.12
+19644,"Fromage blanc, nature, 0% MG",produits laitiers frais et alternatives végétales,48.4,7.34,4.22,3.29,0,0.042,0.09
+19646,"Fromage blanc, nature, 2-3% MG",produits laitiers frais et alternatives végétales,75.7,7.28,3.86,3.86,3.23,0.019,0.088
+19711,"Fromage blanc, nature, 7-8% MG",produits laitiers frais et alternatives végétales,116,5.55,5.87,3.69,7.63,0.05,0.11
+19716,"Fromage blanc, nature, 2-3% MG, sucré",produits laitiers frais et alternatives végétales,101,7.66,10.9,10.8,3.09,0,0.099
+19663,"Fromage frais type petit suisse, nature, 0% MG",produits laitiers frais et alternatives végétales,56.5,9.9,4.2,4.2,0.1,0,0.14
+19664,"Fromage frais type petit suisse, nature, 4% MG environ",produits laitiers frais et alternatives végétales,88,9.71,3.11,3.11,3.9,0,0.095
+19639,"Faisselle, 0% MG",produits laitiers frais et alternatives végétales,36.8,4.52,4.65,3.71,0.05,0.083,0.13
+19641,"Faisselle, 6% MG environ",produits laitiers frais et alternatives végétales,83.6,4.47,3.36,3.36,5.5,0.21,0.088
+19584,Mascarpone,fromages et alternatives végétales,369,6,3.1,2.99,37,0,0.13
+19590,Mozzarella au lait de vache,fromages et alternatives végétales,227,16.5,0.7,0.7,17.7,0,0.6
+19591,"Mozzarella au lait de bufflonne ou buflesse (""di bufala"")",fromages et alternatives végétales,260,14.5,0.18,0,22.3,0.063,0.49
+12001,"Camembert, sans précision sur le type de lait (pasteurisé ou cru)",fromages et alternatives végétales,280,19.5,0,0,22.5,0,1.45
+12020,"Brie, sans précision",fromages et alternatives végétales,345,17.6,0.68,0.15,30.4,0.056,1.43
+12110,Comté,fromages et alternatives végétales,413,27.8,0,0,33.8,0,0.84
+12115,Emmental ou emmenthal,fromages et alternatives végétales,373,27.9,0,0,28.8,0,0.61
+12118,"Emmental ou emmenthal, râpé",fromages et alternatives végétales,368,27.6,0.58,0,28.2,0.042,0.68
+12120,Parmesan,fromages et alternatives végétales,411,31.1,1.14,0,31,0,1.57
+12736,Gouda,fromages et alternatives végétales,369,24.7,0,0,30.2,0,1.95
+12749,Raclette (fromage),fromages et alternatives végétales,342,23.4,0,0,27.5,0,1.69
+12500,Roquefort (fromage de brebis),fromages et alternatives végétales,384,19.5,0,0,33.9,0,3.22
+12066,"Feta, au lait de brebis 70% minimum et lait de chèvre 30% maximum",fromages et alternatives végétales,284,15.1,0.45,0,24.3,0.2,2.27
+12810,Fromage de chèvre demi-sec,fromages et alternatives végétales,353,21.6,0,0,29.8,0,1.81
+12812,Fromage de chèvre bûche,fromages et alternatives végétales,285,18.8,0,0,23.3,0,1.58
+12045,Reblochon,fromages et alternatives végétales,322,20.3,0,0,26.9,0,1.38
+12752,"Saint-Nectaire, sans précision",fromages et alternatives végétales,342,23.5,0.5,0,27.5,0,1.8
+12758,Tomme ou tome de vache,fromages et alternatives végétales,364,21.6,3.37,0,29.4,0,1.28
+12771,Tomme ou tome de Savoie,fromages et alternatives végétales,361,23.5,0.97,0.058,29.2,0,1.31
+12300,Fromage fondu en tranchettes,fromages et alternatives végétales,246,14.1,5.34,4.95,18.5,0,2.46
+12303,"Fromage fondu en portion (triangle), non enrichi",fromages et alternatives végétales,238,11.2,8.52,5.75,17.6,0.13,1.84
+12010,Coulommiers,fromages et alternatives végétales,280,18.8,0,0,23,0.043,1.45
+19410,"Crème 30% MG, épaisse, rayon frais",crèmes et spécialités à base de crème,285,2.32,1.38,1.38,29.9,0,0.065
+19417,"Crème 30% MG, fluide, UHT",crèmes et spécialités à base de crème,293,2.2,3.69,2.93,30,0,0.068
+19430,"Crème 12 à 25% MG, légère, semi-épaisse, UHT",crèmes et spécialités à base de crème,189,2.78,4.34,3.41,17.6,1.5,0.088
+19420,"Crème chantilly, sous pression, UHT",crèmes et spécialités à base de crème,305,2.11,10.6,10.4,28.2,0,0.065
+18900,"Boisson au soja, nature, non enrichie, préemballée",boissons sans alcool,42.4,3.19,1.87,0.53,2.1,0.71,0.053
+18901,"Boisson au soja, nature, enrichie en calcium, préemballée",boissons sans alcool,44.2,3.42,2.18,2.18,2.05,1,0.097
+18111,"Boisson à l'amande, préemballée (aliment moyen)",boissons sans alcool,35.8,1.06,0.68,0,3.2,0,0.051
+18112,"Boisson végétale, préemballée (aliment moyen)",boissons sans alcool,43.6,2.68,2.38,1.32,2.33,0.63,0.064
+16400,"Beurre à 80% MG minimum, doux",beurres,753,0.64,0.71,0.71,83,0,0.035
+16402,"Beurre à 80% MG, demi-sel",beurres,725,0.75,0.5,0.5,80,0,1.9
+16410,"Beurre à 60-62% MG, à teneur réduite en matière grasse, doux",beurres,550,0.56,0.7,0,60.6,0,0.045
+16415,"Beurre à 39-41% MG, léger, doux",beurres,390,0.26,3.6,1.26,41.7,0,0.45
+17270,Huile d'olive vierge extra,huiles et graisses végétales,899,0.25,0,0,99.9,0,0
+17130,Huile de colza,huiles et graisses végétales,900,0,0,0,100,0,0
+17440,Huile de tournesol,huiles et graisses végétales,900,0.25,0,0,100,0,0.025
+17220,Huile de noix,huiles et graisses végétales,900,0,0,0,100,0,0
+17180,Huile de lin,huiles et graisses végétales,900,0,0.018,0,100,0,0
+13005,"Banane, chair sans peau, crue",fruits,87.6,1.06,19.7,15.6,0,2.7,0
+13039,"Pomme, chair et peau, crue",fruits,54,0.25,11.6,10.6,0.25,1.4,0.0037
+13620,"Pomme Golden, chair et peau, crue",fruits,54.1,0.25,12.8,11.5,0,1.4,0
+13037,"Poire, chair et peau, crue",fruits,56.6,0.36,12.3,9.75,0.27,2.9,0.0045
+13034,"Orange, chair sans peau, sans pépins, crue",fruits,42,0.75,8.03,7.6,0,2.7,0
+13024,"Clémentine ou mandarine, chair sans peau, sans pépins, crue",fruits,45.5,0.81,9.17,8.6,0,1.7,0
+13014,"Fraise, crue",fruits,35.1,0.63,6.03,5.6,0,3.8,0
+13015,"Framboise, crue",fruits,47.9,1.19,5.83,5.4,0.8,4.3,0
+13028,"Myrtille, crue",fruits,57.7,0.87,10.6,9.96,0.33,2.4,0.0025
+13021,"Kiwi, chair sans peau, avec pépins, cru",fruits,60.9,0.88,11,8.9,0.6,2.4,0
+13025,"Mangue, chair sans peau, sans noyau, crue",fruits,71.1,0.63,14.3,12.9,0,1.6,0
+13002,"Ananas, chair sans peau, cru",fruits,51.6,0.25,11.7,10.5,0,1.2,0
+13036,"Pastèque, chair sans peau, sans pépins, crue",fruits,35.4,0.69,8.33,7.9,0,0.5,0
+13026,"Melon cantaloup (par ex.: Charentais), chair sans peau, sans pépins, cru",fruits,59.8,1.13,14.8,10.6,0,1.3,0.06
+13043,"Pêche, chair et peau, sans noyau, crue",fruits,37.9,0.91,7.55,6.83,0.25,1.5,0
+13000,"Abricot, dénoyauté, cru",fruits,44.1,0.81,9.01,6.7,0,1.7,0
+13008,"Ceriser, chair et peau, sans noyau, crue",fruits,53.7,0.81,13,10,0,1.6,0
+13100,"Prune, sans noyau, crue",fruits,51.6,0.7,9.92,9.92,0.28,1.4,0
+13045,"Raisin noir, cru",fruits,69.5,0.57,15.6,15.3,0.25,1.43,0
+13044,"Raisin blanc, à gros grain (type Italia ou Dattier), cru",fruits,71.6,0.75,16.6,15.5,0,1,0
+13009,"Citron, chair sans peau, sans pépins, cru",fruits,24.3,0.25,1.56,0.8,0,0,0
+13067,"Citron vert ou lime, chair sans peau, sans pépins, cru",fruits,39.3,1.13,3.14,2.1,0,4.3,0.015
+13040,"Pomelo (dit Pamplemousse), chair sans peau, sans pépins, cru",fruits,33.5,0.84,5.92,5.87,0,1.1,0
+13012,"Figue, crue",fruits,67.6,1.19,13.5,12.2,0,4.1,0.013
+13018,"Grenade, chair sans peau, avec pépins, crue",fruits,81,1.44,14.3,13.3,1.2,2.3,0
+13035,"Papaye, chair sans peau, crue",fruits,39.6,0.75,8.53,8.1,0,1.8,0
+13011,"Datte, chair et peau, sans noyau, sèche",fruits,287,1.81,64.7,64.7,0.25,7.3,0.098
+13001,"Abricot, dénoyauté, sec",fruits,239,2.88,59.1,34.3,0.5,8.3,0
+13042,"Pruneau, sans noyau, sec",fruits,229,1.63,55.4,38.1,0.4,5.1,0
+13046,Raisin sec,fruits,322,3,73.2,70.3,0.9,4.2,0.013
+13013,"Figue, sèche",fruits,261,2.9,55,48.4,1.22,8.15,0.22
+13178,"Canneberge ou cranberry, séchée, sucrée",fruits,332,0.25,76.4,72.8,1,5.7,0
+13187,"Purée de pommes, type ""compote sans sucres ajoutés"", rayon ambiant",fruits,56.4,1.13,11.6,11.6,0.28,1.7,0
+13038,"Compote de pomme, préemballée",fruits,107,0.25,25.8,22.6,0.23,1.54,0.031
+13151,"Compote de pomme, allégée en sucres, rayon ambiant",fruits,64.3,0.25,15.1,14.3,0.13,1.3,0
+20009,"Carotte, crue",légumes,30.2,0.78,5.16,4.85,0,2.9,0.12
+20019,"Concombre, chair et peau, cru",légumes,16.8,0.65,2.87,1.67,0.11,0.5,0.012
+20020,"Courgette, chair et peau, crue",légumes,16.7,1.21,1.75,1.74,0.32,1,0.02
+20031,"Laitue, crue",légumes,14.7,1.35,1.22,0.73,0.2,1.1,0.021
+20171,"Laitue romaine, crue",légumes,17.2,1.23,1.35,1.19,0.3,2.1,0.02
+20217,"Roquette, crue",légumes,27.9,2.58,2.1,2.05,0.66,1.6,0.068
+20099,"Mâche, crue",légumes,15,2,0.5,0,0,2.3,0
+20059,"Épinard, cru",légumes,33.3,2.68,3.06,0.46,0.39,2.6,0.2
+20270,"Épinard, jeunes pousses pour salades, cru",légumes,17,2.06,0,0,0.4,2.4,0.063
+20276,"Tomate ronde, crue",légumes,17.5,0.5,3.42,3,0,1,0
+20172,"Tomate cerise, crue",légumes,31.8,1.31,5.62,4.8,0,1.2,0
+20041,"Poivron, vert, jaune ou rouge, cru",légumes,22.6,0.8,3.5,1.5,0.27,1.5,0.021
+20087,"Poivron rouge, cru",légumes,33.6,1.06,5.98,4.8,0,3.2,0
+20085,"Poivron vert, cru",légumes,22.5,0.81,3.43,3,0,3.2,0
+20168,"Poivron jaune, cru",légumes,29.4,0.94,4.73,4.3,0.3,1.2,0
+20034,"Oignon, cru",légumes,39,1.1,6.25,4.8,0.62,1.7,0.098
+20238,"Oignon rouge, cru",légumes,35,1.31,5.63,5.2,0.4,2.5,0
+20023,"Céleri branche, cru",légumes,15.4,0.63,2.41,1.3,0,2.2,0.2
+20026,"Endive, crue",légumes,16.6,1.19,2.83,2.4,0,1.1,0
+20016,"Chou-fleur, cru",légumes,24.9,1.81,2.13,1.7,0.7,2.2,0.015
+20057,"Brocoli, cru",légumes,31.9,2.9,2.15,1.7,0.36,2.6,0.075
+20056,"Champignon de Paris ou champignon de couche, cru",légumes,21,2.11,1.83,1.55,0.36,1,0.098
+20045,"Radis rouge, cru",légumes,11,0.94,1.53,1.1,0,1.4,0.04
+20061,"Haricot vert, cru",légumes,31.9,1.83,4.14,3.26,0.22,2.7,0.015
+20053,"Aubergine, crue",légumes,22.9,0.98,2.7,2.7,0.18,3,0.005
+20029,"Graine germée de haricot mungo ou pousse de ""soja"", appertisée, égouttée",légumes,22.4,1.48,2.57,2.09,0.15,1.8,0.5
+13004,"Avocat, chair sans peau, sans noyau, cru",légumes,203,1.56,0,0.4,20.6,3.6,0.015
+20108,"Maïs doux, en épis, surgelé, cru",légumes,97.4,3.36,17,2.74,1.19,2.65,0.01
+20044,"Potiron, cru",légumes,20.1,1.05,3.5,1.93,0.1,0.5,0.0025
+20138,"Courge butternut (doubeurre), chair sans peau, crue",légumes,30.5,1,5.4,2.2,0.1,2,0.01
+20055,"Céleri-rave, cru",légumes,26.3,1.38,3.98,1.6,0,4.5,0.085
+20039,"Poireau, cru",légumes,30.4,1.5,4.55,3.9,0.3,1.8,0.05
+20069,"Chou vert, cru",légumes,24.4,1.43,2.74,2.74,0.14,2.55,0.051
+20346,"Chou kale, cru",légumes,34.6,2.92,0.32,0.32,1.49,4.1,0.13
+20272,"Mesclun ou salade, mélange de jeunes pousses",légumes,22,2,2.5,0,0,2,0.048
+20350,"Brocoli, bouilli/cuit à l'eau (aliment moyen)",légumes,21.8,2.19,1.03,0.6,0.5,3,0.033
+20304,"Brocoli, cuit à la vapeur",légumes,38,4.13,2.53,1.5,0.7,2.2,0.04
+20352,"Carotte, bouillie/cuite à l'eau (aliment moyen)",légumes,29.6,0.25,5.73,5.1,0,3.3,0.12
+20307,"Carotte, cuite à la vapeur",légumes,40.3,0.63,7.33,6.9,0.3,3.7,0.11
+20030,"Haricot vert, cuit",légumes,29.4,2,3,0,0.17,4,0.4
+20320,"Haricot vert, bouilli/cuit à l'eau",légumes,27,1.75,3.39,2.5,0,3.2,0
+20071,"Haricot vert, surgelé, cuit",légumes,33.7,1.49,5.1,1.23,0.17,3,0.0025
+20021,"Courgette, chair et peau, cuite",légumes,15.5,0.93,1.4,0,0.36,1.5,0.098
+20313,"Courgette, chair et peau, rôtie/cuite au four",légumes,20.3,1.5,3.13,2.7,0,1.7,0
+20027,"Épinard, cuit",légumes,19.6,3.2,0.25,0,0.14,2.7,0.069
+20336,"Épinard, bouilli/cuit à l'eau",légumes,26.8,3.38,0,0,0.7,3.5,0.03
+20017,"Chou-fleur, bouilli/cuit à l'eau",légumes,20.9,1.6,1.6,0,0.46,2,0
+20312,"Chou-fleur, cuit à la vapeur",légumes,30.5,2.56,3.41,2.4,0.3,1.8,0.013
+20309,"Chou de Bruxelles, bouilli/cuit à l'eau",légumes,44.4,3.19,5.4,4.1,0,4.8,0.023
+20002,"Aubergine, cuite",légumes,27.1,0.83,4.17,3.2,0.23,2.5,0.0025
+20300,"Aubergine, chair et peau, rôtie/cuite au four",légumes,31.1,1.31,3.83,3.4,0,1.9,0
+20327,"Poireau, bouilli/cuit à l'eau",légumes,24.7,2.56,2.23,1.8,0,3.4,0
+20141,"Courge butternut (doubeurre), chair sans peau, bouillie/cuite à l'eau",légumes,28.2,0.69,4.56,4.51,0.2,2.4,0.01
+20292,"Courge butternut (doubeurre), chair sans peau, cuite",légumes,28.9,1.06,5.24,4,0,1.8,0
+20096,"Potiron, cuit",légumes,26.1,0.81,4.47,3.1,0.07,2,0
+20037,"Petits pois, cuits",légumes,61.4,5.8,4.7,1.7,0.87,5.8,0.018
+20036,"Petits pois, appertisés, égouttés",légumes,92.5,4.87,13.7,3.59,0.8,5.75,0.65
+20124,"Petits pois, surgelés, cuits",légumes,65.8,5.15,7.95,4.65,0.27,5.5,0.18
+20066,"Maïs doux, appertisé, égoutté",légumes,105,2.66,18.3,2.37,1.68,3.1,0.59
+20049,"Maïs doux, en épis, cuit",légumes,106,3.41,18.6,4.54,1.5,2.4,0.0025
+20062,"Haricot vert, appertisé, égoutté",légumes,23.2,1.34,2.07,0.77,0.32,3.36,0.65
+20048,"Tomate, pelée, appertisée, égouttée",légumes,16.4,0.9,1.61,1.6,0.28,1.27,0.33
+20137,"Tomate, pelée, appertisée, au jus, non égouttée",légumes,21.8,0.79,3.15,2.55,0.25,1.9,0.025
+20170,"Tomate, purée, appertisée",légumes,47.6,1.5,8.42,3.3,0.2,1.6,0.42
+20260,"Tomate, coulis, appertisé (purée de tomates mi-réduite à 11%)",légumes,45.5,2.05,7.57,5.5,0.2,2.6,0.88
+20068,"Tomate, concentré, appertisé",légumes,99.2,4.4,17.1,13.3,0.53,4.2,0.27
+20258,"Légumes (3-4 sortes en mélange), purée",légumes,61.2,1.94,4.25,2.4,3.4,3.3,0.63
+20051,"Macédoine de légumes, appertisée, égouttée",légumes,40.4,2.32,5.59,1.73,0.28,3.16,0.61
+20101,"Légumes, mélange surgelé, crus",légumes,65.1,2.26,5.71,2.18,2.65,4.7,0.6
+20587,"Lentille verte, bouillie/cuite à l'eau",légumineuses,125,10.1,16.2,0.2,0.58,8.45,0.015
+20589,"Lentille corail, bouillie/cuite à l'eau",légumineuses,123,10.6,15,0.26,0.5,8.2,0
+20360,"Lentille, bouillie/cuite à l'eau (aliment moyen)",légumineuses,125,10.1,16.2,0.2,0.57,8.45,0.015
+20507,"Pois chiche, bouilli/cuit à l'eau",légumineuses,148,8.31,17.7,0.3,3,8.2,0.027
+20532,"Pois chiche, appertisé, égoutté",légumineuses,122,6.74,15,0.5,2.68,5.45,0.54
+20503,"Haricot rouge, bouilli/cuit à l'eau",légumineuses,116,9.63,12.3,0.5,0.6,11.6,0.021
+20524,"Haricot rouge, appertisé, égoutté",légumineuses,108,8.31,13,1,0.97,7,0.68
+20502,"Haricot blanc, bouilli/cuit à l'eau",légumineuses,112,6.75,12,0.3,1.1,13.8,0.023
+20511,"Haricot blanc, appertisé, égoutté",légumineuses,85.5,5.88,10.9,0.75,0.5,7,0.69
+20293,"Haricot coco, bouilli/cuit à l'eau",légumineuses,130,9.63,13.7,1.1,0.5,15.8,0.023
+20508,"Haricot flageolet, appertisé, égoutté",légumineuses,92.9,6.1,12.2,0,0.79,6.3,0.73
+20506,"Pois cassé, bouilli/cuit à l'eau",légumineuses,129,8.6,16.3,3.85,1.49,7.95,0.011
+20500,"Fève, bouillie/cuite à l'eau",légumineuses,83.3,8.06,9.35,0.4,0.8,3.1,0.025
+20585,"Lentille verte, sèche",légumineuses,327,25.1,44.5,1.1,1.8,16.4,0
+20535,"Lentille corail, sèche",légumineuses,328,27.7,44.9,1.29,0.8,15.4,0
+20516,"Pois chiche, sec",légumineuses,350,20.5,47.5,2.3,6.04,12.2,0.06
+20525,"Haricot rouge, sec",légumineuses,314,22.5,46.1,2.1,1.06,15.2,0.03
+20501,"Haricot blanc, sec",légumineuses,307,23.4,43.9,,0.85,15.2,0.04
+4008,"Pomme de terre, sans peau, crue",pommes de terre et autres tubercules,80,2.02,16.2,0.78,0.09,2.2,0
+4003,"Pomme de terre, bouillie/cuite à l'eau",pommes de terre et autres tubercules,81,1.8,16.8,0.86,0.34,1.8,0.051
+4007,"Pomme de terre nouvelle ou primeur, bouillie/cuite à l'eau",pommes de terre et autres tubercules,71.6,1.44,15,1,0.3,1.6,0.025
+4002,"Pomme de terre, sans peau, rôtie/cuite au four",pommes de terre et autres tubercules,91.9,1.96,20.1,1.7,0.1,1.5,0.0036
+4026,"Pomme de terre, rôtie/cuite au four",pommes de terre et autres tubercules,91.4,2.5,19,1.18,0.13,2.2,0.025
+4014,"Pomme de terre vapeur, sous vide",pommes de terre et autres tubercules,76,1.84,15.8,0.5,0.25,2.02,0.14
+4015,"Pomme de terre poêlée, avec matière grasse",pommes de terre et autres tubercules,137,2.5,17.3,2.2,5.7,2.6,0.51
+4027,"Pomme de terre sautée/poêlée/rissolée, préfrite, surgelée, cuite",pommes de terre et autres tubercules,156,2.81,23,0,4.8,4,0.19
+4018,"Purée de pomme de terre, avec lait et beurre, sans sel ajouté",pommes de terre et autres tubercules,94.8,1.89,15.7,1.46,2.4,1.5,0.11
+4047,Purée de pomme de terre (aliment moyen),pommes de terre et autres tubercules,96.8,2.1,13,1.54,3.7,1.64,0.37
+4030,"Frites de pommes de terre, surgelées, rôties/cuites au four",pommes de terre et autres tubercules,213,3.75,32.6,0.2,6.6,4.2,0.39
+4032,"Frites de pommes de terre, surgelées, cuites en friteuse",pommes de terre et autres tubercules,258,3.28,32.7,0.61,11.9,3.9,0.073
+4052,"Potatoes ou wedges ou quartiers de pommes de terre épicés, surgelées, à cuire",pommes de terre et autres tubercules,141,2.48,20.3,0.52,5,2.64,0.62
+4004,Chips de pommes de terre nature ou aromatisées,pommes de terre et autres tubercules,532,6,51,1.49,32.7,4.7,1.35
+4101,"Patate douce, crue",pommes de terre et autres tubercules,81.2,1.57,17.1,4.18,0.05,3,0.14
+4102,"Patate douce, cuite",pommes de terre et autres tubercules,79.1,1.69,16.3,6.11,0.15,2.9,0.079
+15000,"Amande, avec peau, sans sel ajouté",fruits à coque et graines oléagineuses,615,18.8,9.51,4.2,51.3,12.5,0
+15041,"Amande, émondée, sans sel ajouté",fruits à coque et graines oléagineuses,631,21.4,8.76,4.63,52.5,9.9,0.048
+15004,"Noisette, sans sel ajouté",fruits à coque et graines oléagineuses,632,14.4,7.16,4.9,56.9,11.6,0
+15033,"Noisette grillée, sans sel ajouté",fruits à coque et graines oléagineuses,684,14.4,8.81,4.89,62.4,9.4,
+15005,"Noix, cerneau, séchée",fruits à coque et graines oléagineuses,709,13.3,6.88,3,67.3,6.7,0
+15054,"Noix de cajou, grillée, sans sel ajouté",fruits à coque et graines oléagineuses,618,17.4,21.3,6.64,48.1,8.4,0.015
+15019,"Noix de cajou, grillée, salée",fruits à coque et graines oléagineuses,632,15.2,26.7,8.01,49.5,3.85,1.15
+15044,"Pistache, grillée, sans sel ajouté",fruits à coque et graines oléagineuses,631,18.4,14.9,7.75,51.6,10.2,0.012
+15009,"Pistache, grillée, salée",fruits à coque et graines oléagineuses,617,18.9,15.9,7.57,49.5,9.32,1.67
+15001,"Cacahuète, sans sel ajouté",fruits à coque et graines oléagineuses,623,22.8,14.8,5.9,49.1,8.6,0.022
+15053,"Cacahuète, grillée, sans sel ajouté",fruits à coque et graines oléagineuses,644,23.5,14.4,6.01,51.9,5.7,0
+15002,"Cacahuète, grillée, salée",fruits à coque et graines oléagineuses,635,22.9,14.2,4.25,50.8,8.08,1.26
+15025,Pignon de pin,fruits à coque et graines oléagineuses,712,13.7,2.93,1.83,68.4,10,0.023
+15026,"Noix de pécan, sans sel ajouté",fruits à coque et graines oléagineuses,727,9.17,4.25,3.81,72,9.6,0
+15027,"Noix de macadamia, sans sel ajouté",fruits à coque et graines oléagineuses,757,7.91,5.22,4.24,75.8,8.6,0.013
+15008,"Noix du Brésil ou noix d'Amazonie, sans sel ajouté",fruits à coque et graines oléagineuses,701,14.3,4.23,2.33,67.1,7.5,0.0075
+15034,"Lin, graine",fruits à coque et graines oléagineuses,528,19,6.49,1.64,40.3,24.4,0.1
+15047,"Chia, graine, séchée",fruits à coque et graines oléagineuses,454,16.5,7.72,,30.7,34.4,0.04
+15011,"Tournesol, graine",fruits à coque et graines oléagineuses,653,21.3,10.1,2.62,55.5,6.4,0.023
+15064,"Courge, graine, séchée",fruits à coque et graines oléagineuses,618,29.5,5.39,1.4,49.1,6,0.018
+15010,"Sésame, graine",fruits à coque et graines oléagineuses,606,17.7,12.8,0.3,49.7,11.8,0
+15202,Beurre de cacahuète ou pâte d'arachide,fruits à coque et graines oléagineuses,643,22.2,17.3,10.5,51.4,5,1.07
+15203,Tahin ou purée de sésame,fruits à coque et graines oléagineuses,631,17.7,13.8,0.49,53.4,7,0.19
+15006,"Noix de coco, chair, fraîche",fruits à coque et graines oléagineuses,369,3.47,4.69,4.69,34.7,10.6,0.048
+15020,"Châtaigne, bouillie/cuite à l'eau",fruits à coque et graines oléagineuses,123,2,23,0,1.38,4.5,0.068
+9810,"Pâtes sèches, standard, crues","pâtes, riz et céréales",364,12,72.7,2.58,1.6,2.91,0.016
+9811,"Pâtes sèches, standard, cuites, sans sel ajouté","pâtes, riz et céréales",167,6.1,31.4,0.87,1.1,2.2,0.048
+9871,"Pâtes sèches, au blé complet, cuites, sans sel ajouté","pâtes, riz et céréales",179,7.35,31.3,0.94,1.4,5.1,0.055
+9816,"Pâtes fraîches, aux oeufs, cuites, sans sel ajouté","pâtes, riz et céréales",168,5.76,32,0,1.3,1.5,0.042
+9822,"Pâtes sèches, aux oeufs, cuites, sans sel ajouté","pâtes, riz et céréales",134,4.57,23,0.8,2,2,0
+9100,"Riz blanc, cru","pâtes, riz et céréales",350,7.02,77.5,0.12,0.79,1.53,0.0079
+9104,"Riz blanc, cuit, sans sel ajouté","pâtes, riz et céréales",155,3.15,33.2,0,0.7,1.4,0.045
+9102,"Riz complet, cru","pâtes, riz et céréales",350,7.02,71.4,0,2.8,5,0.01
+9103,"Riz complet, cuit, sans sel ajouté","pâtes, riz et céréales",187,3.87,37.6,0.13,1.8,2.1,0.035
+9105,"Riz blanc étuvé, cuit, sans sel ajouté","pâtes, riz et céréales",146,2.95,31.7,0.11,0.56,1.1,0.0059
+9124,"Riz thaï, cuit, sans sel ajouté","pâtes, riz et céréales",143,2.38,31.4,0,0.8,0,0.04
+9125,"Riz basmati, cuit, sans sel ajouté","pâtes, riz et céréales",148,3.03,32.9,0,0.4,0,0.045
+9119,"Riz thaï ou basmati, cru","pâtes, riz et céréales",351,7.08,78.4,0,0.63,1.06,0.032
+9340,"Quinoa, cru","pâtes, riz et céréales",358,13.2,58.1,,6.07,7,0.013
+9341,"Quinoa, bouilli/cuit à l'eau, sans sel ajouté","pâtes, riz et céréales",149,4.66,27.9,0.87,1.1,3.8,0.015
+9310,"Avoine, crue","pâtes, riz et céréales",378,16.9,55.7,1.2,6.9,10.6,0.005
+32140,Flocons d'avoine,céréales de petit-déjeuner,369,10.6,57.7,1.04,7.82,11.2,0.011
+9313,Flocons d'avoine bouillis/cuits à l'eau,"pâtes, riz et céréales",69.1,2.54,10.3,0.23,1.52,1.7,0.01
+9610,"Semoule de blé dur, crue","pâtes, riz et céréales",350,11.8,69.8,1,1.28,3.7,0.0025
+9683,"Semoule ou graine de couscous, cuite, sans sel ajouté","pâtes, riz et céréales",164,5.81,31,3.36,0.9,2.8,0.038
+9685,"Semoule ou graine de couscous complète, cuite, sans sel ajouté","pâtes, riz et céréales",142,4.28,26.8,1.38,1,3.7,0.04
+9691,"Boulgour de blé, cuit, sans sel ajouté","pâtes, riz et céréales",131,4.31,24.1,0,1,3.7,0.033
+9615,"Polenta ou semoule de maïs, cuite, sans sel ajouté","pâtes, riz et céréales",76.1,1.38,16.9,0.1,0,1.6,0
+9901,"Vermicelle de riz, cuite, sans sel ajouté","pâtes, riz et céréales",86.6,1.43,20.1,0,0,0,0.024
+9001,"Épeautre, cru","pâtes, riz et céréales",344,14.6,59.5,6.68,2.43,10.7,0.02
+25510,"Gnocchi à la pomme de terre, cuit","pâtes, riz et céréales",178,5.01,34.1,1.1,2.05,1.75,1.01
+7001,"Pain blanc (par ex. : baguette, boule…)",pains et assimilés,287,8.27,58.3,2.3,1.4,2.7,1.25
+7007,"Pain de tradition française (par ex. : baguette, boule…)",pains et assimilés,279,8.15,56.7,2.1,1,3.8,1.27
+7002,Pain au levain,pains et assimilés,261,7.41,53.1,2.4,1.3,2.1,1.25
+7100,Pain de campagne,pains et assimilés,253,7.52,50,2.5,1.3,4.3,1.18
+7110,Pain complet ou intégral (à la farine T150),pains et assimilés,234,8.66,41.2,2.41,1.7,7.3,1.17
+7255,Pain aux céréales et/ou graines,pains et assimilés,269,9.58,46.9,2.2,3.2,5.2,1.13
+7098,"Pain aux céréales et/ou aux graines, préemballé",pains et assimilés,282,8.27,39.7,4.9,7.6,5.8,1.15
+7125,Pain de seigle et froment,pains et assimilés,260,8.27,51.5,2.4,1,4.5,1.13
+7200,"Pain de mie blanc, préemballé",pains et assimilés,279,7.06,50.4,6.14,4.37,2.83,1.07
+7111,"Pain de mie complet, préemballé",pains et assimilés,257,7.3,41.8,5.63,4.1,7.3,1.07
+7113,"Pain de mie aux céréales et/ou graines, préemballé",pains et assimilés,290,8.84,43.5,5.6,6.6,5.9,1.07
+7300,Biscotte classique,pains et assimilés,394,10,73.2,6.92,5.43,4.32,1.36
+7340,Biscotte au blé complet,pains et assimilés,389,11.3,66,4.96,5.9,11,1.23
+7352,Galette de riz complet soufflé,pains et assimilés,381,8.39,77.9,0.55,3,3.4,0.22
+7815,"Tortilla souple (à garnir), à base de blé",pains et assimilés,320,8.01,53,2.12,7.48,2.89,1.41
+7813,"Tortilla souple (à garnir), à base de maïs",pains et assimilés,316,6.08,58,2.37,5.57,3.57,1.4
+7180,Pain pita,pains et assimilés,249,7.48,48.8,2.51,1.5,3.7,1.2
+7170,Pain panini,pains et assimilés,254,7.48,50.6,2.3,1.1,4.2,0.98
+9435,Farine de blé tendre ou froment T65,farines,346,10,71.5,1.5,1,3.5,0.03
+9436,Farine de blé tendre ou froment T55 (pour pains),farines,350,9.03,73.7,1.5,1,3.2,0
+9440,Farine de blé tendre ou froment T45 (pour pâtisserie),farines,355,8.44,76.5,0.44,0.82,2.5,0.098
+9410,Farine de blé tendre ou froment T110,farines,343,9.61,68.6,1.6,1.5,6.8,0
+32004,Muesli (aliment moyen),céréales de petit-déjeuner,433,8.87,63.4,19.4,14.3,6.9,0.44
+32141,Muesli non enrichi en vitamines et minéraux (aliment moyen),céréales de petit-déjeuner,409,9.63,61.8,17.2,11.6,8.36,0.093
+32005,"Pétales de maïs nature, enrichis en vitamines et minéraux",céréales de petit-déjeuner,368,6.88,80,7.59,1,5.5,1.01
+32014,"Pétales de maïs nature, non enrichis en vitamines et minéraux",céréales de petit-déjeuner,372,6.88,82.4,4.12,0.7,4.6,1.82
+32008,"Céréales pour petit déjeuner riches en fibres, au chocolat, enrichies en vitamines et minéraux",céréales de petit-déjeuner,389,9.23,71.9,19.5,4.7,9.7,0.19
+31008,Miel,"sucres, miels et assimilés",331,0.65,82.1,81.1,0,0,0.01
+31016,Sucre blanc,"sucres, miels et assimilés",399,0,99.7,99.7,0,0,0.0054
+31017,Sucre roux,"sucres, miels et assimilés",393,0.12,98.1,97,0,0,0.07
+31034,Sirop d'érable,"sucres, miels et assimilés",269,0.04,67.2,60.2,0.06,0,0.026
+31024,Confiture de fraise (extra ou classique),confitures et assimilés,248,0.25,60.5,60.1,0.5,0.7,0.018
+31037,Confiture d'abricot (extra ou classique),confitures et assimilés,246,0.25,59.7,56.8,0.3,1.1,0.013
+31006,"Confiture ou marmelade ou gelée, tout type de fruits, non allégée en sucres (aliment moyen)",confitures et assimilés,244,0.33,59.3,57.7,0.28,1.29,0.014
+30995,"Confiture de fraise, allégée en sucres",confitures et assimilés,166,0.31,40.3,39.6,0.1,1.37,0.024
+31005,"Chocolat noir 50 % de cacao environ, tablette",chocolats et produits à base de chocolat,521,5.98,53,46.3,29.6,8.31,0.035
+31074,"Chocolat noir 70 % de cacao environ, de dégustation, tablette",chocolats et produits à base de chocolat,591,10.4,26.9,17.9,46.3,12.8,0.02
+31004,"Chocolat au lait, tablette",chocolats et produits à base de chocolat,550,7.5,58.9,56.3,30.8,2.9,0.2
+31032,Pâte à tartiner chocolat et noisette,chocolats et produits à base de chocolat,549,5.02,57.9,56.2,32.4,3.23,0.12
+18100,"Cacao, sans sucres ajoutés, poudre soluble",boissons sans alcool,387,22.4,11.6,0.9,20.6,29.5,0.11
+31106,Barre céréalière au chocolat,barres céréalières,451,6.55,73,32.9,14.9,4.5,0.51
+31113,Barre céréalière aux fruits,barres céréalières,379,5.49,74.1,29.6,7.07,3.8,0.63
+31114,Barre céréalière aux amandes ou noisettes,barres céréalières,444,8.69,60.6,20.4,18.2,4.6,0.45
+31101,"Barre céréalière ""équilibre"" aux fruits, enrichie en vitamines et minéraux",barres céréalières,382,6.13,73.3,30.4,6.53,4.13,0.75
+7620,"Croissant pur beurre, artisanal",viennoiseries,420,6.61,45.7,7.3,22.6,2.5,1.16
+7621,"Croissant pur beurre, préemballé",viennoiseries,388,6.27,45.7,9.79,18.9,3.7,0.91
+7730,"Pain au chocolat, artisanal",viennoiseries,423,7.47,45.4,12.8,22.5,3,0.98
+7733,"Pain au chocolat, préemballé",viennoiseries,421,6.28,48.6,13,21.4,2.72,0.98
+7742,"Brioche nature, artisanale",viennoiseries,420,11.3,50.7,5.7,19.1,0,1.47
+7740,"Brioche nature, préemballée",viennoiseries,356,7.99,52.7,14.5,12.1,2.09,0.98
+11008,"Ketchup, préemballé",sauces,108,1.23,23.7,21.1,0.16,1.77,2.35
+11054,"Mayonnaise (70% MG min.), préemballée",sauces,692,1.33,3.41,1.2,74.5,0.26,1.4
+11079,"Mayonnaise à teneur réduite en matière grasse ou mayonnaise allégée, préemballée",sauces,297,1.09,8.82,4.44,28.5,0.31,2.13
+11013,Moutarde,condiments,151,6.92,4.33,1.73,11.2,0,6.3
+11018,Vinaigre,condiments,22.5,0.04,0.95,0.04,0.1,0,0.013
+11091,Vinaigre balsamique,condiments,91.7,0.69,18,18,0,0.75,0.068
+11104,"Sauce soja, préemballée",sauces,39.9,7.25,1.72,0,0,0.9,13.1
+11107,"Sauce tomate aux oignons, préemballée",sauces,78.8,1.52,7.69,5.44,4.18,2.17,1.17
+25621,"Houmous, préemballé",tartinables végétariens,258,8.06,9,1.66,19.9,5.18,1.08
+13032,"Olive noire, en saumure, égouttée",condiments,173,1.38,0,0,17.2,6.2,1.77
+13033,"Olive verte, en saumure, égouttée",condiments,164,1.13,0.61,0,16.6,3.6,2.94
+11004,"Cornichon, au vinaigre",condiments,16,1.06,0.78,0.6,0,1.5,1.72
+20904,"Tofu nature, préemballé",ingrédients pour végétariens,147,13.4,2.87,0.57,8.5,0,0.025
+20906,"Tofu soyeux, préemballé",ingrédients pour végétariens,54.3,4.57,1.53,1.13,2.9,0.6,0
+20912,"Tofu fumé, préemballé",ingrédients pour végétariens,164,14.9,2.91,0.85,9.5,0,0.74
+20917,Tempeh,ingrédients pour végétariens,157,16.1,7.89,0.24,4.7,6.2,0.098
+25598,"Seitan, préemballé",ingrédients pour végétariens,134,20.6,6.74,0.81,2.5,0.9,1.13
+20591,"Protéine de soja texturée, réhydratée",ingrédients pour végétariens,150,18.6,7.03,3.65,2.9,5.61,0
+2070,"Jus d'orange, pur jus",boissons sans alcool,45.4,0.61,9.61,9.61,0.11,0.28,0.012
+2013,"Jus d'orange, frais",boissons sans alcool,44.8,0.7,9.19,8.4,0.2,0.2,0
+2012,"Jus d'orange, à base de concentré",boissons sans alcool,45.6,0.63,9.59,9.59,0.13,0.25,0.0084
+18020,"Thé infusé, sans sucres ajoutés",boissons sans alcool,0.4,0.1,0,0,0,0,0.0041
+18004,"Café, non instantané, sans sucres ajoutés, prêt à boire",boissons sans alcool,5.78,0.25,1.35,0,0.018,0,0.0067
+18073,"Café, instantané, sans sucres ajoutés, prêt à boire",boissons sans alcool,1.64,0.1,0.3,0,0.004,0,0.01
+18018,"Cola, sucré",boissons sans alcool,40.1,0.000026,10,10,0.000023,0.000057,0.0071
+18060,"Cola, sans sucres ajoutés, avec édulcorants",boissons sans alcool,1.04,0.000019,0.25,0.04,0.00002,0.000038,0.013
+18352,"Boisson énergisante, sucrée",boissons sans alcool,40.9,0.095,10.2,10.2,0,0.11,0.095
+18353,"Boisson énergisante, sans sucres ajoutés, avec édulcorants, enrichie en vitamines",boissons sans alcool,8.57,0.11,2.06,1.74,0.0091,0.13,0.08
+25516,Pizza (aliment moyen),"pizzas, tartes et crêpes salées",234,10,27.4,3.64,8.88,2.12,1.21
+25404,"Pizza au fromage ou pizza margherita, préemballée","pizzas, tartes et crêpes salées",224,8.55,29.6,3.43,7.41,2.27,1.14
+25548,"Pizza jambon fromage champignons ou pizza royale, reine ou regina, préemballée","pizzas, tartes et crêpes salées",208,9.5,25.9,3.44,6.89,2.23,1.23
+25413,"Hamburger, de restauration rapide",sandwichs,251,13.3,29.5,5.95,8.44,1.8,1.23
+25414,"Cheeseburger, de restauration rapide",sandwichs,290,13.7,22.3,3.94,15.8,1.4,1.23
+25085,"Pâtes à la bolognaise (spaghetti, tagliatelles…), préemballées",plats composés,116,5.32,13.6,2.64,4.07,1.9,0.83
+25081,"Lasagnes ou canellonis à la viande (bolognaise), préemballés",plats composés,134,6.29,13.5,2.84,5.72,1.91,0.97
+25009,"Hachis parmentier à la viande, préemballé",plats composés,138,5.99,9.39,1.47,8.22,1.43,0.83
+25111,"Chili con carne, préemballé",plats composés,118,7.13,13,2.58,3.35,3.56,0.93
+25152,"Couscous à la viande, préemballé",plats composés,128,7.59,12.5,1.97,4.73,2.53,0.78
+25608,"Taboulé ou salade de semoule aux légumes, préemballé",salades composées et crudités,179,4.88,23.7,4.9,6.7,2.5,1
+25628,"Salade César au poulet (salade verte, fromage, croûtons, sauce), préemballée",salades composées et crudités,151,8.13,4.88,1.71,10,2,0.75
+36027,"Nuggets ou croquette panée de poulet, préemballé",plats composés,250,15.6,19.4,1.3,11.6,2.4,1.37
+25089,"Cordon bleu de volaille, préemballé",plats composés,226,14,14.6,2.2,12.2,0.78,1.73
+22511,"Omelette, garnitures diverses : légumes, fromages, viandes... (aliment moyen)",oeufs,179,9.61,4.83,0.81,13.2,0.96,0.69
+25157,"Pâtes fraîches farcies (ex : raviolis, tortellinis), au boeuf (ex : bolognaise), préemballées, crues",plats composés,265,11.4,40.3,3.91,5.79,3.15,1.28
