@@ -190,6 +190,8 @@ class Repository(
 
     suspend fun createFood(food: NewFood): Food = api.createFood(food).data
 
+    suspend fun updateFood(foodId: Int, food: NewFood): Food = api.updateFood(foodId, food).data
+
     suspend fun setFavorite(foodId: Int, favorite: Boolean) {
         val response = if (favorite) api.addFavorite(foodId) else api.removeFavorite(foodId)
         if (!response.isSuccessful) throw HttpException(response)

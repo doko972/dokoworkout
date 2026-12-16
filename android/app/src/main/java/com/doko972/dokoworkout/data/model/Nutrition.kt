@@ -98,6 +98,8 @@ data class Food(
     @SerialName("protein_g") val proteinG: Double? = null,
     @SerialName("carbs_g") val carbsG: Double? = null,
     @SerialName("fat_g") val fatG: Double? = null,
+    @SerialName("portion_label") val portionLabel: String? = null,   // « œuf » ; null = pas de portion, en grammes
+    @SerialName("portion_g") val portionG: Double? = null,           // poids d'une portion (50)
 )
 
 // Ajout au journal : mangé (quantity_g) ou prévu pour un jour à venir (planned_g).
@@ -120,7 +122,7 @@ data class MealEntryChange(
     @SerialName("planned_g") val plannedG: Double?,
 )
 
-// Aliment perso recopié d'une étiquette (pour 100 g)
+// Aliment perso recopié d'une étiquette (pour 100 g), avec sa portion facultative (« galette » = 240 g)
 @Serializable
 data class NewFood(
     val name: String,
@@ -128,6 +130,8 @@ data class NewFood(
     @SerialName("protein_g") val proteinG: Double,
     @SerialName("carbs_g") val carbsG: Double,
     @SerialName("fat_g") val fatG: Double,
+    @SerialName("portion_label") val portionLabel: String?,
+    @SerialName("portion_g") val portionG: Double?,
 )
 
 // Séance terminée ce jour-là et ses calories nettes
