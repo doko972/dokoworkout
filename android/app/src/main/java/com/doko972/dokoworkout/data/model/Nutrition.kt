@@ -43,7 +43,9 @@ data class NutritionDay(
     val sessions: List<NutritionSession> = emptyList(),
     val target: NutritionTarget? = null,
     val meals: Map<String, List<MealEntry>> = emptyMap(),      // clé de Meal -> lignes, dans l'ordre d'ajout
-    val eaten: Macros = Macros(),
+    val eaten: Macros = Macros(),                              // quantités confirmées seulement
+    val planned: Macros? = null,                               // total prévu ; null si rien n'est prévu ce jour-là
+    val pending: Int = 0,                                      // lignes prévues pas encore confirmées
     val remaining: Macros? = null,                             // null sans objectif ; négatif = dépassé
     val source: String = "",                                   // citation CIQUAL, à afficher
 )
@@ -65,15 +67,17 @@ enum class Meal(val key: String, val label: String) {
     DINER("diner", "Dîner"),
 }
 
-// Ligne du journal : un aliment, sa quantité et ce qu'elle apporte (calculé par le serveur)
+// Ligne du journal : un aliment, ses quantités et ce que la quantité mangée apporte (calculé par le serveur)
 @Serializable
 data class MealEntry(
     val id: Int,
     @SerialName("eaten_on") val eatenOn: String,
     val meal: String,
-    @SerialName("quantity_g") val quantityG: Double,
+    @SerialName("quantity_g") val quantityG: Double?,          // null = prévu, à confirmer ; 0 = pas mangé
+    @SerialName("planned_g") val plannedG: Double? = null,     // null = ajouté sans prévision
+    @SerialName("planned_kcal") val plannedKcal: Double? = null,
     val food: FoodRef,
-    val kcal: Double,
+    val kcal: Double,                                          // de la quantité mangée (0 tant que non confirmée)
     @SerialName("protein_g") val proteinG: Double,
     @SerialName("carbs_g") val carbsG: Double,
     @SerialName("fat_g") val fatG: Double,
@@ -96,19 +100,25 @@ data class Food(
     @SerialName("fat_g") val fatG: Double? = null,
 )
 
-// Ajout au journal ; client_id évite un doublon si l'envoi est rejoué
+// Ajout au journal : mangé (quantity_g) ou prévu pour un jour à venir (planned_g).
+// client_id évite un doublon si l'envoi est rejoué.
 @Serializable
 data class NewMealEntry(
     @SerialName("eaten_on") val eatenOn: String,
     val meal: String,
     @SerialName("food_id") val foodId: Int,
-    @SerialName("quantity_g") val quantityG: Double,
+    @SerialName("quantity_g") val quantityG: Double?,
+    @SerialName("planned_g") val plannedG: Double?,
     @SerialName("client_id") val clientId: String,
 )
 
-// Correction d'une ligne : seulement le repas et la quantité
+// Correction d'une ligne : le repas et les deux quantités (le serveur remplace les trois)
 @Serializable
-data class MealEntryChange(val meal: String, @SerialName("quantity_g") val quantityG: Double)
+data class MealEntryChange(
+    val meal: String,
+    @SerialName("quantity_g") val quantityG: Double?,
+    @SerialName("planned_g") val plannedG: Double?,
+)
 
 // Aliment perso recopié d'une étiquette (pour 100 g)
 @Serializable

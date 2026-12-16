@@ -29,10 +29,13 @@ class NutritionViewModel(private val repository: Repository) : ViewModel() {
     var state by mutableStateOf(NutritionUiState())
         private set
 
-    // Jour affiché : aujourd'hui au départ, flèches pour changer (pas au-delà de demain, comme le serveur)
+    // Jour affiché : aujourd'hui au départ, flèches pour changer (repas prévus jusqu'à 7 jours d'avance)
     var date by mutableStateOf(LocalDate.now())
         private set
-    val canGoNext get() = date.isBefore(LocalDate.now().plusDays(1))
+    val canGoNext get() = date.isBefore(LocalDate.now().plusDays(MAX_DAYS_AHEAD))
+
+    // Jour à venir : on prévoit (les quantités sont des prévisions, rien n'est encore mangé)
+    val isFuture get() = date.isAfter(LocalDate.now())
 
     // Ligne en cours de correction (fenêtre ouverte) : quantité tapée et repas choisi
     var editing by mutableStateOf<MealEntry?>(null)
@@ -73,9 +76,11 @@ class NutritionViewModel(private val repository: Repository) : ViewModel() {
         load()
     }
 
+    // Jour à venir : on corrige la quantité prévue ; sinon la quantité mangée (la prévue par défaut)
     fun edit(entry: MealEntry) {
         editing = entry
-        editQuantity = formatNumber(entry.quantityG)
+        val grams = if (isFuture) entry.plannedG else entry.quantityG?.takeIf { it > 0 } ?: entry.plannedG
+        editQuantity = grams?.let(::formatNumber).orEmpty()
         editMeal = entry.meal
         saveError = null
     }
@@ -91,7 +96,18 @@ class NutritionViewModel(private val repository: Repository) : ViewModel() {
             saveError = "Quantité en grammes, entre 1 et 5000."
             return
         }
-        send { repository.updateMealEntry(entry.id, MealEntryChange(editMeal, quantity)) }
+        val change = if (isFuture) {
+            MealEntryChange(editMeal, quantityG = null, plannedG = quantity)
+        } else {
+            MealEntryChange(editMeal, quantityG = quantity, plannedG = entry.plannedG)
+        }
+        send { repository.updateMealEntry(entry.id, change) }
+    }
+
+    // Ligne prévue, le jour venu : « Mangé » reprend la quantité prévue, « Pas mangé » met 0 g
+    fun confirm(entry: MealEntry, eaten: Boolean) {
+        val quantity = if (eaten) entry.plannedG else 0.0
+        send { repository.updateMealEntry(entry.id, MealEntryChange(entry.meal, quantity, entry.plannedG)) }
     }
 
     fun deleteEdit() {
@@ -119,6 +135,7 @@ class NutritionViewModel(private val repository: Repository) : ViewModel() {
     }
 
     companion object {
+        const val MAX_DAYS_AHEAD = 7L
         val Factory = viewModelFactory { initializer { NutritionViewModel(repository()) } }
     }
 }
