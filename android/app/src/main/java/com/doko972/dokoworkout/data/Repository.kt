@@ -10,6 +10,8 @@ import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.MaxPerformance
+import com.doko972.dokoworkout.data.model.NutritionDay
+import com.doko972.dokoworkout.data.model.NutritionProfile
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
@@ -159,6 +161,20 @@ class Repository(
 
     suspend fun saveWeeklyGoal(goal: Int): Calendar =
         api.saveWeeklyGoal(WeeklyGoalRequest(goal)).data.also { cache.write("calendar", serializer<Calendar>(), it) }
+
+    // null tant que le profil nutrition n'est pas rempli (le serveur répond 404)
+    suspend fun nutritionProfile(): NutritionProfile? = cached("nutrition-profile") {
+        try {
+            api.nutritionProfile().data
+        } catch (e: HttpException) {
+            if (e.code() == 404) null else throw e
+        }
+    }
+
+    suspend fun saveNutritionProfile(profile: NutritionProfile): NutritionProfile =
+        api.saveNutritionProfile(profile).data.also { cache.write("nutrition-profile", serializer<NutritionProfile?>(), it) }
+
+    suspend fun nutritionDay(): NutritionDay = cached("nutrition-day") { api.nutritionDay().data }
 
     // En ligne : télécharge à l'avance le détail des séances du programme et de l'historique récent,
     // pour pouvoir les ouvrir plus tard sans réseau. On s'arrête dès que le réseau manque.

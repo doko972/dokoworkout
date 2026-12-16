@@ -17,6 +17,7 @@ object Routes {
     const val PROGRESS = "progress/{exerciseId}"        // courbes d'un exercice (depuis les records du Profil)
     const val BODY = "body"                             // suivi du corps (depuis Profil)
     const val CALENDAR = "calendar"                     // jours entraînés et série de semaines (depuis Accueil)
+    const val NUTRITION_PROFILE = "nutrition/profile"   // profil nutrition et objectif du jour (depuis Profil)
 
     fun workout(workoutId: Int) = "workout/$workoutId"
     fun exercise(workoutId: Int) = "workout/$workoutId/run"

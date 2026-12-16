@@ -32,6 +32,7 @@ import com.doko972.dokoworkout.ui.history.HistoryDetailScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
+import com.doko972.dokoworkout.ui.nutrition.NutritionProfileScreen
 import com.doko972.dokoworkout.ui.profile.ProfileScreen
 import com.doko972.dokoworkout.ui.progress.ProgressScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
@@ -140,6 +141,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onOpenErrors = { navController.navigate(Routes.ERRORS) },
                     onOpenProgress = { id -> navController.navigate(Routes.progress(id)) },
                     onOpenBody = { navController.navigate(Routes.BODY) },
+                    onOpenNutrition = { navController.navigate(Routes.NUTRITION_PROFILE) },
                     // Retour à la connexion en vidant tout l'historique
                     onLoggedOut = { navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } } },
                 )
@@ -150,6 +152,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
             composable(Routes.ERRORS) { ErrorLogScreen() }
             composable(Routes.BODY) { BodyScreen() }
             composable(Routes.CALENDAR) { CalendarScreen() }
+            composable(Routes.NUTRITION_PROFILE) { NutritionProfileScreen(onOpenBody = { navController.navigate(Routes.BODY) }) }
             composable(Routes.PROGRESS, arguments = listOf(navArgument("exerciseId") { type = NavType.IntType })) {
                 ProgressScreen()
             }
