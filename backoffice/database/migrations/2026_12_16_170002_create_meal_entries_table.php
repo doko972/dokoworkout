@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->date('eaten_on');
             $table->enum('meal', ['petit_dej', 'dejeuner', 'collation', 'diner']);
-            $table->foreignId('food_id')->constrained()->restrictOnDelete();   // un aliment du journal ne peut pas être supprimé
+            $table->foreignId('food_id')->constrained('foods')->restrictOnDelete();   // un aliment du journal ne peut pas être supprimé
             $table->decimal('quantity_g', 6, 1);
             $table->uuid('client_id')->nullable();   // pour le futur mode hors ligne (pas de doublon si l'envoi est rejoué)
             $table->timestamps();
