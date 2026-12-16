@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-// Journal des repas : ajouter un aliment mangé, corriger la quantité ou le repas, supprimer
+// Journal des repas : ajouter un aliment mangé ou prévu, confirmer ou corriger la quantité, changer de repas, supprimer
 class MealEntryController extends Controller
 {
     public function store(MealEntryRequest $request): JsonResponse
@@ -56,8 +56,10 @@ class MealEntryController extends Controller
             'id' => $entry->id,
             'eaten_on' => $entry->eaten_on->toDateString(),
             'meal' => $entry->meal,
-            'quantity_g' => $entry->quantity_g,
+            'quantity_g' => $entry->quantity_g,      // null = prévu, pas encore confirmé ; 0 = pas mangé
+            'planned_g' => $entry->planned_g,        // null = ajouté sans prévision
+            'planned_kcal' => $entry->planned_g === null ? null : $entry->nutrients(true)['kcal'],
             'food' => ['id' => $entry->food->id, 'name' => $entry->food->name],
-        ] + $entry->nutrients();
+        ] + $entry->nutrients();   // ce qui a été mangé (0 tant que la ligne n'est pas confirmée)
     }
 }

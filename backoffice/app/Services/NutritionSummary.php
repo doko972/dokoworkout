@@ -8,8 +8,9 @@ use Illuminate\Support\Collection;
 
 /*
  * Bilan nutrition sur plusieurs jours (14 par défaut) : une ligne par jour
- * (objectif, mangé, poids, séances) et des constats chiffrés, sans IA.
- * Les jours sans repas notés sont exclus des moyennes.
+ * (objectif, mangé, prévu, poids, séances) et des constats chiffrés, sans IA.
+ * Seules les quantités confirmées comptent comme mangées ; les jours sans repas mangé
+ * sont exclus des moyennes.
  */
 class NutritionSummary
 {
@@ -45,14 +46,19 @@ class NutritionSummary
             $dayEntries = $entries->get($key, collect());
             $dayLogs = $logs->get($key, collect());
             $target = $this->calculator->forDay($user, $date)['target'] ?? null;
+            $planned = $dayEntries->whereNotNull('planned_g');
 
             $rows->put($key, [
                 'date' => $key,
-                'logged' => $dayEntries->isNotEmpty(),
+                'logged' => $dayEntries->whereNotNull('quantity_g')->isNotEmpty(),   // au moins une quantité confirmée
                 'target_kcal' => $target['calories'] ?? null,
                 'eaten_kcal' => (int) round($dayEntries->sum(fn ($entry) => $entry->nutrients()['kcal'])),
                 'target_protein_g' => $target['protein_g'] ?? null,
                 'eaten_protein_g' => round($dayEntries->sum(fn ($entry) => $entry->nutrients()['protein_g']), 1),
+                'planned_kcal' => $planned->isEmpty() ? null : (int) round($planned->sum(fn ($entry) => $entry->nutrients(true)['kcal'])),
+                'planned_items' => $planned->count(),
+                'planned_eaten' => $planned->filter(fn ($entry) => $entry->quantity_g > 0)->count(),
+                'pending' => $dayEntries->filter(fn ($entry) => $entry->isPending())->count(),
                 'weight_kg' => $weights->get($key),
                 'sessions' => $dayLogs->count(),
                 'completion' => $dayLogs->isEmpty() ? null : (int) round($dayLogs->avg('completion')),
@@ -69,6 +75,7 @@ class NutritionSummary
                 $this->intake($rows),
                 $this->weight($rows, $user->nutritionProfile?->goal),
                 $this->protein($rows),
+                $this->plan($rows),
                 $this->sessions($rows),
                 $this->eveOfSessions($rows, $eveRow),
                 $this->unlogged($rows),
@@ -141,6 +148,33 @@ class NutritionSummary
             $reached, $reached > 1 ? 's' : '', $counted->count(),
             $this->number($counted->avg('eaten_protein_g')), $this->number($counted->avg('target_protein_g'))
         )];
+    }
+
+    // Repas prévus à l'avance : combien ont été mangés, et l'écart entre le mangé et le prévu
+    private function plan(Collection $rows): ?array
+    {
+        $planned = $rows->filter(fn ($row) => $row['planned_items'] > 0);
+        if ($planned->isEmpty()) {
+            return null;
+        }
+        $items = $planned->sum('planned_items');
+        $eaten = $planned->sum('planned_eaten');
+        $text = sprintf('Plan : %d aliment%s mangé%s sur %d prévu%s.',
+            $eaten, $eaten > 1 ? 's' : '', $eaten > 1 ? 's' : '', $items, $items > 1 ? 's' : '');
+
+        // Écart seulement sur les jours dont toutes les lignes prévues sont confirmées
+        $closed = $planned->filter(fn ($row) => $row['pending'] === 0);
+        if ($closed->isNotEmpty()) {
+            $diff = $closed->avg(fn ($row) => $row['eaten_kcal'] - $row['planned_kcal']);
+            $text .= sprintf(' Les jours prévus, tu as mangé en moyenne %s%s kcal par rapport au plan.',
+                $diff > 0 ? '+' : '', $this->number($diff));
+        }
+        $pending = $planned->sum('pending');
+        if ($pending > 0) {
+            $text .= sprintf(' %d ligne%s prévue%s encore à confirmer.', $pending, $pending > 1 ? 's' : '', $pending > 1 ? 's' : '');
+        }
+
+        return ['code' => 'plan', 'text' => $text];
     }
 
     private function sessions(Collection $rows): ?array
