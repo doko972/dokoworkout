@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Aliment, valeurs pour 100 g : importé de CIQUAL (ciqual_code) ou créé par un compte (user_id).
 // user_id n'est pas fillable : il est rempli par le contrôleur, jamais par le formulaire.
-#[Fillable(['ciqual_code', 'name', 'food_group', 'kcal', 'protein_g', 'carbs_g', 'sugars_g', 'fat_g', 'fiber_g', 'salt_g'])]
+#[Fillable(['ciqual_code', 'name', 'food_group', 'kcal', 'protein_g', 'carbs_g', 'sugars_g', 'fat_g', 'fiber_g', 'salt_g', 'portion_label', 'portion_g'])]
 class Food extends Model
 {
     // Sans cette ligne, Laravel chercherait une table « food » (food est indénombrable en anglais)
@@ -35,6 +35,7 @@ class Food extends Model
             'fat_g' => 'float',
             'fiber_g' => 'float',
             'salt_g' => 'float',
+            'portion_g' => 'float',
         ];
     }
 

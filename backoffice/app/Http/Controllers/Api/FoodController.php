@@ -58,6 +58,15 @@ class FoodController extends Controller
         return response()->json(['data' => $this->format($food, false)], 201);
     }
 
+    // Modifier son aliment perso (valeurs, portion). Les aliments CIQUAL et ceux des autres comptes : 404.
+    public function update(FoodRequest $request, Food $food): JsonResponse
+    {
+        abort_unless($food->user_id === $request->user()->id, 404);
+        $food->update($request->validated());
+
+        return response()->json(['data' => $this->format($food, $request->user()->favoriteFoods()->where('foods.id', $food->id)->exists())]);
+    }
+
     public function favorite(Request $request, Food $food): Response
     {
         $this->authorizeFood($request->user(), $food);
@@ -93,6 +102,6 @@ class FoodController extends Controller
             'food_group' => $food->food_group,
             'is_custom' => $food->user_id !== null,
             'is_favorite' => $isFavorite,
-        ] + $food->only(Food::NUTRIENTS);
+        ] + $food->only([...Food::NUTRIENTS, 'portion_label', 'portion_g']);
     }
 }

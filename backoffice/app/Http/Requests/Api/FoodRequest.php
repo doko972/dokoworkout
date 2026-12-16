@@ -23,6 +23,9 @@ class FoodRequest extends FormRequest
             'sugars_g' => ['nullable', 'numeric', 'between:0,100'],
             'fiber_g' => ['nullable', 'numeric', 'between:0,100'],
             'salt_g' => ['nullable', 'numeric', 'between:0,100'],
+            // Portion facultative, mais les deux ensemble (« galette » = 240 g)
+            'portion_label' => ['nullable', 'required_with:portion_g', 'string', 'max:40'],
+            'portion_g' => ['nullable', 'required_with:portion_label', 'numeric', 'between:0.1,2000'],
         ];
     }
 
@@ -37,6 +40,8 @@ class FoodRequest extends FormRequest
             'sugars_g' => 'sucres',
             'fiber_g' => 'fibres',
             'salt_g' => 'sel',
+            'portion_label' => 'nom de la portion',
+            'portion_g' => 'poids de la portion',
         ];
     }
 }
