@@ -6,7 +6,7 @@ use App\Models\NutritionProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-// Profil nutrition envoyé par l'app (tous les champs, à la création comme à la modification)
+// Profil nutrition envoyé par l'app ou le formulaire du Profil (tous les champs, à la création comme à la modification)
 class NutritionProfileRequest extends FormRequest
 {
     public function authorize(): bool
@@ -19,10 +19,10 @@ class NutritionProfileRequest extends FormRequest
         return [
             // Calculs prévus pour un adulte
             'birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:-18 years', 'after:1900-01-01'],
-            'sex' => ['required', Rule::in(NutritionProfile::SEXES)],
+            'sex' => ['required', Rule::in(array_keys(NutritionProfile::SEXES))],
             'height_cm' => ['required', 'integer', 'between:120,230'],
-            'activity_level' => ['required', Rule::in(NutritionProfile::ACTIVITY_LEVELS)],
-            'goal' => ['required', Rule::in(NutritionProfile::GOALS)],
+            'activity_level' => ['required', Rule::in(array_keys(NutritionProfile::ACTIVITY_LEVELS))],
+            'goal' => ['required', Rule::in(array_keys(NutritionProfile::GOALS))],
         ];
     }
 

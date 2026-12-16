@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\ExerciseController;
+use App\Http\Controllers\Admin\FoodController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\SkillLevelController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NutritionProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\WorkoutController;
@@ -22,6 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::put('/profile/nutrition', [NutritionProfileController::class, 'update'])->name('profile.nutrition.update');
 
     // Programmes du compte connecté et leurs séances (accès contrôlé par ProgramPolicy)
     Route::resource('programs', ProgramController::class)->except('show');
@@ -39,6 +42,7 @@ Route::middleware('auth')->group(function () {
 // Back-office réservé à l'admin : URL /admin/..., noms de routes admin.*
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('exercises', ExerciseController::class)->except('show');
+    Route::resource('foods', FoodController::class)->except('show');
     Route::resource('skills', SkillController::class)->except('show');
     // Niveaux imbriqués dans leur skill : /admin/skills/{skill}/levels/{level}/edit
     Route::resource('skills.levels', SkillLevelController::class)->except(['index', 'show'])->scoped();

@@ -9,6 +9,10 @@
         </div>
 
         <div class="card">
+            @include('profile.partials.update-nutrition-profile-form')
+        </div>
+
+        <div class="card">
             @include('profile.partials.update-password-form')
         </div>
 
