@@ -9,7 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-// Écran Nutrition d'un jour : objectif (avec le détail du calcul), repas, total mangé et reste
+// Écran Nutrition d'un jour : objectif (avec le détail du calcul), repas, total mangé, total prévu et reste
 class NutritionDayController extends Controller
 {
     public function __invoke(Request $request, NutritionCalculator $calculator): JsonResponse
@@ -30,8 +30,12 @@ class NutritionDayController extends Controller
             $meal => $entries->where('meal', $meal)->map(fn ($entry) => MealEntryController::format($entry))->values(),
         ]);
 
-        $eaten = collect(['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g'])
-            ->mapWithKeys(fn ($key) => [$key => round($entries->sum(fn ($entry) => $entry->nutrients()[$key]), 1)]);
+        // Mangé = quantités confirmées seulement ; prévu = quantités prévues (null si rien n'est prévu ce jour-là)
+        $sum = fn ($lines, bool $planned) => collect(['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g'])
+            ->mapWithKeys(fn ($key) => [$key => round($lines->sum(fn ($entry) => $entry->nutrients($planned)[$key]), 1)]);
+        $eaten = $sum($entries, false);
+        $plannedEntries = $entries->whereNotNull('planned_g');
+        $planned = $plannedEntries->isEmpty() ? null : $sum($plannedEntries, true);
 
         $remaining = $day ? [
             'kcal' => (int) round($day['target']['calories'] - $eaten['kcal']),
@@ -49,6 +53,8 @@ class NutritionDayController extends Controller
             'target' => $day['target'] ?? null,
             'meals' => $meals,
             'eaten' => $eaten,
+            'planned' => $planned,
+            'pending' => $entries->filter(fn ($entry) => $entry->isPending())->count(),   // lignes prévues à confirmer
             'remaining' => $remaining,
             'source' => 'Anses. 2025. Table de composition nutritionnelle des aliments Ciqual',
         ]]);
