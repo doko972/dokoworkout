@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -90,6 +92,30 @@ class User extends Authenticatable
     public function bodyMeasurements(): HasMany
     {
         return $this->hasMany(BodyMeasurement::class);
+    }
+
+    // Profil nutrition (âge, sexe, taille, activité, objectif) : absent tant qu'il n'est pas rempli
+    public function nutritionProfile(): HasOne
+    {
+        return $this->hasOne(NutritionProfile::class);
+    }
+
+    // Journal des repas
+    public function mealEntries(): HasMany
+    {
+        return $this->hasMany(MealEntry::class);
+    }
+
+    // Aliments perso créés par le compte
+    public function foods(): HasMany
+    {
+        return $this->hasMany(Food::class);
+    }
+
+    // Aliments favoris (table pivot food_favorites)
+    public function favoriteFoods(): BelongsToMany
+    {
+        return $this->belongsToMany(Food::class, 'food_favorites')->withTimestamps();
     }
 
     // Comme dans la maquette : la séance qui suit, dans l'ordre du programme actif,
