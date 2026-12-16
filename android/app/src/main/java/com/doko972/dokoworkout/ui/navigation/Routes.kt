@@ -7,6 +7,7 @@ object Routes {
     const val CHOOSE_PROGRAM = "choose-program"
     const val MAXES = "maxes"
     const val HOME = "home"
+    const val NUTRITION = "nutrition"                   // onglet : journal du jour
     const val SKILLS = "skills"
     const val PROFILE = "profile"
     const val WORKOUT = "workout/{workoutId}"
@@ -18,10 +19,12 @@ object Routes {
     const val BODY = "body"                             // suivi du corps (depuis Profil)
     const val CALENDAR = "calendar"                     // jours entraînés et série de semaines (depuis Accueil)
     const val NUTRITION_PROFILE = "nutrition/profile"   // profil nutrition et objectif du jour (depuis Profil)
+    const val ADD_FOOD = "nutrition/add/{date}/{meal}"  // ajout d'un aliment à un repas (depuis l'onglet Nutrition)
 
     fun workout(workoutId: Int) = "workout/$workoutId"
     fun exercise(workoutId: Int) = "workout/$workoutId/run"
     fun summary(workoutId: Int) = "workout/$workoutId/summary"
     fun historyDetail(logId: Int) = "history/$logId"
     fun progress(exerciseId: Int) = "progress/$exerciseId"
+    fun addFood(date: String, meal: String) = "nutrition/add/$date/$meal"
 }

@@ -33,7 +33,7 @@ enum class NutritionGoal(val key: String, val label: String) {
     PRISE("prise", "Prise de muscle"),
 }
 
-// Objectif d'un jour (GET /api/nutrition/day). Les repas et le total mangé viendront avec l'onglet Nutrition.
+// Un jour (GET /api/nutrition/day) : objectif, lignes du journal par repas, total mangé et reste
 @Serializable
 data class NutritionDay(
     val date: String,
@@ -42,6 +42,82 @@ data class NutritionDay(
     val age: Int? = null,
     val sessions: List<NutritionSession> = emptyList(),
     val target: NutritionTarget? = null,
+    val meals: Map<String, List<MealEntry>> = emptyMap(),      // clé de Meal -> lignes, dans l'ordre d'ajout
+    val eaten: Macros = Macros(),
+    val remaining: Macros? = null,                             // null sans objectif ; négatif = dépassé
+    val source: String = "",                                   // citation CIQUAL, à afficher
+)
+
+// Calories et macros (total mangé, reste, ou une ligne du journal)
+@Serializable
+data class Macros(
+    val kcal: Double = 0.0,
+    @SerialName("protein_g") val proteinG: Double = 0.0,
+    @SerialName("carbs_g") val carbsG: Double = 0.0,
+    @SerialName("fat_g") val fatG: Double = 0.0,
+)
+
+// Les 4 repas du journal (clés de MealEntry::MEALS)
+enum class Meal(val key: String, val label: String) {
+    PETIT_DEJ("petit_dej", "Petit-déjeuner"),
+    DEJEUNER("dejeuner", "Déjeuner"),
+    COLLATION("collation", "Collation"),
+    DINER("diner", "Dîner"),
+}
+
+// Ligne du journal : un aliment, sa quantité et ce qu'elle apporte (calculé par le serveur)
+@Serializable
+data class MealEntry(
+    val id: Int,
+    @SerialName("eaten_on") val eatenOn: String,
+    val meal: String,
+    @SerialName("quantity_g") val quantityG: Double,
+    val food: FoodRef,
+    val kcal: Double,
+    @SerialName("protein_g") val proteinG: Double,
+    @SerialName("carbs_g") val carbsG: Double,
+    @SerialName("fat_g") val fatG: Double,
+)
+
+@Serializable
+data class FoodRef(val id: Int, val name: String)
+
+// Aliment (GET /api/foods...) : valeurs pour 100 g, null si CIQUAL ne la donne pas
+@Serializable
+data class Food(
+    val id: Int,
+    val name: String,
+    @SerialName("food_group") val foodGroup: String? = null,
+    @SerialName("is_custom") val isCustom: Boolean = false,
+    @SerialName("is_favorite") val isFavorite: Boolean = false,
+    val kcal: Double,
+    @SerialName("protein_g") val proteinG: Double? = null,
+    @SerialName("carbs_g") val carbsG: Double? = null,
+    @SerialName("fat_g") val fatG: Double? = null,
+)
+
+// Ajout au journal ; client_id évite un doublon si l'envoi est rejoué
+@Serializable
+data class NewMealEntry(
+    @SerialName("eaten_on") val eatenOn: String,
+    val meal: String,
+    @SerialName("food_id") val foodId: Int,
+    @SerialName("quantity_g") val quantityG: Double,
+    @SerialName("client_id") val clientId: String,
+)
+
+// Correction d'une ligne : seulement le repas et la quantité
+@Serializable
+data class MealEntryChange(val meal: String, @SerialName("quantity_g") val quantityG: Double)
+
+// Aliment perso recopié d'une étiquette (pour 100 g)
+@Serializable
+data class NewFood(
+    val name: String,
+    val kcal: Double,
+    @SerialName("protein_g") val proteinG: Double,
+    @SerialName("carbs_g") val carbsG: Double,
+    @SerialName("fat_g") val fatG: Double,
 )
 
 // Séance terminée ce jour-là et ses calories nettes
