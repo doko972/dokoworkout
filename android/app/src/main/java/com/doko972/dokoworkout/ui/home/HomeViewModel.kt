@@ -11,6 +11,7 @@ import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.api.toUserMessage
+import com.doko972.dokoworkout.data.model.NutritionDay
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.data.model.WorkoutSummary
@@ -23,6 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 data class HomeUiState(
     val loading: Boolean = true,
@@ -34,6 +36,7 @@ data class HomeUiState(
     val pendingDates: Map<Int, String> = emptyMap(),   // dernière séance en attente d'envoi, par id de séance
     val week: WeekStats? = null,                       // régularité (null : calendrier indisponible)
     val weeklyGoal: Int = 3,
+    val nutrition: NutritionDay? = null,              // journal du jour (null : indisponible)
 )
 
 class HomeViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
@@ -64,6 +67,8 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                     val history = async { repository.history() }
                     // Facultatif : si le calendrier ne répond pas (back-office pas encore à jour...), l'Accueil s'affiche sans
                     val calendar = async { runCatching { repository.calendar() }.getOrNull() }
+                    // Facultatif aussi : la carte Nutrition n'apparaît pas si le jour ne répond pas
+                    val nutrition = async { runCatching { repository.nutritionDay(LocalDate.now().toString()) }.getOrNull() }
 
                     // Le programme actif est celui de la prochaine séance
                     val serverNext = next.await()
@@ -92,6 +97,7 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                         pendingDates = pending.associate { it.workoutId to it.performedOn },   // la plus récente l'emporte
                         week = cal?.let { weekStats(trainedDays(repository, it.days), it.weeklyGoal) },
                         weeklyGoal = cal?.weeklyGoal ?: 3,
+                        nutrition = nutrition.await(),
                     )
                 }
             } catch (e: CancellationException) {
@@ -99,6 +105,15 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
             } catch (e: Exception) {
                 state.copy(loading = false, error = e.toUserMessage())
             }
+        }
+    }
+
+    // Carte Nutrition relue à chaque retour sur l'Accueil (repas ajoutés entre-temps dans l'onglet Nutrition)
+    fun refreshNutrition() {
+        if (state.loading) return
+        viewModelScope.launch {
+            runCatching { repository.nutritionDay(LocalDate.now().toString()) }
+                .onSuccess { state = state.copy(nutrition = it) }
         }
     }
 
