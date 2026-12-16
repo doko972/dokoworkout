@@ -18,6 +18,7 @@ fun AuthField(
     value: String,
     onValueChange: (String) -> Unit,
     keyboardType: KeyboardType = KeyboardType.Text,
+    mask: VisualTransformation = VisualTransformation.None,   // affichage seulement (ex. barres d'une date)
 ) {
     val isPassword = keyboardType == KeyboardType.Password
     OutlinedTextField(
@@ -25,7 +26,7 @@ fun AuthField(
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
-        visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (isPassword) PasswordVisualTransformation() else mask,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
