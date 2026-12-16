@@ -20,6 +20,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.UUID
 
 // Champs du formulaire « Créer un aliment » (valeurs pour 100 g, en texte tel que tapé)
@@ -35,6 +36,9 @@ data class CustomFoodForm(
 class AddFoodViewModel(savedStateHandle: SavedStateHandle, private val repository: Repository) : ViewModel() {
     // Jour et repas choisis dans l'onglet Nutrition (route nutrition/add/{date}/{meal})
     private val date: String = checkNotNull(savedStateHandle["date"])
+
+    // Jour à venir : l'aliment est prévu (pas encore mangé)
+    val isFuture = LocalDate.parse(date).isAfter(LocalDate.now())
 
     var query by mutableStateOf("")
         private set
@@ -148,7 +152,12 @@ class AddFoodViewModel(savedStateHandle: SavedStateHandle, private val repositor
             return
         }
         send {
-            repository.addMealEntry(NewMealEntry(date, meal, food.id, grams, clientId))
+            val entry = if (isFuture) {
+                NewMealEntry(date, meal, food.id, quantityG = null, plannedG = grams, clientId = clientId)
+            } else {
+                NewMealEntry(date, meal, food.id, quantityG = grams, plannedG = null, clientId = clientId)
+            }
+            repository.addMealEntry(entry)
             added = true
         }
     }

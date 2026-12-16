@@ -45,7 +45,7 @@ fun AddFoodScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Ajouter un aliment", style = MaterialTheme.typography.titleLarge)
+        Text(if (viewModel.isFuture) "Prévoir un aliment" else "Ajouter un aliment", style = MaterialTheme.typography.titleLarge)
         AuthField("Rechercher (ex. riz cuit)", viewModel.query, viewModel::changeQuery)
         ErrorText(viewModel.error)
 
@@ -126,7 +126,9 @@ private fun QuantityDialog(food: Food, viewModel: AddFoodViewModel) {
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::add, enabled = !viewModel.saving) { Text(if (viewModel.saving) "Ajout…" else "Ajouter") }
+            TextButton(onClick = viewModel::add, enabled = !viewModel.saving) {
+                Text(if (viewModel.saving) "Envoi…" else if (viewModel.isFuture) "Prévoir" else "Ajouter")
+            }
         },
         dismissButton = { TextButton(onClick = viewModel::closeSelection) { Text("Annuler") } },
     )
