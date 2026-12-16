@@ -17,6 +17,7 @@ import com.doko972.dokoworkout.data.model.NewFood
 import com.doko972.dokoworkout.data.model.NewMealEntry
 import com.doko972.dokoworkout.data.model.NutritionDay
 import com.doko972.dokoworkout.data.model.NutritionProfile
+import com.doko972.dokoworkout.data.model.NutritionSummary
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
@@ -109,6 +110,10 @@ interface DokoApi {
     // Un jour : date "2026-12-16"
     @GET("nutrition/day")
     suspend fun nutritionDay(@Query("date") date: String): DataResponse<NutritionDay>
+
+    // Bilan des derniers jours (7 à 60), jusqu'à aujourd'hui
+    @GET("nutrition/summary")
+    suspend fun nutritionSummary(@Query("days") days: Int): DataResponse<NutritionSummary>
 
     // Tous les mots de q dans le nom, favoris en tête (30 au plus)
     @GET("foods")

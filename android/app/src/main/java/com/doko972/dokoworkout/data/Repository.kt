@@ -16,6 +16,7 @@ import com.doko972.dokoworkout.data.model.NewFood
 import com.doko972.dokoworkout.data.model.NewMealEntry
 import com.doko972.dokoworkout.data.model.NutritionDay
 import com.doko972.dokoworkout.data.model.NutritionProfile
+import com.doko972.dokoworkout.data.model.NutritionSummary
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
@@ -180,6 +181,8 @@ class Repository(
 
     // Un jour du journal ("2026-12-16"), avec une copie locale par date pour le relire hors ligne
     suspend fun nutritionDay(date: String): NutritionDay = cached("nutrition-day-$date") { api.nutritionDay(date).data }
+
+    suspend fun nutritionSummary(days: Int): NutritionSummary = cached("nutrition-summary-$days") { api.nutritionSummary(days).data }
 
     // Aliments : recherche en ligne seulement ; favoris et récents gardés pour le hors ligne
     suspend fun searchFoods(query: String): List<Food> = api.searchFoods(query).data

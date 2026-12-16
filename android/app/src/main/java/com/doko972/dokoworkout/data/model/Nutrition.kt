@@ -152,3 +152,29 @@ data class NutritionTarget(
     @SerialName("carbs_g") val carbsG: Int,
     @SerialName("low_carbs") val lowCarbs: Boolean,            // glucides sous 2 g/kg
 )
+
+// Bilan sur plusieurs jours (GET /api/nutrition/summary) : une ligne par jour et des constats chiffrés
+@Serializable
+data class NutritionSummary(
+    val from: String,
+    val to: String,
+    val days: List<SummaryDay>,
+    val insights: List<Insight>,
+)
+
+@Serializable
+data class SummaryDay(
+    val date: String,
+    val logged: Boolean,                                       // au moins un aliment mangé noté
+    @SerialName("target_kcal") val targetKcal: Int? = null,
+    @SerialName("eaten_kcal") val eatenKcal: Int,
+    @SerialName("target_protein_g") val targetProteinG: Int? = null,
+    @SerialName("eaten_protein_g") val eatenProteinG: Double,
+    @SerialName("weight_kg") val weightKg: Double? = null,
+    val sessions: Int,
+    val completion: Int? = null,                               // réussite moyenne des séances du jour
+)
+
+// Constat écrit par le serveur (« Tu manges en moyenne… »)
+@Serializable
+data class Insight(val code: String, val text: String)

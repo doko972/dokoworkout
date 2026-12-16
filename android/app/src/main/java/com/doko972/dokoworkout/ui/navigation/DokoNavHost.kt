@@ -35,6 +35,7 @@ import com.doko972.dokoworkout.ui.maxes.MaxesScreen
 import com.doko972.dokoworkout.ui.nutrition.AddFoodScreen
 import com.doko972.dokoworkout.ui.nutrition.NutritionProfileScreen
 import com.doko972.dokoworkout.ui.nutrition.NutritionScreen
+import com.doko972.dokoworkout.ui.nutrition.SummaryScreen
 import com.doko972.dokoworkout.ui.profile.ProfileScreen
 import com.doko972.dokoworkout.ui.progress.ProgressScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
@@ -132,6 +133,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onResumeWorkout = { container.sessionStore.current?.let { navController.resume(it) } },
                     onOpenErrors = { navController.navigate(Routes.ERRORS) },
                     onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
+                    onOpenNutrition = { navController.navigateToTab(Routes.NUTRITION) },
                 )
             }
             composable(Routes.NUTRITION) { entry ->
@@ -142,8 +144,10 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onChangeHandled = { entry.savedStateHandle[NUTRITION_CHANGED] = false },
                     onAddFood = { date, meal -> navController.navigate(Routes.addFood(date, meal)) },
                     onOpenProfile = { navController.navigate(Routes.NUTRITION_PROFILE) },
+                    onOpenSummary = { navController.navigate(Routes.NUTRITION_SUMMARY) },
                 )
             }
+            composable(Routes.NUTRITION_SUMMARY) { SummaryScreen() }
             composable(
                 Routes.ADD_FOOD,
                 arguments = listOf(navArgument("date") { type = NavType.StringType }, navArgument("meal") { type = NavType.StringType }),

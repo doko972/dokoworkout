@@ -19,6 +19,7 @@ object Routes {
     const val BODY = "body"                             // suivi du corps (depuis Profil)
     const val CALENDAR = "calendar"                     // jours entraînés et série de semaines (depuis Accueil)
     const val NUTRITION_PROFILE = "nutrition/profile"   // profil nutrition et objectif du jour (depuis Profil)
+    const val NUTRITION_SUMMARY = "nutrition/summary"   // bilan 14 jours (depuis l'onglet Nutrition)
     const val ADD_FOOD = "nutrition/add/{date}/{meal}"  // ajout d'un aliment à un repas (depuis l'onglet Nutrition)
 
     fun workout(workoutId: Int) = "workout/$workoutId"

@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,7 @@ import com.doko972.dokoworkout.ui.components.ProgressRing
 import com.doko972.dokoworkout.ui.errors.rememberErrorLog
 import com.doko972.dokoworkout.ui.shortDate
 import com.doko972.dokoworkout.ui.todayText
+import kotlin.math.roundToInt
 
 // Accueil, d'après dashboard.js : prochaine séance mise en avant + les séances du programme actif
 @Composable
@@ -39,9 +41,11 @@ fun HomeScreen(
     onResumeWorkout: () -> Unit,
     onOpenErrors: () -> Unit,
     onOpenCalendar: () -> Unit,
+    onOpenNutrition: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state = viewModel.state
+    LaunchedEffect(Unit) { viewModel.refreshNutrition() }   // chaque fois que l'Accueil s'affiche
 
     if (state.loading || state.error != null) {
         LoadState(state.loading, state.error, onRetry = viewModel::load)
@@ -126,6 +130,41 @@ fun HomeScreen(
                         )
                     }
                     ProgressRing((week.thisWeek * 100 / state.weeklyGoal).coerceAtMost(100))
+                }
+            }
+        }
+
+        // Nutrition du jour : reste à manger et protéines ; un appui ouvre l'onglet Nutrition
+        state.nutrition?.let { day ->
+            DokoCard(modifier = Modifier.clickable(onClick = onOpenNutrition)) {
+                val target = day.target
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (target == null) {
+                            Text("Nutrition", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if ("profile" in day.missing) "Remplis ton profil nutrition pour avoir ton objectif."
+                                else "Note ton poids pour avoir ton objectif.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            val left = target.calories - day.eaten.kcal.roundToInt()
+                            Text(
+                                if (left >= 0) "Reste $left kcal" else "Dépassé de ${-left} kcal",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                "Protéines ${day.eaten.proteinG.roundToInt()} / ${target.proteinG} g" +
+                                    if (day.pending > 0) " · ${day.pending} à confirmer" else "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    if (target != null) {
+                        ProgressRing((day.eaten.kcal * 100 / target.calories).roundToInt().coerceIn(0, 100))
+                    }
                 }
             }
         }
