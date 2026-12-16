@@ -59,6 +59,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/foods/favorites', [FoodController::class, 'favorites']);
     Route::get('/foods/recent', [FoodController::class, 'recent']);
     Route::post('/foods', [FoodController::class, 'store']);                            // aliment perso
+    Route::put('/foods/{food}', [FoodController::class, 'update']);                     // son aliment perso
     Route::post('/foods/{food}/favorite', [FoodController::class, 'favorite']);
     Route::delete('/foods/{food}/favorite', [FoodController::class, 'unfavorite']);
     Route::post('/meals', [MealEntryController::class, 'store']);

@@ -29,6 +29,7 @@
                                 <th>Prot.</th>
                                 <th>Gluc.</th>
                                 <th>Lip.</th>
+                                <th>Portion</th>
                                 <th><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
@@ -41,6 +42,7 @@
                                     <td>{{ $food->protein_g ?? '—' }}</td>
                                     <td>{{ $food->carbs_g ?? '—' }}</td>
                                     <td>{{ $food->fat_g ?? '—' }}</td>
+                                    <td>{{ $food->portion_label ? $food->portion_label.' = '.$food->portion_g.' g' : '—' }}</td>
                                     <td class="table__actions">
                                         <a class="link" href="{{ route('admin.foods.edit', $food) }}">Modifier</a>
                                         <form method="POST" action="{{ route('admin.foods.destroy', $food) }}"

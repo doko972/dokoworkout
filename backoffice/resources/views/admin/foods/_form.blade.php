@@ -36,3 +36,17 @@
         </div>
     @endforeach
 </div>
+
+{{-- Portion : l'app propose alors de compter en portions (« 4 œufs ») au lieu des grammes --}}
+<div class="form__row">
+    <div class="form__field">
+        <x-input-label for="portion_label" value="Portion (facultatif, ex. œuf)" />
+        <x-text-input id="portion_label" type="text" name="portion_label" maxlength="40" :value="old('portion_label', $food->portion_label)" />
+        <x-input-error :messages="$errors->get('portion_label')" />
+    </div>
+    <div class="form__field">
+        <x-input-label for="portion_g" value="Poids d'une portion (g)" />
+        <x-text-input id="portion_g" type="number" name="portion_g" step="0.1" min="0.1" :value="old('portion_g', $food->portion_g)" />
+        <x-input-error :messages="$errors->get('portion_g')" />
+    </div>
+</div>

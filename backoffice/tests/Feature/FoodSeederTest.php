@@ -27,5 +27,12 @@ class FoodSeederTest extends TestCase
         $this->assertSame(130.0, $steak->kcal);
         $this->assertSame(21.9, $steak->protein_g);
         $this->assertSame(4.59, $steak->fat_g);
+
+        // Portions (database/data/portions.csv)
+        $egg = Food::where('ciqual_code', '22000')->first();
+        $this->assertSame('œuf', $egg->portion_label);
+        $this->assertSame(50.0, $egg->portion_g);
+        $this->assertSame(136, Food::whereNotNull('portion_g')->count());
+        $this->assertNull(Food::where('ciqual_code', '9104')->value('portion_g'));   // riz cuit : pas de portion
     }
 }
