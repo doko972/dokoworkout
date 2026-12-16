@@ -124,6 +124,10 @@ interface DokoApi {
     @POST("foods")
     suspend fun createFood(@Body body: NewFood): DataResponse<Food>
 
+    // Son propre aliment perso seulement
+    @PUT("foods/{id}")
+    suspend fun updateFood(@Path("id") foodId: Int, @Body body: NewFood): DataResponse<Food>
+
     @POST("foods/{id}/favorite")
     suspend fun addFavorite(@Path("id") foodId: Int): Response<Unit>
 

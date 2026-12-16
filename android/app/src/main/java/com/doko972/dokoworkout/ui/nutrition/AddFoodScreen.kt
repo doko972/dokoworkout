@@ -3,6 +3,8 @@ package com.doko972.dokoworkout.ui.nutrition
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,7 +86,9 @@ private fun FoodList(title: String?, foods: List<Food>, viewModel: AddFoodViewMo
                 Column(modifier = Modifier.weight(1f)) {
                     Text(food.name, style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "${food.kcal.roundToInt()} kcal / 100 g" + if (food.isCustom) " · perso" else "",
+                        "${food.kcal.roundToInt()} kcal / 100 g" +
+                            (food.portionG?.let { " · ${food.portionLabel} = ${formatNumber(it)} g" } ?: "") +
+                            if (food.isCustom) " · perso" else "",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -105,24 +110,44 @@ private fun FavoriteButton(food: Food, viewModel: AddFoodViewModel) {
     }
 }
 
-// Quantité et repas, avec ce que ça apporte (calculé ici pour l'aperçu, le serveur refait le calcul)
+// Quantité (en portions ou en grammes) et repas, avec ce que ça apporte
+// (calculé ici pour l'aperçu, le serveur refait le calcul)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QuantityDialog(food: Food, viewModel: AddFoodViewModel) {
-    val grams = parseQuantity(viewModel.quantity) ?: 0.0
+    val grams = viewModel.grams() ?: 0.0
     fun part(per100: Double?) = (per100 ?: 0.0) * grams / 100
+    val portionG = food.portionG
     AlertDialog(
         onDismissRequest = viewModel::closeSelection,
         title = { Text(food.name) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AuthField("Quantité (g)", viewModel.quantity, { viewModel.quantity = it }, KeyboardType.Decimal)
+                // Portions (« œuf = 50 g ») ou grammes : seulement si l'aliment a une portion
+                if (portionG != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = viewModel.byPortion,
+                            onClick = { viewModel.changeUnit(true) },
+                            label = { Text("${food.portionLabel} (${formatNumber(portionG)} g)") },
+                        )
+                        FilterChip(selected = !viewModel.byPortion, onClick = { viewModel.changeUnit(false) }, label = { Text("grammes") })
+                    }
+                }
+                val label = if (viewModel.byPortion) "Nombre (${food.portionLabel})" else "Quantité (g)"
+                AuthField(label, viewModel.quantity, { viewModel.quantity = it }, KeyboardType.Decimal)
                 Text(
-                    "${part(food.kcal).roundToInt()} kcal · P ${formatNumber(round1(part(food.proteinG)))} g · " +
+                    (if (viewModel.byPortion) "${formatNumber(round1(grams))} g · " else "") +
+                        "${part(food.kcal).roundToInt()} kcal · P ${formatNumber(round1(part(food.proteinG)))} g · " +
                         "G ${formatNumber(round1(part(food.carbsG)))} g · L ${formatNumber(round1(part(food.fatG)))} g",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 MealChips(viewModel.meal) { viewModel.meal = it }
                 ErrorText(viewModel.saveError)
+                // Son aliment perso : corriger ses valeurs ou lui donner une portion
+                if (food.isCustom) {
+                    TextButton(onClick = { viewModel.editCustomFood(food) }) { Text("Modifier l'aliment") }
+                }
             }
         },
         confirmButton = {
@@ -143,7 +168,7 @@ private fun CustomFoodDialog(form: CustomFoodForm, viewModel: AddFoodViewModel) 
     }
     AlertDialog(
         onDismissRequest = { viewModel.customForm = null },
-        title = { Text("Créer un aliment") },
+        title = { Text(if (form.foodId == null) "Créer un aliment" else "Modifier l'aliment") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Valeurs pour 100 g, recopiées de l'étiquette.", style = MaterialTheme.typography.bodyMedium)
@@ -152,11 +177,16 @@ private fun CustomFoodDialog(form: CustomFoodForm, viewModel: AddFoodViewModel) 
                 AuthField("Protéines (g)", form.protein, { update(form.copy(protein = it)) }, KeyboardType.Decimal)
                 AuthField("Glucides (g)", form.carbs, { update(form.copy(carbs = it)) }, KeyboardType.Decimal)
                 AuthField("Lipides (g)", form.fat, { update(form.copy(fat = it)) }, KeyboardType.Decimal)
+                Text("Portion (facultatif) : par exemple galette, 240 g.", style = MaterialTheme.typography.bodyMedium)
+                AuthField("Nom de la portion", form.portionLabel, { update(form.copy(portionLabel = it)) })
+                AuthField("Poids d'une portion (g)", form.portionG, { update(form.copy(portionG = it)) }, KeyboardType.Decimal)
                 ErrorText(viewModel.saveError)
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::createCustomFood, enabled = !viewModel.saving) { Text("Créer") }
+            TextButton(onClick = viewModel::saveCustomFood, enabled = !viewModel.saving) {
+                Text(if (form.foodId == null) "Créer" else "Enregistrer")
+            }
         },
         dismissButton = { TextButton(onClick = { viewModel.customForm = null }) { Text("Annuler") } },
     )
