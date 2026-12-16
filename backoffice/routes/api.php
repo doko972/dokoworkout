@@ -4,6 +4,10 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BodyMeasurementController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\ExerciseProgressController;
+use App\Http\Controllers\Api\FoodController;
+use App\Http\Controllers\Api\MealEntryController;
+use App\Http\Controllers\Api\NutritionDayController;
+use App\Http\Controllers\Api\NutritionProfileController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\ProgramTemplateController;
 use App\Http\Controllers\Api\RecordController;
@@ -44,4 +48,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/body/{bodyMeasurement}', [BodyMeasurementController::class, 'destroy']);
     Route::get('/calendar', [CalendarController::class, 'index']);                     // jours entraînés
     Route::put('/calendar/goal', [CalendarController::class, 'updateGoal']);           // séances par semaine
+
+    // Nutrition
+    Route::get('/nutrition/profile', [NutritionProfileController::class, 'show']);
+    Route::put('/nutrition/profile', [NutritionProfileController::class, 'update']);
+    Route::get('/nutrition/day', NutritionDayController::class);                        // ?date=2026-12-16 (aujourd'hui par défaut)
+    Route::get('/foods', [FoodController::class, 'index']);                             // ?q=riz
+    Route::get('/foods/favorites', [FoodController::class, 'favorites']);
+    Route::get('/foods/recent', [FoodController::class, 'recent']);
+    Route::post('/foods', [FoodController::class, 'store']);                            // aliment perso
+    Route::post('/foods/{food}/favorite', [FoodController::class, 'favorite']);
+    Route::delete('/foods/{food}/favorite', [FoodController::class, 'unfavorite']);
+    Route::post('/meals', [MealEntryController::class, 'store']);
+    Route::put('/meals/{mealEntry}', [MealEntryController::class, 'update']);
+    Route::delete('/meals/{mealEntry}', [MealEntryController::class, 'destroy']);
 });

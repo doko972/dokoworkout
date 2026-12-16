@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,15 @@ class Food extends Model
 {
     // Sans cette ligne, Laravel chercherait une table « food » (food est indénombrable en anglais)
     protected $table = 'foods';
+
+    // Valeurs nutritionnelles pour 100 g, dans l'ordre de l'écran
+    public const NUTRIENTS = ['kcal', 'protein_g', 'carbs_g', 'sugars_g', 'fat_g', 'fiber_g', 'salt_g'];
+
+    // Food::visibleTo($user) : aliments CIQUAL + aliments perso de ce compte
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $user->id));
+    }
 
     protected function casts(): array
     {

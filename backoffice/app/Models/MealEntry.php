@@ -21,6 +21,19 @@ class MealEntry extends Model
         ];
     }
 
+    /**
+     * Valeurs de la quantité mangée (quantité x valeur pour 100 g).
+     * Une valeur inconnue de l'aliment compte pour 0 dans les totaux.
+     *
+     * @return array<string, float>
+     */
+    public function nutrients(): array
+    {
+        return collect(Food::NUTRIENTS)
+            ->mapWithKeys(fn ($key) => [$key => round(($this->food->{$key} ?? 0) * $this->quantity_g / 100, 1)])
+            ->all();
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
