@@ -21,6 +21,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
 
 data class NutritionProfileUiState(
     val loading: Boolean = true,
@@ -32,8 +33,9 @@ class NutritionProfileViewModel(private val repository: Repository) : ViewModel(
     var state by mutableStateOf(NutritionProfileUiState())
         private set
 
-    // Formulaire : date au format français "01/06/1981", taille en texte, choix par défaut
+    // Formulaire : date en 8 chiffres "01061981" (les barres sont seulement affichées), taille en texte, choix par défaut
     var birthDate by mutableStateOf("")
+        private set
     var height by mutableStateOf("")
     var sex by mutableStateOf(NutritionSex.HOMME)
     var activity by mutableStateOf(ActivityLevel.SEDENTAIRE)
@@ -70,6 +72,11 @@ class NutritionProfileViewModel(private val repository: Repository) : ViewModel(
         }
     }
 
+    // Chiffres seulement, 8 au plus (un « / » ou un espace collé est ignoré)
+    fun changeBirthDate(text: String) {
+        birthDate = text.filter(Char::isDigit).take(8)
+    }
+
     // Profil déjà rempli : le formulaire le montre
     private fun fill(profile: NutritionProfile) {
         birthDate = LocalDate.parse(profile.birthDate).format(frenchDate)
@@ -80,7 +87,7 @@ class NutritionProfileViewModel(private val repository: Repository) : ViewModel(
     }
 
     fun save() {
-        val date = runCatching { LocalDate.parse(birthDate.trim(), frenchDate) }.getOrNull()
+        val date = runCatching { LocalDate.parse(birthDate, frenchDate) }.getOrNull()   // 31/02 refusé
         val heightCm = height.trim().toIntOrNull()
         if (date == null) {
             saveError = "Date de naissance au format JJ/MM/AAAA, par exemple 01/06/1981."
@@ -111,7 +118,7 @@ class NutritionProfileViewModel(private val repository: Repository) : ViewModel(
     }
 
     companion object {
-        private val frenchDate = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+        private val frenchDate = DateTimeFormatter.ofPattern("ddMMuuuu").withResolverStyle(ResolverStyle.STRICT)
         val Factory = viewModelFactory { initializer { NutritionProfileViewModel(repository()) } }
     }
 }

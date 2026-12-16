@@ -26,6 +26,7 @@ import com.doko972.dokoworkout.data.model.NutritionGoal
 import com.doko972.dokoworkout.data.model.NutritionSex
 import com.doko972.dokoworkout.data.model.NutritionTarget
 import com.doko972.dokoworkout.ui.components.AuthField
+import com.doko972.dokoworkout.ui.components.DateMask
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
@@ -124,7 +125,7 @@ private fun ProfileForm(viewModel: NutritionProfileViewModel) {
     DokoCard {
         Text("Mon profil", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AuthField("Date de naissance (JJ/MM/AAAA)", viewModel.birthDate, { viewModel.birthDate = it }, KeyboardType.Number)
+            AuthField("Date de naissance (JJ/MM/AAAA)", viewModel.birthDate, viewModel::changeBirthDate, KeyboardType.Number, DateMask)
             AuthField("Taille (cm)", viewModel.height, { viewModel.height = it }, KeyboardType.Number)
 
             Label("Sexe")
