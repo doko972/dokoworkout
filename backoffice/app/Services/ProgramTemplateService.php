@@ -44,7 +44,7 @@ class ProgramTemplateService
             $copy->forceFill(['template_id' => $template->id])->save();
 
             foreach ($template->workouts()->with('lines')->get() as $workout) {
-                $newWorkout = $copy->workouts()->create($workout->only('name', 'position', 'image_path'));
+                $newWorkout = $copy->workouts()->create($workout->only('name', 'position', 'met', 'image_path'));
 
                 foreach ($workout->lines as $line) {
                     $newWorkout->lines()->create($line->only(
