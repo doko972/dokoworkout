@@ -10,6 +10,8 @@ import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
+import com.doko972.dokoworkout.data.model.NutritionDay
+import com.doko972.dokoworkout.data.model.NutritionProfile
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
@@ -90,6 +92,17 @@ interface DokoApi {
 
     @PUT("calendar/goal")
     suspend fun saveWeeklyGoal(@Body body: WeeklyGoalRequest): DataResponse<Calendar>
+
+    // 404 tant que le profil n'est pas rempli
+    @GET("nutrition/profile")
+    suspend fun nutritionProfile(): DataResponse<NutritionProfile>
+
+    @PUT("nutrition/profile")
+    suspend fun saveNutritionProfile(@Body body: NutritionProfile): DataResponse<NutritionProfile>
+
+    // Objectif du jour (aujourd'hui par défaut)
+    @GET("nutrition/day")
+    suspend fun nutritionDay(): DataResponse<NutritionDay>
 
     @GET("program-templates")
     suspend fun programTemplates(): DataResponse<List<Program>>

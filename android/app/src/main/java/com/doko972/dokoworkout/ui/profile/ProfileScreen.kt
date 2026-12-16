@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.doko972.dokoworkout.ui.theme.Gold
@@ -51,6 +52,7 @@ fun ProfileScreen(
     onOpenErrors: () -> Unit,
     onOpenProgress: (Int) -> Unit,
     onOpenBody: () -> Unit,
+    onOpenNutrition: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
@@ -78,6 +80,8 @@ fun ProfileScreen(
             MenuRow(Icons.Filled.Edit, "Mes max", "Perfs de référence des charges", onEditMaxes)
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             MenuRow(Icons.Filled.Face, "Mon corps", "Poids et mensurations", onOpenBody)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            MenuRow(Icons.Filled.Favorite, "Profil nutrition", "Objectif du jour en calories et macros", onOpenNutrition)
         }
 
         // Séances faites hors ligne : pas encore de détail ni de réussite (calculés par le serveur à l'envoi)
