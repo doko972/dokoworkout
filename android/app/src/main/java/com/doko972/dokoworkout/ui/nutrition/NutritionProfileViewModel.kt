@@ -59,7 +59,7 @@ class NutritionProfileViewModel(private val repository: Repository) : ViewModel(
                 // Les deux appels en même temps ; coroutineScope : une erreur n'arrête pas l'app
                 val (profile, day) = coroutineScope {
                     val profile = async { repository.nutritionProfile() }
-                    val day = async { repository.nutritionDay() }
+                    val day = async { repository.nutritionDay(LocalDate.now().toString()) }
                     profile.await() to day.await()
                 }
                 profile?.let(::fill)
@@ -105,7 +105,7 @@ class NutritionProfileViewModel(private val repository: Repository) : ViewModel(
         viewModelScope.launch {
             try {
                 repository.saveNutritionProfile(profile)   // réseau obligatoire ; le serveur vérifie les 18 ans
-                state = state.copy(day = repository.nutritionDay())   // objectif recalculé avec le nouveau profil
+                state = state.copy(day = repository.nutritionDay(LocalDate.now().toString()))   // objectif recalculé avec le nouveau profil
                 saved = true
             } catch (e: CancellationException) {
                 throw e

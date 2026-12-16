@@ -9,7 +9,12 @@ import com.doko972.dokoworkout.data.model.ExerciseProgress
 import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
+import com.doko972.dokoworkout.data.model.Food
 import com.doko972.dokoworkout.data.model.LoginRequest
+import com.doko972.dokoworkout.data.model.MealEntry
+import com.doko972.dokoworkout.data.model.MealEntryChange
+import com.doko972.dokoworkout.data.model.NewFood
+import com.doko972.dokoworkout.data.model.NewMealEntry
 import com.doko972.dokoworkout.data.model.NutritionDay
 import com.doko972.dokoworkout.data.model.NutritionProfile
 import com.doko972.dokoworkout.data.model.Program
@@ -27,6 +32,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 // Routes de l'API Laravel (backoffice/routes/api.php). Retrofit écrit le code des appels à partir de ces lignes.
 // Les autres routes (séances, historique...) seront ajoutées aux étapes qui les utilisent.
@@ -100,9 +106,38 @@ interface DokoApi {
     @PUT("nutrition/profile")
     suspend fun saveNutritionProfile(@Body body: NutritionProfile): DataResponse<NutritionProfile>
 
-    // Objectif du jour (aujourd'hui par défaut)
+    // Un jour : date "2026-12-16"
     @GET("nutrition/day")
-    suspend fun nutritionDay(): DataResponse<NutritionDay>
+    suspend fun nutritionDay(@Query("date") date: String): DataResponse<NutritionDay>
+
+    // Tous les mots de q dans le nom, favoris en tête (30 au plus)
+    @GET("foods")
+    suspend fun searchFoods(@Query("q") query: String): DataResponse<List<Food>>
+
+    @GET("foods/favorites")
+    suspend fun favoriteFoods(): DataResponse<List<Food>>
+
+    // 20 derniers aliments mangés
+    @GET("foods/recent")
+    suspend fun recentFoods(): DataResponse<List<Food>>
+
+    @POST("foods")
+    suspend fun createFood(@Body body: NewFood): DataResponse<Food>
+
+    @POST("foods/{id}/favorite")
+    suspend fun addFavorite(@Path("id") foodId: Int): Response<Unit>
+
+    @DELETE("foods/{id}/favorite")
+    suspend fun removeFavorite(@Path("id") foodId: Int): Response<Unit>
+
+    @POST("meals")
+    suspend fun addMealEntry(@Body body: NewMealEntry): DataResponse<MealEntry>
+
+    @PUT("meals/{id}")
+    suspend fun updateMealEntry(@Path("id") id: Int, @Body body: MealEntryChange): DataResponse<MealEntry>
+
+    @DELETE("meals/{id}")
+    suspend fun deleteMealEntry(@Path("id") id: Int): Response<Unit>
 
     @GET("program-templates")
     suspend fun programTemplates(): DataResponse<List<Program>>

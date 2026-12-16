@@ -1,6 +1,7 @@
 package com.doko972.dokoworkout.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
@@ -11,11 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 
-// Les 3 onglets de la barre du bas
+// Les 4 onglets de la barre du bas
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
     Tab(Routes.HOME, "Accueil", Icons.Filled.Home),
+    Tab(Routes.NUTRITION, "Nutrition", Icons.Filled.Favorite),
     Tab(Routes.SKILLS, "Skills", Icons.Filled.Star),
     Tab(Routes.PROFILE, "Profil", Icons.Filled.Person),
 )

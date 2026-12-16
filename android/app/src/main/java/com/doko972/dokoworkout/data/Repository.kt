@@ -9,7 +9,11 @@ import com.doko972.dokoworkout.data.model.ExerciseProgress
 import com.doko972.dokoworkout.data.model.ExerciseRecord
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.data.model.LoginRequest
+import com.doko972.dokoworkout.data.model.Food
 import com.doko972.dokoworkout.data.model.MaxPerformance
+import com.doko972.dokoworkout.data.model.MealEntryChange
+import com.doko972.dokoworkout.data.model.NewFood
+import com.doko972.dokoworkout.data.model.NewMealEntry
 import com.doko972.dokoworkout.data.model.NutritionDay
 import com.doko972.dokoworkout.data.model.NutritionProfile
 import com.doko972.dokoworkout.data.model.Program
@@ -174,7 +178,36 @@ class Repository(
     suspend fun saveNutritionProfile(profile: NutritionProfile): NutritionProfile =
         api.saveNutritionProfile(profile).data.also { cache.write("nutrition-profile", serializer<NutritionProfile?>(), it) }
 
-    suspend fun nutritionDay(): NutritionDay = cached("nutrition-day") { api.nutritionDay().data }
+    // Un jour du journal ("2026-12-16"), avec une copie locale par date pour le relire hors ligne
+    suspend fun nutritionDay(date: String): NutritionDay = cached("nutrition-day-$date") { api.nutritionDay(date).data }
+
+    // Aliments : recherche en ligne seulement ; favoris et récents gardés pour le hors ligne
+    suspend fun searchFoods(query: String): List<Food> = api.searchFoods(query).data
+
+    suspend fun favoriteFoods(): List<Food> = cached("foods-favorites") { api.favoriteFoods().data }
+
+    suspend fun recentFoods(): List<Food> = cached("foods-recent") { api.recentFoods().data }
+
+    suspend fun createFood(food: NewFood): Food = api.createFood(food).data
+
+    suspend fun setFavorite(foodId: Int, favorite: Boolean) {
+        val response = if (favorite) api.addFavorite(foodId) else api.removeFavorite(foodId)
+        if (!response.isSuccessful) throw HttpException(response)
+    }
+
+    // Journal : écriture réseau obligatoire (l'écran relit le jour ensuite)
+    suspend fun addMealEntry(entry: NewMealEntry) {
+        api.addMealEntry(entry)
+    }
+
+    suspend fun updateMealEntry(id: Int, change: MealEntryChange) {
+        api.updateMealEntry(id, change)
+    }
+
+    suspend fun deleteMealEntry(id: Int) {
+        val response = api.deleteMealEntry(id)
+        if (!response.isSuccessful) throw HttpException(response)
+    }
 
     // En ligne : télécharge à l'avance le détail des séances du programme et de l'historique récent,
     // pour pouvoir les ouvrir plus tard sans réseau. On s'arrête dès que le réseau manque.

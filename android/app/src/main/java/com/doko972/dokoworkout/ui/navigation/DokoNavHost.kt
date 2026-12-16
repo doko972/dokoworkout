@@ -32,7 +32,9 @@ import com.doko972.dokoworkout.ui.history.HistoryDetailScreen
 import com.doko972.dokoworkout.ui.home.HomeScreen
 import com.doko972.dokoworkout.ui.login.LoginScreen
 import com.doko972.dokoworkout.ui.maxes.MaxesScreen
+import com.doko972.dokoworkout.ui.nutrition.AddFoodScreen
 import com.doko972.dokoworkout.ui.nutrition.NutritionProfileScreen
+import com.doko972.dokoworkout.ui.nutrition.NutritionScreen
 import com.doko972.dokoworkout.ui.profile.ProfileScreen
 import com.doko972.dokoworkout.ui.progress.ProgressScreen
 import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
@@ -132,6 +134,25 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
                 )
             }
+            composable(Routes.NUTRITION) { entry ->
+                // Drapeau posé par l'écran d'ajout : le jour est relu au retour
+                val changed by entry.savedStateHandle.getStateFlow(NUTRITION_CHANGED, false).collectAsState()
+                NutritionScreen(
+                    changed = changed,
+                    onChangeHandled = { entry.savedStateHandle[NUTRITION_CHANGED] = false },
+                    onAddFood = { date, meal -> navController.navigate(Routes.addFood(date, meal)) },
+                    onOpenProfile = { navController.navigate(Routes.NUTRITION_PROFILE) },
+                )
+            }
+            composable(
+                Routes.ADD_FOOD,
+                arguments = listOf(navArgument("date") { type = NavType.StringType }, navArgument("meal") { type = NavType.StringType }),
+            ) {
+                AddFoodScreen(onAdded = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(NUTRITION_CHANGED, true)
+                    navController.popBackStack()
+                })
+            }
             composable(Routes.SKILLS) { SkillsScreen() }
             composable(Routes.PROFILE) {
                 ProfileScreen(
@@ -195,6 +216,9 @@ private fun NavHostController.resume(session: ActiveSession) {
 private fun NavHostController.goHome() {
     navigate(Routes.HOME) { popUpTo(graph.id) { inclusive = true } }
 }
+
+// Clé du drapeau « journal modifié » entre l'ajout d'un aliment et l'onglet Nutrition
+private const val NUTRITION_CHANGED = "nutritionChanged"
 
 // Changement d'onglet : Accueil reste à la base de l'historique (Retour depuis Skills ramène à Accueil),
 // un seul exemplaire de chaque onglet, et son état (défilement...) est mémorisé quand on en change
