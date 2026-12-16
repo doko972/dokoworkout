@@ -15,6 +15,8 @@ class WorkoutRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'position' => ['required', 'integer', 'min:1', 'max:255'],
+            // Absent : la séance garde sa valeur (5.0 par défaut)
+            'met' => ['sometimes', 'numeric', 'between:1,20'],
         ] + $this->imageRules();
     }
 
@@ -23,6 +25,7 @@ class WorkoutRequest extends FormRequest
         return [
             'name' => 'nom',
             'position' => 'ordre',
+            'met' => 'MET',
         ];
     }
 }

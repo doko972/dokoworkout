@@ -12,4 +12,12 @@
     </div>
 </div>
 
+{{-- Sert à estimer les calories de la séance (Nutrition) avec la durée du chrono --}}
+<div class="form__field">
+    <x-input-label for="met" value="MET (intensité)" />
+    <x-text-input id="met" type="number" name="met" step="0.1" min="1" max="20" :value="old('met', $workout->met)" required />
+    <p class="text-muted">Repères : musculation modérée 3,5 · musculation / street workout avec repos 5 · musculation intensive 6 · circuit training 8.</p>
+    <x-input-error :messages="$errors->get('met')" />
+</div>
+
 <x-image-field :path="$workout->image_path" />

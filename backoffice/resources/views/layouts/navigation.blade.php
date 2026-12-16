@@ -51,6 +51,12 @@
                         Skills
                     </a>
                 </li>
+                <li>
+                    <a class="sidebar__link {{ request()->routeIs('admin.foods.*') ? 'is-active' : '' }}" href="{{ route('admin.foods.index') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 7c-2-3-7-2.5-7 2.5C5 15 9 21 12 19c3 2 7-4 7-9.5S14 4 12 7zM12 7c0-2 1-3.5 3-4"/></svg>
+                        Aliments
+                    </a>
+                </li>
                 <li class="sidebar__section">Administration</li>
                 <li>
                     <a class="sidebar__link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}" href="{{ route('admin.users.index') }}">
