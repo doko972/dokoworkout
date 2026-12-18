@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatNumber
+import com.doko972.dokoworkout.ui.formatTargetSummary
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.theme.Black
 import com.doko972.dokoworkout.ui.theme.Gold
@@ -58,10 +59,21 @@ fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
             // Ce qui suit le repos
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("Repos", style = MaterialTheme.typography.titleSmall, color = OnDark)
-                val next = if (session.nextExerciseAfterRest) session.nextLine?.exercise?.name else line.exercise.name
-                next?.let {
+                val nextLine = if (session.nextExerciseAfterRest) session.nextLine else line
+                nextLine?.let {
                     SmallLine("Ensuite :")
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    // Nouvel exercice : nom sur une ligne puis "60 kg · 4 × 8" ; même exercice : le nom seul, sur deux lignes
+                    val targetLabel = if (session.nextExerciseAfterRest) formatTargetSummary(it.target, withLevelName = false) else null
+                    Text(
+                        it.exercise.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OnDark,
+                        maxLines = if (targetLabel != null) 1 else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    targetLabel?.let { label ->
+                        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Gold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
