@@ -48,6 +48,7 @@ fun RestPanel(
     lastSetLabel: String?,
     upcomingExercise: String?,
     nextName: String,
+    nextTargetLabel: String?,
     nextSetLabel: String?,
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
@@ -92,9 +93,10 @@ fun RestPanel(
             Button(onClick = onEnd, colors = goldButtonColors(), modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
         }
         Text("À suivre", color = OnDark.copy(alpha = 0.65f))
-        // Deux lignes : le nom de l'exercice, puis la série en dessous
+        // Le nom de l'exercice, son objectif s'il change d'exercice ("60 kg · 4 × 8"), puis la série en dessous
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(nextName, style = MaterialTheme.typography.titleMedium, color = OnDark, textAlign = TextAlign.Center)
+            nextTargetLabel?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = Gold, textAlign = TextAlign.Center) }
             nextSetLabel?.let { Text(it, color = OnDark.copy(alpha = 0.65f)) }
         }
     }
