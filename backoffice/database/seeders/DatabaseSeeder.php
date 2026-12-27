@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             CatalogSeeder::class,
             ProgramSeeder::class,
             FoodSeeder::class,
+            MyFoodsSeeder::class,
         ]);
     }
 }
