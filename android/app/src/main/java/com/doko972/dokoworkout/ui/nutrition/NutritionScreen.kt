@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -214,6 +215,7 @@ private fun Bar(eaten: Double, target: Int) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MealCard(
     meal: Meal,
@@ -242,12 +244,14 @@ private fun MealCard(
         entries.forEach { entry ->
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             EntryRow(entry, isFuture, onEdit)
-            // Le jour venu, une ligne prévue attend sa confirmation (« Corriger » = toucher la ligne)
+            // Le jour venu, une ligne prévue attend sa confirmation (« Modifier » = toucher la ligne).
+            // FlowRow et marges réduites : un bouton qui ne tient pas passe à la ligne au lieu d'être écrasé
             if (!isFuture && entry.quantityG == null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { onConfirm(entry, true) }, enabled = !saving) { Text("Mangé") }
-                    TextButton(onClick = { onEdit(entry) }, enabled = !saving) { Text("Autre quantité") }
-                    TextButton(onClick = { onConfirm(entry, false) }, enabled = !saving) {
+                val padding = PaddingValues(horizontal = 8.dp)
+                FlowRow {
+                    TextButton(onClick = { onConfirm(entry, true) }, enabled = !saving, contentPadding = padding) { Text("Mangé") }
+                    TextButton(onClick = { onEdit(entry) }, enabled = !saving, contentPadding = padding) { Text("Modifier") }
+                    TextButton(onClick = { onConfirm(entry, false) }, enabled = !saving, contentPadding = padding) {
                         Text("Pas mangé", color = MaterialTheme.colorScheme.error)
                     }
                 }
