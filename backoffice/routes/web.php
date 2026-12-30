@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\SkillLevelController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MealPlanController;
+use App\Http\Controllers\MealPlanDayController;
 use App\Http\Controllers\NutritionProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
@@ -38,6 +40,11 @@ Route::middleware('auth')->group(function () {
 
     // Recettes du compte connecté : aliments perso composés d'autres aliments
     Route::resource('recipes', RecipeController::class)->except('show');
+
+    // Semaines types du compte connecté, et les menus d'un jour (1 = lundi ... 7 = dimanche)
+    Route::resource('meal-plans', MealPlanController::class)->except('show');
+    Route::get('meal-plans/{meal_plan}/days/{weekday}', [MealPlanDayController::class, 'edit'])->name('meal-plans.days.edit')->whereIn('weekday', range(1, 7));
+    Route::put('meal-plans/{meal_plan}/days/{weekday}', [MealPlanDayController::class, 'update'])->name('meal-plans.days.update')->whereIn('weekday', range(1, 7));
 
     // Historique des séances réalisées : /history et /history/{workoutLog}
     Route::resource('history', WorkoutLogController::class)->only(['index', 'show'])->parameters(['history' => 'workoutLog']);

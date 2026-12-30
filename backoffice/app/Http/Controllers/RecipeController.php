@@ -52,7 +52,7 @@ class RecipeController extends Controller
         try {
             $recipe->delete();
         } catch (QueryException) {
-            return back()->with('error', "« {$recipe->name} » est utilisée dans ton journal des repas : suppression impossible.");
+            return back()->with('error', "« {$recipe->name} » est utilisée dans ton journal des repas ou une semaine type : suppression impossible.");
         }
 
         return redirect()->route('recipes.index')->with('success', 'Recette supprimée.');

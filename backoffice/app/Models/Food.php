@@ -92,6 +92,18 @@ class Food extends Model
         $this->save();
     }
 
+    /**
+     * Valeurs pour une quantité donnée. Une valeur inconnue compte pour 0.
+     *
+     * @return array<string, float>
+     */
+    public function nutrientsFor(float $grams): array
+    {
+        return collect(self::NUTRIENTS)
+            ->mapWithKeys(fn ($key) => [$key => round(($this->{$key} ?? 0) * $grams / 100, 1)])
+            ->all();
+    }
+
     // Nom affiché dans les listes de choix du back-office : « (perso) » distingue un aliment perso
     // d'un aliment commun du même nom
     public function pickerLabel(): string
