@@ -64,8 +64,8 @@ class FoodController extends Controller
         try {
             $food->delete();
         } catch (QueryException) {
-            // Clé étrangère restrictive : l'aliment est dans le journal d'un compte
-            return back()->with('error', "« {$food->name} » est utilisé dans un journal des repas : suppression impossible.");
+            // Clé étrangère restrictive : l'aliment est dans le journal ou une recette d'un compte
+            return back()->with('error', "« {$food->name} » est utilisé dans un journal des repas ou une recette : suppression impossible.");
         }
 
         return redirect()->route('admin.foods.index')->with('success', 'Aliment supprimé.');

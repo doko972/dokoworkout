@@ -112,6 +112,12 @@ class User extends Authenticatable
         return $this->hasMany(Food::class);
     }
 
+    // Recettes : aliments perso composés d'autres aliments
+    public function recipes(): HasMany
+    {
+        return $this->foods()->has('ingredients');
+    }
+
     // Aliments favoris (table pivot food_favorites)
     public function favoriteFoods(): BelongsToMany
     {

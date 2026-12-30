@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Aliment, valeurs pour 100 g : importé de CIQUAL (ciqual_code) ou créé par un compte (user_id).
@@ -19,10 +20,22 @@ class Food extends Model
     // Valeurs nutritionnelles pour 100 g, dans l'ordre de l'écran
     public const NUTRIENTS = ['kcal', 'protein_g', 'carbs_g', 'sugars_g', 'fat_g', 'fiber_g', 'salt_g'];
 
+    // Valeurs d'un aliment corrigées (étiquette, CIQUAL) : les recettes qui l'utilisent sont recalculées
+    protected static function booted(): void
+    {
+        static::updated(fn (Food $food) => $food->recipes->each->recalculate());
+    }
+
     // Food::visibleTo($user) : aliments CIQUAL + aliments perso de ce compte
     public function scopeVisibleTo(Builder $query, User $user): void
     {
         $query->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $user->id));
+    }
+
+    // Food::pickableBy($user) : aliments simples proposés comme ingrédients (une recette n'en contient pas une autre)
+    public function scopePickableBy(Builder $query, User $user): void
+    {
+        $query->visibleTo($user)->doesntHave('ingredients')->orderBy('name');
     }
 
     protected function casts(): array
@@ -43,6 +56,47 @@ class Food extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Ingrédients de cette recette, avec leur quantité ($food->pivot->quantity_g). Vide pour un aliment simple.
+    public function ingredients(): BelongsToMany
+    {
+        return $this->belongsToMany(Food::class, 'food_ingredients', 'recipe_id', 'food_id')
+            ->withPivot('quantity_g')->withTimestamps()->orderByPivot('id');
+    }
+
+    // Recettes qui utilisent cet aliment
+    public function recipes(): BelongsToMany
+    {
+        return $this->belongsToMany(Food::class, 'food_ingredients', 'food_id', 'recipe_id');
+    }
+
+    public function isRecipe(): bool
+    {
+        return $this->ingredients()->exists();
+    }
+
+    // Recette : la portion est le poids total des ingrédients, les valeurs sont ramenées à 100 g.
+    // Une valeur inconnue d'un ingrédient compte pour 0, comme dans le journal.
+    public function recalculate(): void
+    {
+        $ingredients = $this->ingredients()->get();
+        $grams = $ingredients->sum(fn (Food $food) => (float) $food->pivot->quantity_g);
+
+        foreach (self::NUTRIENTS as $key) {
+            $total = $ingredients->sum(fn (Food $food) => ($food->{$key} ?? 0) * $food->pivot->quantity_g / 100);
+            $this->{$key} = round($total / $grams * 100, 2);
+        }
+
+        $this->portion_g = $grams;
+        $this->save();
+    }
+
+    // Nom affiché dans les listes de choix du back-office : « (perso) » distingue un aliment perso
+    // d'un aliment commun du même nom
+    public function pickerLabel(): string
+    {
+        return $this->user_id ? $this->name.' (perso)' : $this->name;
     }
 
     // Lignes du journal qui utilisent cet aliment
