@@ -11,7 +11,7 @@ use Database\Seeders\MyMealPlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Menu hebdomadaire du PDF, enregistré comme semaine type du compte admin
+// Menu hebdomadaire du PDF, enregistré comme semaine type du compte choisi (admin par défaut)
 class MyMealPlanSeederTest extends TestCase
 {
     use RefreshDatabase;
@@ -26,9 +26,17 @@ class MyMealPlanSeederTest extends TestCase
         $this->admin->forceFill(['role' => 'admin'])->save();
     }
 
+    private function seedPlanFor(User $user): void
+    {
+        $this->artisan('db:seed', ['--class' => MyMealPlanSeeder::class])
+            ->expectsQuestion('E-mail du compte qui suivra ce menu', $user->email)
+            ->assertSuccessful()
+            ->run();
+    }
+
     public function test_every_day_is_close_to_the_calories_of_the_plan(): void
     {
-        $this->seed(MyMealPlanSeeder::class);
+        $this->seedPlanFor($this->admin);
 
         $kcal = $this->admin->mealPlans()->firstOrFail()->items()->with('food')->get()
             ->groupBy('weekday')
@@ -42,7 +50,7 @@ class MyMealPlanSeederTest extends TestCase
 
     public function test_the_quantities_match_the_shopping_list(): void
     {
-        $this->seed(MyMealPlanSeeder::class);
+        $this->seedPlanFor($this->admin);
 
         $total = fn (string $name) => (float) $this->admin->mealPlans()->firstOrFail()->items()
             ->whereRelation('food', 'name', $name)->sum('quantity_g');
@@ -63,12 +71,26 @@ class MyMealPlanSeederTest extends TestCase
         $recipe->ingredients()->sync([Food::where('name', 'Oeuf cru')->value('id') => ['quantity_g' => 150]]);
         $recipe->recalculate();
 
-        $this->seed(MyMealPlanSeeder::class);
+        $this->seedPlanFor($this->admin);
         $lines = MealPlanItem::count();
-        $this->seed(MyMealPlanSeeder::class);
+        $this->seedPlanFor($this->admin);
 
         $this->assertSame($lines, MealPlanItem::count());
         $this->assertSame(2, $this->admin->recipes()->count());
         $this->assertSame(7, MealPlanItem::where('food_id', $recipe->id)->where('quantity_g', 150)->count());
+    }
+
+    public function test_the_plan_can_be_saved_for_another_account(): void
+    {
+        $user = User::factory()->create();
+        $this->seedPlanFor($this->admin);
+
+        $this->seedPlanFor($user);
+
+        // Chaque compte a sa semaine, avec ses propres recettes
+        $this->assertSame(1, $this->admin->mealPlans()->count());
+        $this->assertSame(116, $user->mealPlans()->firstOrFail()->items()->count());
+        $this->assertSame(2, $user->recipes()->count());
+        $this->assertSame(0, $user->mealPlans()->first()->items()->whereRelation('food', 'user_id', $this->admin->id)->count());
     }
 }

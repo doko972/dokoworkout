@@ -9,7 +9,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /*
- * Mon menu sportif hebdomadaire (PDF « Doko Nutrition »), enregistré comme semaine type du compte admin.
+ * Mon menu sportif hebdomadaire (PDF « Doko Nutrition »), enregistré comme semaine type
+ * du compte choisi : la commande demande son e-mail (Entrée = compte admin).
  * Crée aussi les recettes Doko Pancake et Doko Bowl si elles n'existent pas encore.
  *
  * Choix faits là où le PDF ne précise pas :
@@ -86,10 +87,13 @@ class MyMealPlanSeeder extends Seeder
 
     public function run(): void
     {
-        $user = User::where('role', 'admin')->orderBy('id')->firstOrFail();
+        $admin = User::where('role', 'admin')->orderBy('id')->firstOrFail();
+        $email = $this->command->ask('E-mail du compte qui suivra ce menu', $admin->email);
+        $user = User::where('email', $email)->first()
+            ?? throw new \RuntimeException("Aucun compte avec l'e-mail « {$email} ».");
 
         if ($user->mealPlans()->where('name', self::NAME)->exists()) {
-            $this->command?->warn('« '.self::NAME.' » existe déjà : rien n\'est modifié.');
+            $this->command->warn('« '.self::NAME." » existe déjà pour {$user->name} : rien n'est modifié.");
 
             return;
         }
@@ -119,6 +123,8 @@ class MyMealPlanSeeder extends Seeder
                 }
             }
         });
+
+        $this->command->info('« '.self::NAME." » enregistré pour {$user->name}.");
     }
 
     // Aliment du catalogue commun ; s'il manque, l'erreur dit lequel et rien n'est enregistré
