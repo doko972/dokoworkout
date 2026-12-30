@@ -17,7 +17,7 @@ class MyFoodsSeederTest extends TestCase
     {
         $this->seed(MyFoodsSeeder::class);
 
-        $this->assertSame(14, Food::whereNull('user_id')->count());
+        $this->assertSame(16, Food::whereNull('user_id')->count());
 
         $weenies = Food::where('name', 'Weenies (saucisses végétales)')->firstOrFail();
         $this->assertSame(269.0, $weenies->kcal);
@@ -35,7 +35,7 @@ class MyFoodsSeederTest extends TestCase
 
         $this->seed(MyFoodsSeeder::class);
 
-        $this->assertSame(14, Food::count());
+        $this->assertSame(16, Food::count());
         $this->assertSame(80.0, Food::where('name', 'Whey')->firstOrFail()->protein_g);
     }
 

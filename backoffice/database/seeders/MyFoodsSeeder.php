@@ -31,6 +31,9 @@ class MyFoodsSeeder extends Seeder
 
         // Féculents, fruits : CIQUAL 9871 (pâtes au blé complet, cuites) et 13997 (énergie calculée : 4/4/9/2)
         ['Spaghetti complets, cuits', 'pâtes, riz et céréales', 179, 7.35, 31.3, 0.94, 1.4, 5.1, 0.055, null, null],
+        // Plan de la semaine, en poids sec. Spaghetti : table CIQUAL 2013. Crème de riz, à vérifier : Nutrimuscle
+        ['Spaghetti complets, crus', 'pâtes, riz et céréales', 353, 11.8, 67.6, 1.8, 2.2, 6.1, 0.01, null, null],
+        ['Crème de riz, poudre', 'pâtes, riz et céréales', 364, 7.36, 74.2, 3.1, 3.26, 3.55, 0.01, null, null],
         ['Fruits rouges, crus (framboises, fraises, groseilles, cassis)', 'fruits', 45.5, 1, 7, 6.99, 0.5, 4.5, 0.01, null, null],
 
         // Épicerie : CIQUAL 11025 et 11081 pour la cannelle et les épices
