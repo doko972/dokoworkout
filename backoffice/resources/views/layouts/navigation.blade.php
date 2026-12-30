@@ -35,6 +35,12 @@
                     Historique
                 </a>
             </li>
+            <li>
+                <a class="sidebar__link {{ request()->routeIs('recipes.*') ? 'is-active' : '' }}" href="{{ route('recipes.index') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM8 21h8M9 7V4M13 7V3"/></svg>
+                    Mes recettes
+                </a>
+            </li>
 
             {{-- Liens visibles uniquement par l'admin --}}
             @if (Auth::user()->isAdmin())

@@ -62,6 +62,8 @@ class FoodController extends Controller
     public function update(FoodRequest $request, Food $food): JsonResponse
     {
         abort_unless($food->user_id === $request->user()->id, 404);
+        // Ses valeurs viennent de ses ingrédients
+        abort_if($food->isRecipe(), 422, 'Cette recette se modifie dans le back-office.');
         $food->update($request->validated());
 
         return response()->json(['data' => $this->format($food, $request->user()->favoriteFoods()->where('foods.id', $food->id)->exists())]);

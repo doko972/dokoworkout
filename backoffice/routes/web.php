@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NutritionProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\WorkoutExerciseController;
 use App\Http\Controllers\WorkoutLogController;
@@ -34,6 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::post('programs/{program}/archive', [ProgramController::class, 'archive'])->name('programs.archive');
     Route::resource('programs.workouts', WorkoutController::class)->except(['index', 'show'])->scoped();
     Route::resource('programs.workouts.lines', WorkoutExerciseController::class)->except(['index', 'show'])->scoped();
+
+    // Recettes du compte connecté : aliments perso composés d'autres aliments
+    Route::resource('recipes', RecipeController::class)->except('show');
 
     // Historique des séances réalisées : /history et /history/{workoutLog}
     Route::resource('history', WorkoutLogController::class)->only(['index', 'show'])->parameters(['history' => 'workoutLog']);
