@@ -1,7 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
         <h1>{{ $plan->name }}</h1>
-        <a class="link" href="{{ route('meal-plans.index') }}">Retour aux semaines types</a>
+        <div class="form__actions">
+            <a class="link" href="{{ route('meal-plans.index') }}">Retour aux semaines types</a>
+            <a class="btn btn--primary" href="{{ route('meal-plans.week.show', $plan) }}">Créer la semaine</a>
+        </div>
     </x-slot>
 
     <div class="stack narrow">
