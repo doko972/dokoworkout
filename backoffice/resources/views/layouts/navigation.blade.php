@@ -41,6 +41,12 @@
                     Mes recettes
                 </a>
             </li>
+            <li>
+                <a class="sidebar__link {{ request()->routeIs('meal-plans.*') ? 'is-active' : '' }}" href="{{ route('meal-plans.index') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M9 10v11M15 10v11M8 3v4M16 3v4"/></svg>
+                    Semaine type
+                </a>
+            </li>
 
             {{-- Liens visibles uniquement par l'admin --}}
             @if (Auth::user()->isAdmin())

@@ -15,6 +15,9 @@ class MealEntry extends Model
     // Les 4 repas, dans l'ordre de la journée (identiques à l'enum de la migration)
     public const MEALS = ['petit_dej', 'dejeuner', 'collation', 'diner'];
 
+    // Libellés affichés dans le back-office
+    public const MEAL_LABELS = ['petit_dej' => 'Petit-déjeuner', 'dejeuner' => 'Déjeuner', 'collation' => 'Collation', 'diner' => 'Dîner'];
+
     protected function casts(): array
     {
         return [
@@ -32,11 +35,7 @@ class MealEntry extends Model
      */
     public function nutrients(bool $planned = false): array
     {
-        $grams = ($planned ? $this->planned_g : $this->quantity_g) ?? 0;
-
-        return collect(Food::NUTRIENTS)
-            ->mapWithKeys(fn ($key) => [$key => round(($this->food->{$key} ?? 0) * $grams / 100, 1)])
-            ->all();
+        return $this->food->nutrientsFor(($planned ? $this->planned_g : $this->quantity_g) ?? 0);
     }
 
     // Prévu et pas encore confirmé (ni mangé, ni « pas mangé »)

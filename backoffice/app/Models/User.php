@@ -118,6 +118,12 @@ class User extends Authenticatable
         return $this->foods()->has('ingredients');
     }
 
+    // Semaines types (menus sans date)
+    public function mealPlans(): HasMany
+    {
+        return $this->hasMany(MealPlan::class);
+    }
+
     // Aliments favoris (table pivot food_favorites)
     public function favoriteFoods(): BelongsToMany
     {
