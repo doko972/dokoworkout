@@ -43,6 +43,7 @@ import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatLast
 import com.doko972.dokoworkout.ui.formatNumber
+import com.doko972.dokoworkout.ui.formatTargetSummary
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.components.DarkSystemBars
 import com.doko972.dokoworkout.ui.theme.Black
@@ -183,6 +184,8 @@ fun ExerciseScreen(
                 // Exercice d'après, en petit en haut ; masqué si « À suivre » le montre déjà (ou s'il n'y en a pas)
                 upcomingExercise = if (session.nextExerciseAfterRest) null else session.nextLine?.exercise?.name,
                 nextName = nextLine?.exercise?.name.orEmpty(),
+                // Charge (ou niveau) et séries du prochain exercice, pour les préparer pendant le dernier repos
+                nextTargetLabel = if (session.nextExerciseAfterRest) nextLine?.let { formatTargetSummary(it.target) } else null,
                 nextSetLabel = nextLine?.let { "Série $nextSet / ${it.target.sets}" },
                 onAddSeconds = viewModel::addRest,
                 onEnd = viewModel::endRest,

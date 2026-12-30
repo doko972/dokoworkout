@@ -1,6 +1,7 @@
 package com.doko972.dokoworkout.ui
 
 import com.doko972.dokoworkout.data.model.LastPerformance
+import com.doko972.dokoworkout.data.model.Target
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -52,6 +53,15 @@ fun formatDuration(seconds: Int): String {
 
 // Valeur d'une série selon la mesure : 8 -> "8" ; 15 secondes -> "15 s"
 fun formatValue(value: Int, measure: String): String = if (measure == "seconds") "$value s" else "$value"
+
+// Objectif d'un exercice à préparer pendant le repos : "60 kg · 4 × 8", "Niveau 3 – Tractions australiennes · 4 × 8",
+// "3 × 45 s". withLevelName = false garde "Niveau 3" seul (mini-fenêtre, place réduite).
+fun formatTargetSummary(target: Target, withLevelName: Boolean = true): String {
+    val setsText = "${target.sets} × ${formatValue(target.value, target.measure)}"
+    val prefix = target.loadKg?.let { "${formatNumber(it)} kg" }
+        ?: target.level?.let { if (withLevelName) "Niveau ${it.level} – ${it.name}" else "Niveau ${it.level}" }
+    return if (prefix != null) "$prefix · $setsText" else setsText
+}
 
 // Record comme formatRecord de la maquette : "105 kg × 3", ou "12" / "45 s" au poids du corps
 fun formatBest(loadKg: Double?, reps: Int, measure: String): String =
