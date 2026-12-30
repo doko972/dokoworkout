@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MealPlanDayController;
+use App\Http\Controllers\MealPlanWeekController;
 use App\Http\Controllers\NutritionProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('meal-plans', MealPlanController::class)->except('show');
     Route::get('meal-plans/{meal_plan}/days/{weekday}', [MealPlanDayController::class, 'edit'])->name('meal-plans.days.edit')->whereIn('weekday', range(1, 7));
     Route::put('meal-plans/{meal_plan}/days/{weekday}', [MealPlanDayController::class, 'update'])->name('meal-plans.days.update')->whereIn('weekday', range(1, 7));
+    // Créer une semaine réelle : aperçu, puis enregistrement des repas prévus
+    Route::get('meal-plans/{meal_plan}/week', [MealPlanWeekController::class, 'show'])->name('meal-plans.week.show');
+    Route::post('meal-plans/{meal_plan}/week', [MealPlanWeekController::class, 'store'])->name('meal-plans.week.store');
 
     // Historique des séances réalisées : /history et /history/{workoutLog}
     Route::resource('history', WorkoutLogController::class)->only(['index', 'show'])->parameters(['history' => 'workoutLog']);
