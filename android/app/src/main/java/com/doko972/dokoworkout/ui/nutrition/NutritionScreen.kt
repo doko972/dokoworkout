@@ -91,6 +91,7 @@ fun NutritionScreen(
                 isFuture = viewModel.isFuture,
                 onEdit = viewModel::edit,
                 onConfirm = viewModel::confirm,
+                onConfirmAll = viewModel::confirmAll,
                 saving = viewModel.saving,
                 onAdd = { onAddFood(day.date, meal.key) },
             )
@@ -220,6 +221,7 @@ private fun MealCard(
     isFuture: Boolean,
     onEdit: (MealEntry) -> Unit,
     onConfirm: (MealEntry, Boolean) -> Unit,
+    onConfirmAll: (List<MealEntry>) -> Unit,
     saving: Boolean,
     onAdd: () -> Unit,
 ) {
@@ -231,6 +233,11 @@ private fun MealCard(
             if (entries.isNotEmpty()) {
                 Text("${total.roundToInt()} kcal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
+        }
+        // Repas prévu à l'avance : un seul appui confirme ses lignes en attente (utile à partir de deux)
+        val pending = if (isFuture) emptyList() else entries.filter { it.quantityG == null }
+        if (pending.size > 1) {
+            TextButton(onClick = { onConfirmAll(pending) }, enabled = !saving) { Text("Tout mangé (${pending.size} aliments)") }
         }
         entries.forEach { entry ->
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))

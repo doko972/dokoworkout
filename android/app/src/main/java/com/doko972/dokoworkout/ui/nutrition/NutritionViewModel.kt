@@ -110,6 +110,16 @@ class NutritionViewModel(private val repository: Repository) : ViewModel() {
         send { repository.updateMealEntry(entry.id, MealEntryChange(entry.meal, quantity, entry.plannedG)) }
     }
 
+    // « Tout mangé » : confirme toutes les lignes en attente d'un repas, chacune avec sa quantité prévue.
+    // Si le réseau coupe en route, il suffit d'appuyer à nouveau : renvoyer une ligne ne change rien.
+    fun confirmAll(pending: List<MealEntry>) {
+        send {
+            pending.forEach { entry ->
+                repository.updateMealEntry(entry.id, MealEntryChange(entry.meal, entry.plannedG, entry.plannedG))
+            }
+        }
+    }
+
     fun deleteEdit() {
         val entry = editing ?: return
         send { repository.deleteMealEntry(entry.id) }
