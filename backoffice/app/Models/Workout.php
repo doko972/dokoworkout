@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Séance d'un programme
-#[Fillable(['name', 'position', 'met', 'image_path'])]
+#[Fillable(['name', 'position', 'met', 'cardio', 'image_path'])]
 class Workout extends Model
 {
     // Valeur par défaut aussi avant la première lecture en base (comme la colonne)

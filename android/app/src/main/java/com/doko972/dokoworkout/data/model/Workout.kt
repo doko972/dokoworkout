@@ -13,6 +13,7 @@ data class Workout(
     val position: Int,
     @SerialName("image_url") val imageUrl: String? = null,   // null : zone grise
     val lines: List<WorkoutLine>,
+    val cardio: CardioRef? = null,            // protocole du coach tapis proposé à la fin
     val paused: List<String> = emptyList(),   // noms des exercices en pause : affichés, jamais à faire
 )
 

@@ -18,7 +18,10 @@ class WorkoutLogController extends Controller
             ->latest('id')
             ->paginate(20);
 
-        return view('history.index', compact('logs'));
+        // Les 20 derniers protocoles du coach tapis
+        $cardioLogs = $request->user()->cardioLogs()->latest('performed_on')->latest('id')->take(20)->get();
+
+        return view('history.index', compact('logs', 'cardioLogs'));
     }
 
     // Détail d'une séance : séries regroupées par exercice

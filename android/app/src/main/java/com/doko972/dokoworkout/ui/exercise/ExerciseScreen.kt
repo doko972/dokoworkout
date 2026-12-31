@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,13 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.DokoImage
 import com.doko972.dokoworkout.ui.components.FeedbackPicker
+import com.doko972.dokoworkout.ui.components.KeepScreenOn
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatBest
@@ -234,16 +233,6 @@ private fun SessionClock(startedAt: Long) {
         }
     }
     Text(formatClock(((now - startedAt) / 1000).toInt()), color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium)
-}
-
-// Garde l'écran allumé tant que l'exercice est affiché (minuteur visible sans toucher le téléphone)
-@Composable
-private fun KeepScreenOn() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
-    }
 }
 
 // Bloc "− valeur +" (.stepper de la maquette)

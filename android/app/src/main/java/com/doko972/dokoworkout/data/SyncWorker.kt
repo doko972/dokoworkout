@@ -12,16 +12,17 @@ import androidx.work.WorkerParameters
 import com.doko972.dokoworkout.DokoApp
 import java.util.concurrent.TimeUnit
 
-// Tâche de fond confiée à WorkManager : envoie les séances en attente au back-office.
+// Tâche de fond confiée à WorkManager : envoie les séances et le cardio en attente au back-office.
 // Android la lance quand le téléphone a du réseau, même si l'app est fermée.
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val repository = (applicationContext as DokoApp).container.repository
         val result = repository.syncPending()
 
-        // Il reste des séances que le serveur n'a pas refusées : il était injoignable,
+        // Il reste des envois que le serveur n'a pas refusées : il était injoignable,
         // WorkManager réessaiera plus tard (30 s, 1 min, 2 min, 4 min... jusqu'à 5 h)
-        val waiting = repository.pendingLogs().any { it.clientId !in result.errors }
+        val ids = repository.pendingLogs().map { it.clientId } + repository.pendingCardio().map { it.clientId }
+        val waiting = ids.any { it !in result.errors }
         return if (waiting) Result.retry() else Result.success()
     }
 

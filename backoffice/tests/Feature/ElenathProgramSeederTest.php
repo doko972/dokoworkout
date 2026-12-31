@@ -33,6 +33,8 @@ class ElenathProgramSeederTest extends TestCase
         $this->assertSame(ElenathProgramSeeder::NAME, $program->name);
         $this->assertSame([9, 7, 6, 11], $program->workouts()->orderBy('position')->withCount('lines')->pluck('lines_count')->all());
 
+        $this->assertSame([null, 'interval', 'circuit', 'sculpt'], $program->workouts()->pluck('cardio')->all());
+
         $lines = $program->workouts()->orderBy('position')->first()->lines()->with('exercise')->get();
         $this->assertSame('3 × 10 / côté à 5 kg', $lines[1]->targetLabel());
         $this->assertTrue($lines[2]->superset_with_next);

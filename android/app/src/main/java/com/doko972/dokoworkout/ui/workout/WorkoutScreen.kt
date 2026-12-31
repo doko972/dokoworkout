@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +38,7 @@ import com.doko972.dokoworkout.ui.theme.DokoTheme
 @Composable
 fun WorkoutScreen(
     onStart: (Int) -> Unit,
+    onStartCardio: (String) -> Unit,
     viewModel: WorkoutViewModel = viewModel(factory = WorkoutViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -66,6 +70,8 @@ fun WorkoutScreen(
                 if (inProgress != null && other == null) "Reprendre la séance" else "Démarrer la séance",
                 onClick = { if (other != null) { confirmReplace = true } else { start() } },
             )
+            // Protocole d'échauffement du coach tapis (CardioCoach côté serveur)
+            OutlinedButton(onClick = { onStartCardio("warm") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Échauffement sur tapis") }
             // Démarrer celle-ci efface l'autre : on demande avant
             if (confirmReplace && other != null) {
                 AlertDialog(
@@ -81,6 +87,9 @@ fun WorkoutScreen(
         }
 
         workout.lines.forEachIndexed { i, line -> ExerciseCard(line, nextName = workout.lines.getOrNull(i + 1)?.exercise?.name) }
+        workout.cardio?.let {
+            Text("Cardio à la fin : ${it.name}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (workout.paused.isNotEmpty()) {
             Text("En pause : ${workout.paused.joinToString()}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

@@ -28,6 +28,7 @@ data class ProfileUiState(
     val history: List<WorkoutLog> = emptyList(),   // 20 séances les plus récentes
     val records: List<ExerciseRecord> = emptyList(),
     val pending: List<PendingLog> = emptyList(),   // séances pas encore reçues par le back-office
+    val pendingCardio: Int = 0,                    // idem pour le cardio (détail dans Coach tapis)
 )
 
 class ProfileViewModel(private val repository: Repository, private val sessionStore: SessionStore) : ViewModel() {
@@ -56,6 +57,7 @@ class ProfileViewModel(private val repository: Repository, private val sessionSt
                         history = history.await(),
                         records = records.await(),
                         pending = repository.pendingLogs().reversed(),   // la plus récente en premier, comme l'historique
+                        pendingCardio = repository.pendingCardio().size,
                     )
                 }
             } catch (e: CancellationException) {

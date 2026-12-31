@@ -85,6 +85,12 @@ class User extends Authenticatable
         return $this->hasMany(UserSkillLevel::class);
     }
 
+    // Historique du coach tapis
+    public function cardioLogs(): HasMany
+    {
+        return $this->hasMany(CardioLog::class);
+    }
+
     // Historique des séances réalisées
     public function workoutLogs(): HasMany
     {

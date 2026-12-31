@@ -97,7 +97,7 @@ fun ProfileScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Bips pendant la séance", style = MaterialTheme.typography.titleMedium)
-                    Text("Fin du repos et chrono tempo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Fin du repos, chrono tempo et voix du coach tapis", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = beeps, onCheckedChange = null)   // c'est toute la ligne qui réagit
             }
@@ -175,9 +175,9 @@ fun ProfileScreen(
         // Plantages et erreurs du back-office notés sur le téléphone, à partager pour les corriger
         OutlinedButton(onClick = onOpenErrors, modifier = Modifier.fillMaxWidth()) { Text("Journal des erreurs") }
 
-        if (state.pending.isNotEmpty()) {
+        if (state.pending.isNotEmpty() || state.pendingCardio > 0) {
             Text(
-                "Attention : si le back-office est injoignable, se déconnecter efface les séances en attente.",
+                "Attention : si le back-office est injoignable, se déconnecter efface les séances et le cardio en attente.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )

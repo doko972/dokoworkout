@@ -7,6 +7,13 @@
     <!-- Vibration à la fin du repos -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Voix du coach tapis : depuis Android 11, il faut déclarer qu'on utilise la synthèse vocale -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".DokoApp"
         android:networkSecurityConfig="@xml/network_security_config"

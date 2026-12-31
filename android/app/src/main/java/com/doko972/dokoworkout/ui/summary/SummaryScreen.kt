@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.data.ActiveSession
+import com.doko972.dokoworkout.data.model.CardioRef
 import com.doko972.dokoworkout.data.model.ExerciseFeedback
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.ui.components.Badge
@@ -43,6 +44,7 @@ import com.doko972.dokoworkout.ui.theme.DokoTheme
 @Composable
 fun SummaryScreen(
     onDone: () -> Unit,
+    onStartCardio: (String) -> Unit,
     viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory),
 ) {
     Column(
@@ -55,9 +57,10 @@ fun SummaryScreen(
     ) {
         val result = viewModel.result
         val session = viewModel.session
+        val endButtons: @Composable () -> Unit = { EndButtons(session?.workout?.cardio, onDone, onStartCardio) }
         when {
-            result != null -> ResultContent(result, viewModel.durationSeconds, onDone)
-            viewModel.savedOffline -> SavedOfflineContent(onDone)
+            result != null -> ResultContent(result, viewModel.durationSeconds, endButtons)
+            viewModel.savedOffline -> SavedOfflineContent(endButtons)
             session != null -> ReviewContent(session, viewModel)
             else -> {
                 Text("Aucune séance terminée.", color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium)
@@ -117,19 +120,19 @@ private fun FeedbackRow(feedback: ExerciseFeedback, onChange: (ExerciseFeedback)
 
 // 2e temps, sans réseau : la séance attend sur le téléphone, le bilan viendra du serveur à l'envoi
 @Composable
-private fun SavedOfflineContent(onDone: () -> Unit) {
+private fun SavedOfflineContent(buttons: @Composable () -> Unit) {
     Title("Séance enregistrée sur le téléphone", color = DokoTheme.colors.onDark)
     Text(
         "Le back-office est injoignable. La séance sera envoyée automatiquement dès qu'il sera joignable, " +
             "et ta progression sera alors calculée.",
         color = DokoTheme.colors.onDarkMuted,
     )
-    PrimaryButton("Retour à l'accueil", onClick = onDone, modifier = Modifier.padding(top = 8.dp))
+    buttons()
 }
 
 // 2e temps : réussite, durée et progression de chaque exercice, calculées par le serveur
 @Composable
-private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, onDone: () -> Unit) {
+private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, buttons: @Composable () -> Unit) {
     Text("Séance enregistrée", color = DokoTheme.colors.onDarkMuted)
     Title(result.log.workout.name, color = DokoTheme.colors.onDark)
 
@@ -156,5 +159,16 @@ private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, o
         }
     }
 
-    PrimaryButton("Retour à l'accueil", onClick = onDone, modifier = Modifier.padding(top = 8.dp))
+    buttons()
+}
+
+// Une fois la séance enregistrée : le cardio prévu à la fin de cette séance, s'il y en a un, et l'accueil
+@Composable
+private fun EndButtons(cardio: CardioRef?, onDone: () -> Unit, onStartCardio: (String) -> Unit) {
+    if (cardio == null) {
+        PrimaryButton("Retour à l'accueil", onClick = onDone, modifier = Modifier.padding(top = 8.dp))
+    } else {
+        PrimaryButton("Cardio : ${cardio.name}", onClick = { onStartCardio(cardio.key) }, modifier = Modifier.padding(top = 8.dp))
+        TextButton(onClick = onDone) { Text("Retour à l'accueil", color = DokoTheme.colors.onDark) }
+    }
 }

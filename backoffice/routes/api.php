@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BodyMeasurementController;
 use App\Http\Controllers\Api\CalendarController;
+use App\Http\Controllers\Api\CardioController;
 use App\Http\Controllers\Api\ExerciseProgressController;
 use App\Http\Controllers\Api\FoodController;
 use App\Http\Controllers\Api\MealEntryController;
@@ -50,6 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/body/{bodyMeasurement}', [BodyMeasurementController::class, 'destroy']);
     Route::get('/calendar', [CalendarController::class, 'index']);                     // jours entraînés
     Route::put('/calendar/goal', [CalendarController::class, 'updateGoal']);           // séances par semaine
+
+    Route::get('/cardio', [CardioController::class, 'index']);                         // coach tapis : protocoles + historique
+    Route::post('/cardio', [CardioController::class, 'store']);
 
     // Nutrition
     Route::get('/nutrition/profile', [NutritionProfileController::class, 'show']);

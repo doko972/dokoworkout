@@ -3,6 +3,8 @@ package com.doko972.dokoworkout.data.api
 import com.doko972.dokoworkout.data.model.AuthResponse
 import com.doko972.dokoworkout.data.model.BodyMeasurement
 import com.doko972.dokoworkout.data.model.Calendar
+import com.doko972.dokoworkout.data.model.Cardio
+import com.doko972.dokoworkout.data.model.CardioLog
 import com.doko972.dokoworkout.data.model.CycleWeekRequest
 import com.doko972.dokoworkout.data.model.DataResponse
 import com.doko972.dokoworkout.data.model.ExerciseMax
@@ -14,6 +16,7 @@ import com.doko972.dokoworkout.data.model.Food
 import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.MealEntry
 import com.doko972.dokoworkout.data.model.MealEntryChange
+import com.doko972.dokoworkout.data.model.NewCardioLog
 import com.doko972.dokoworkout.data.model.NewFood
 import com.doko972.dokoworkout.data.model.NewMealEntry
 import com.doko972.dokoworkout.data.model.NutritionDay
@@ -103,6 +106,13 @@ interface DokoApi {
 
     @PUT("calendar/goal")
     suspend fun saveWeeklyGoal(@Body body: WeeklyGoalRequest): DataResponse<Calendar>
+
+    // Coach tapis : protocoles de la semaine et 20 derniers réalisés
+    @GET("cardio")
+    suspend fun cardio(): DataResponse<Cardio>
+
+    @POST("cardio")
+    suspend fun saveCardio(@Body body: NewCardioLog): DataResponse<CardioLog>
 
     // 404 tant que le profil n'est pas rempli
     @GET("nutrition/profile")

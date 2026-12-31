@@ -26,6 +26,8 @@ import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.ui.components.OfflineBanner
 import com.doko972.dokoworkout.ui.body.BodyScreen
 import com.doko972.dokoworkout.ui.calendar.CalendarScreen
+import com.doko972.dokoworkout.ui.cardio.CardioRunScreen
+import com.doko972.dokoworkout.ui.cardio.CardioScreen
 import com.doko972.dokoworkout.ui.components.SystemBarIcons
 import com.doko972.dokoworkout.ui.errors.ErrorLogScreen
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
@@ -91,9 +93,9 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
         }
     }
 
-    // Écrans noirs (exercice, fin de séance) : le fond derrière la barre d'état et la barre de navigation
+    // Écrans noirs (exercice, fin de séance, coach tapis en cours) : le fond derrière la barre d'état et la barre de navigation
     // passe en noir lui aussi, sinon l'heure en blanc se retrouve sur le fond clair de l'app
-    val darkScreen = currentRoute == Routes.EXERCISE || currentRoute == Routes.SUMMARY
+    val darkScreen = currentRoute == Routes.EXERCISE || currentRoute == Routes.SUMMARY || currentRoute == Routes.CARDIO_RUN
 
     val inPip = rememberIsInPip()
 
@@ -146,6 +148,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                         onOpenErrors = { navController.navigate(Routes.ERRORS) },
                         onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
                         onOpenNutrition = { navController.navigateToTab(Routes.NUTRITION) },
+                        onOpenCardio = { navController.navigate(Routes.CARDIO) },
                     )
                 }
                 composable(Routes.NUTRITION) { entry ->
@@ -189,12 +192,19 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                 composable(Routes.ERRORS) { ErrorLogScreen() }
                 composable(Routes.BODY) { BodyScreen() }
                 composable(Routes.CALENDAR) { CalendarScreen() }
+                composable(Routes.CARDIO) { CardioScreen(onStart = { navController.navigate(Routes.cardioRun(it)) }) }
+                composable(Routes.CARDIO_RUN, arguments = listOf(navArgument("protocol") { type = NavType.StringType })) {
+                    CardioRunScreen(onClose = { navController.popBackStack() })
+                }
                 composable(Routes.NUTRITION_PROFILE) { NutritionProfileScreen(onOpenBody = { navController.navigate(Routes.BODY) }) }
                 composable(Routes.PROGRESS, arguments = listOf(navArgument("exerciseId") { type = NavType.IntType })) {
                     ProgressScreen()
                 }
                 composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
-                    WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
+                    WorkoutScreen(
+                        onStart = { id -> navController.navigate(Routes.exercise(id)) },
+                        onStartCardio = { navController.navigate(Routes.cardioRun(it)) },
+                    )
                 }
                 composable(Routes.EXERCISE, arguments = listOf(workoutIdArgument)) { entry ->
                     val workoutId = entry.arguments?.getInt("workoutId") ?: 0
@@ -207,7 +217,13 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                     )
                 }
                 composable(Routes.SUMMARY, arguments = listOf(workoutIdArgument)) {
-                    SummaryScreen(onDone = { navController.goHome() })
+                    SummaryScreen(
+                        onDone = { navController.goHome() },
+                        onStartCardio = {
+                            navController.goHome()   // Retour, après le cardio, ramène à l'Accueil
+                            navController.navigate(Routes.cardioRun(it))
+                        },
+                    )
                 }
             }
         }

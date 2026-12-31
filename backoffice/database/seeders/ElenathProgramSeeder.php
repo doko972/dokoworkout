@@ -103,6 +103,9 @@ class ElenathProgramSeeder extends Seeder
         ],
     ];
 
+    // Séance => cardio de fin (coach tapis)
+    private const CARDIO = ['Upper Body Shape' => 'interval', 'Lower Body Dynamic' => 'circuit', 'Upper Body Sculpt' => 'sculpt'];
+
     public function run(): void
     {
         $email = $this->command->ask('E-mail du compte qui suivra ce programme');
@@ -121,7 +124,7 @@ class ElenathProgramSeeder extends Seeder
             $program->forceFill(['cycle_started_on' => '2026-12-07'])->save();
 
             foreach (array_keys(self::WORKOUTS) as $i => $name) {
-                $workout = $program->workouts()->create(['name' => $name, 'position' => $i + 1]);
+                $workout = $program->workouts()->create(['name' => $name, 'position' => $i + 1, 'cardio' => self::CARDIO[$name] ?? null]);
 
                 foreach (self::WORKOUTS[$name] as $j => $line) {
                     [$exercise, $sets, $reps, $load, $increment, $rest] = $line;

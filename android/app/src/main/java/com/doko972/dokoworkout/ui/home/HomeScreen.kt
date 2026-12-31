@@ -45,6 +45,7 @@ fun HomeScreen(
     onOpenErrors: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenNutrition: () -> Unit,
+    onOpenCardio: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -172,6 +173,11 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        DokoCard(modifier = Modifier.clickable(onClick = onOpenCardio)) {
+            Text("Coach tapis", style = MaterialTheme.typography.titleMedium)
+            Text("Marche et cardio guidés, historique", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Text("Prochaine séance", style = MaterialTheme.typography.titleMedium)
