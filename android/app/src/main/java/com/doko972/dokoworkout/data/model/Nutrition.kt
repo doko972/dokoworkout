@@ -178,3 +178,21 @@ data class SummaryDay(
 // Constat écrit par le serveur (« Tu manges en moyenne… »)
 @Serializable
 data class Insight(val code: String, val text: String)
+
+// Liste de courses d'une semaine (GET /api/nutrition/shopping) : repas prévus additionnés, rangés par rayon
+@Serializable
+data class ShoppingList(
+    val week: String,                                          // lundi, "2026-12-28"
+    val days: Int,                                             // jours avec au moins un repas prévu
+    val aisles: List<Aisle>,
+)
+
+@Serializable
+data class Aisle(val name: String, val items: List<ShoppingItem>)
+
+@Serializable
+data class ShoppingItem(
+    @SerialName("food_id") val foodId: Int,
+    val name: String,
+    val quantity: String,                                      // texte prêt à afficher : "300 g (6 × œuf)"
+)

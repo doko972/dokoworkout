@@ -23,6 +23,7 @@ import com.doko972.dokoworkout.data.model.NutritionSummary
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.ShoppingList
 import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.WeeklyGoalRequest
@@ -229,6 +230,15 @@ class Repository(
     suspend fun nutritionDay(date: String): NutritionDay = cached("nutrition-day-$date") { api.nutritionDay(date).data }
 
     suspend fun nutritionSummary(days: Int): NutritionSummary = cached("nutrition-summary-$days") { api.nutritionSummary(days).data }
+
+    suspend fun shoppingList(monday: String): ShoppingList = cached("shopping-$monday") { api.shoppingList(monday).data }
+
+    // Articles cochés dans le magasin : gardés sur le téléphone seulement, une liste par semaine
+    suspend fun checkedItems(monday: String): Set<String> =
+        cache.read("shopping-checked-$monday", serializer<Set<String>>())?.value.orEmpty()
+
+    suspend fun saveCheckedItems(monday: String, items: Set<String>) =
+        cache.write("shopping-checked-$monday", serializer<Set<String>>(), items)
 
     // Aliments : recherche en ligne seulement ; favoris et récents gardés pour le hors ligne
     suspend fun searchFoods(query: String): List<Food> = api.searchFoods(query).data

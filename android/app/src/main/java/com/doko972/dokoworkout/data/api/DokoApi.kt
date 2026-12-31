@@ -25,6 +25,7 @@ import com.doko972.dokoworkout.data.model.NutritionSummary
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.ShoppingList
 import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.Workout
@@ -128,6 +129,10 @@ interface DokoApi {
     // Bilan des derniers jours (7 à 60), jusqu'à aujourd'hui
     @GET("nutrition/summary")
     suspend fun nutritionSummary(@Query("days") days: Int): DataResponse<NutritionSummary>
+
+    // Liste de courses de la semaine qui contient cette date
+    @GET("nutrition/shopping")
+    suspend fun shoppingList(@Query("date") date: String): DataResponse<ShoppingList>
 
     // Tous les mots de q dans le nom, favoris en tête (30 au plus)
     @GET("foods")

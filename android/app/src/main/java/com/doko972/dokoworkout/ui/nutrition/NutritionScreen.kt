@@ -58,6 +58,7 @@ fun NutritionScreen(
     onAddFood: (date: String, meal: String) -> Unit,
     onOpenProfile: () -> Unit,
     onOpenSummary: () -> Unit,
+    onOpenShopping: () -> Unit,
     viewModel: NutritionViewModel = viewModel(factory = NutritionViewModel.Factory),
 ) {
     LaunchedEffect(changed) {
@@ -84,6 +85,7 @@ fun NutritionScreen(
         if (viewModel.editing == null) ErrorText(viewModel.saveError)
         // Pour comprendre une progression ou une régression : les 14 derniers jours
         TextButton(onClick = onOpenSummary) { Text("Voir le bilan 14 jours") }
+        TextButton(onClick = onOpenShopping) { Text("Liste de courses") }
         Meal.entries.forEach { meal ->
             MealCard(
                 meal = meal,

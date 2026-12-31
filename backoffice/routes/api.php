@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\NutritionSummaryController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\ProgramTemplateController;
 use App\Http\Controllers\Api\RecordController;
+use App\Http\Controllers\Api\ShoppingListController;
 use App\Http\Controllers\Api\SkillController;
 use App\Http\Controllers\Api\UserMaxController;
 use App\Http\Controllers\Api\WorkoutController;
@@ -60,6 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/nutrition/profile', [NutritionProfileController::class, 'update']);
     Route::get('/nutrition/day', NutritionDayController::class);                        // ?date=2026-12-16 (aujourd'hui par défaut)
     Route::get('/nutrition/summary', NutritionSummaryController::class);                // ?days=14 (7 à 60)
+    Route::get('/nutrition/shopping', ShoppingListController::class);                   // ?date=2026-12-28 : liste de courses de cette semaine-là
     Route::get('/foods', [FoodController::class, 'index']);                             // ?q=riz
     Route::get('/foods/favorites', [FoodController::class, 'favorites']);
     Route::get('/foods/recent', [FoodController::class, 'recent']);

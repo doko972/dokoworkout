@@ -39,6 +39,7 @@ import com.doko972.dokoworkout.ui.maxes.MaxesScreen
 import com.doko972.dokoworkout.ui.nutrition.AddFoodScreen
 import com.doko972.dokoworkout.ui.nutrition.NutritionProfileScreen
 import com.doko972.dokoworkout.ui.nutrition.NutritionScreen
+import com.doko972.dokoworkout.ui.nutrition.ShoppingScreen
 import com.doko972.dokoworkout.ui.nutrition.SummaryScreen
 import com.doko972.dokoworkout.ui.profile.ProfileScreen
 import com.doko972.dokoworkout.ui.progress.ProgressScreen
@@ -160,9 +161,11 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
                         onAddFood = { date, meal -> navController.navigate(Routes.addFood(date, meal)) },
                         onOpenProfile = { navController.navigate(Routes.NUTRITION_PROFILE) },
                         onOpenSummary = { navController.navigate(Routes.NUTRITION_SUMMARY) },
+                        onOpenShopping = { navController.navigate(Routes.SHOPPING) },
                     )
                 }
                 composable(Routes.NUTRITION_SUMMARY) { SummaryScreen() }
+                composable(Routes.SHOPPING) { ShoppingScreen() }
                 composable(
                     Routes.ADD_FOOD,
                     arguments = listOf(navArgument("date") { type = NavType.StringType }, navArgument("meal") { type = NavType.StringType }),

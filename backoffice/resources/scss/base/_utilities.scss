@@ -62,3 +62,11 @@
 .has-modal {
   overflow: hidden;
 }
+
+// Impression (liste de courses) : ni menu, ni boutons
+@media print {
+    .sidebar,
+    .no-print {
+        display: none !important;   // avant les styles du menu, chargés après
+    }
+}

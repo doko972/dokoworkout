@@ -22,6 +22,7 @@ object Routes {
     const val CARDIO_RUN = "cardio/{protocol}"          // protocole en cours, plein écran
     const val NUTRITION_PROFILE = "nutrition/profile"   // profil nutrition et objectif du jour (depuis Profil)
     const val NUTRITION_SUMMARY = "nutrition/summary"   // bilan 14 jours (depuis l'onglet Nutrition)
+    const val SHOPPING = "nutrition/shopping"           // liste de courses (depuis l'onglet Nutrition)
     const val ADD_FOOD = "nutrition/add/{date}/{meal}"  // ajout d'un aliment à un repas (depuis l'onglet Nutrition)
 
     fun workout(workoutId: Int) = "workout/$workoutId"
