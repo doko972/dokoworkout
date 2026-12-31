@@ -1,9 +1,9 @@
-{{-- Alpine.js : les champs de charge ne s'affichent que pour un exercice à charge.
-     exerciseTypes = { id de l'exercice: 'charge' ou 'poids_du_corps' } --}}
+{{-- Alpine.js : les champs affichés dépendent du type de l'exercice choisi.
+     exerciseTypes = { id de l'exercice: 'charge', 'poids_du_corps' ou 'libre' } --}}
 <div class="form" x-data="{
         types: @js($exerciseTypes),
         exerciseId: @js((string) old('exercise_id', $line->exercise_id)),
-        get isLoad() { return this.types[this.exerciseId] === 'charge' },
+        get type() { return this.types[this.exerciseId] },
     }">
     <div class="form__row">
         <div class="form__field">
@@ -34,7 +34,18 @@
         <x-input-error :messages="$errors->get('rest_seconds')" />
     </div>
 
-    <template x-if="isLoad">
+    <label class="form__check">
+        <input type="checkbox" name="superset_with_next" value="1" @checked(old('superset_with_next', $line->superset_with_next))>
+        Superset : enchaîner avec l'exercice suivant, sans repos
+    </label>
+
+    <div class="form__field">
+        <x-input-label for="note" value="Consigne (facultatif)" />
+        <x-text-input id="note" type="text" name="note" maxlength="500" :value="old('note', $line->note)" placeholder="Maintien 1 s, sans cambrure" />
+        <x-input-error :messages="$errors->get('note')" />
+    </div>
+
+    <template x-if="type === 'charge' || type === 'libre'">
         <div class="form">
             <div class="form__row">
                 <div class="form__field">
@@ -44,11 +55,22 @@
                 </div>
 
                 <div class="form__field">
-                    <x-input-label for="reps" value="Répétitions" />
+                    <x-input-label for="reps" value="Répétitions (ou secondes)" />
                     <x-text-input id="reps" type="number" name="reps" min="1" :value="old('reps', $line->reps)" required />
                     <x-input-error :messages="$errors->get('reps')" />
                 </div>
+            </div>
 
+            <label class="form__check">
+                <input type="checkbox" name="per_side" value="1" @checked(old('per_side', $line->per_side))>
+                Par côté (une série comprend les deux côtés)
+            </label>
+        </div>
+    </template>
+
+    <template x-if="type === 'charge'">
+        <div class="form">
+            <div class="form__row">
                 <div class="form__field">
                     <x-input-label for="load_kg" value="Charge (kg)" />
                     <x-text-input id="load_kg" type="number" name="load_kg" min="0" step="0.5" :value="old('load_kg', $line->load_kg)" required />
@@ -87,7 +109,7 @@
         </div>
     </template>
 
-    <p class="text-muted" x-show="exerciseId && ! isLoad">
+    <p class="text-muted" x-show="type === 'poids_du_corps'">
         Exercice au poids du corps : l'objectif (séries × répétitions) vient du niveau atteint sur son skill.
     </p>
 </div>

@@ -15,7 +15,7 @@ class ExerciseProgressController extends Controller
     {
         return response()->json(['data' => [
             'exercise' => ['id' => $exercise->id, 'name' => $exercise->name, 'type' => $exercise->type],
-            'measure' => $exercise->skill?->measure ?? 'reps',   // reps ou seconds (gainage...)
+            'measure' => $exercise->measuredIn(),   // reps ou seconds (gainage...)
             'points' => $performance->progress($request->user(), $exercise->id),
         ]]);
     }

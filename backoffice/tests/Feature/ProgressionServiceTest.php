@@ -16,15 +16,19 @@ class ProgressionServiceTest extends TestCase
     use RefreshDatabase;
 
     private ProgressionService $service;
+
     private User $user;
+
     private Workout $workout;
+
     private Exercise $bench;
+
     private Exercise $dips;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new ProgressionService();
+        $this->service = new ProgressionService;
         $this->user = User::factory()->create();
 
         // Dips : niveau 1 = 3 × 10, niveau 2 = 3 × 6 ; le compte est au niveau 1
@@ -112,5 +116,19 @@ class ProgressionServiceTest extends TestCase
         $result = $this->service->finishWorkout($this->user, $this->workout, $this->sets($this->dips->id, [6, 6, 6]), 900);
 
         $this->assertSame('Dernier niveau atteint, bravo !', $result['results'][1]['text']);
+    }
+
+    public function test_an_exercise_without_load_never_changes(): void
+    {
+        $plank = Exercise::create(['name' => 'Gainage latéral', 'muscle_group' => 'abdos', 'type' => 'libre', 'measure' => 'seconds']);
+        $line = $this->workout->lines()->create(['exercise_id' => $plank->id, 'position' => 3, 'sets' => 2, 'reps' => 20, 'rest_seconds' => 45]);
+
+        $reached = $this->service->finishWorkout($this->user, $this->workout, $this->sets($plank->id, [20, 25]), 600);
+        $this->assertSame('Objectif atteint', $reached['results'][2]['text']);
+
+        $missed = $this->service->finishWorkout($this->user, $this->workout, $this->sets($plank->id, [20, 10]), 600);
+        $this->assertSame('Objectif non atteint', $missed['results'][2]['text']);
+        $this->assertSame(20, $line->fresh()->reps);
+        $this->assertNull($line->fresh()->load_kg);
     }
 }

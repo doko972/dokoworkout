@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
  * Règles de progression, reprises de la maquette (assets/js/progression.js) :
  * - Charge : objectif atteint -> charge + incrément (kg, ou % arrondi au 0,5 kg)
  * - Poids du corps : objectif atteint -> niveau suivant du skill débloqué
+ * - Sans charge : objectif fixe, rien ne change
  * - Objectif manqué : rien ne change
  * - % de séance : répétitions faites / prévues, chaque série plafonnée à 100 %
  */
@@ -23,6 +24,7 @@ class ProgressionService
     /**
      * Objectif du jour pour une ligne de séance :
      * - charge : séries, répétitions et charge viennent du programme
+     * - sans charge : séries et répétitions (ou secondes) viennent du programme
      * - poids du corps : ils viennent du niveau actuel du compte sur le skill (1 par défaut)
      *
      * @return array{sets: int, value: int, load_kg: float|null, level: SkillLevel|null}
@@ -37,7 +39,7 @@ class ProgressionService
             return ['sets' => $level->target_sets, 'value' => $level->target_value, 'load_kg' => null, 'level' => $level];
         }
 
-        return ['sets' => $line->sets, 'value' => $line->reps, 'load_kg' => (float) $line->load_kg, 'level' => null];
+        return ['sets' => $line->sets, 'value' => $line->reps, 'load_kg' => $line->load_kg === null ? null : (float) $line->load_kg, 'level' => null];
     }
 
     // Niveau actuel du compte sur un skill (niveau 1 tant que rien n'est enregistré)
@@ -164,14 +166,23 @@ class ProgressionService
         $name = $line->exercise->name;
 
         if (! $this->isTargetReached($target, $sets->values())) {
-            $kept = $target['level'] ? 'niveau identique' : 'charge identique';
+            $kept = match ($line->exercise->type) {
+                'charge' => ' : charge identique',
+                'poids_du_corps' => ' : niveau identique',
+                'libre' => '',
+            };
 
-            return ['exercise' => $name, 'reached' => false, 'text' => "Objectif non atteint : {$kept}"];
+            return ['exercise' => $name, 'reached' => false, 'text' => "Objectif non atteint{$kept}"];
         }
 
         // Poids du corps : niveau suivant, s'il existe
         if ($target['level']) {
             return ['exercise' => $name, 'reached' => true, 'text' => $this->unlockNextLevel($user, $target['level'])];
+        }
+
+        // Sans charge : rien à augmenter
+        if ($target['load_kg'] === null) {
+            return ['exercise' => $name, 'reached' => true, 'text' => 'Objectif atteint'];
         }
 
         // Charge : nouvelle charge pour la prochaine séance

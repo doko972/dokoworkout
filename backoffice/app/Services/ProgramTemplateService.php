@@ -48,8 +48,8 @@ class ProgramTemplateService
 
                 foreach ($workout->lines as $line) {
                     $newWorkout->lines()->create($line->only(
-                        'exercise_id', 'position', 'sets', 'reps', 'load_kg', 'percent_of_max',
-                        'rest_seconds', 'increment_type', 'increment_value',
+                        'exercise_id', 'position', 'sets', 'reps', 'per_side', 'load_kg', 'percent_of_max',
+                        'rest_seconds', 'superset_with_next', 'note', 'increment_type', 'increment_value',
                     ));
                 }
             }

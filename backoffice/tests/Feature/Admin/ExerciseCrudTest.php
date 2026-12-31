@@ -80,4 +80,14 @@ class ExerciseCrudTest extends TestCase
 
         $this->assertDatabaseHas('exercises', ['id' => $exercise->id]);
     }
+
+    public function test_an_exercise_without_load_needs_a_measure(): void
+    {
+        $plank = ['name' => 'Gainage latéral', 'muscle_group' => 'abdos', 'type' => 'libre'];
+
+        $this->actingAs($this->admin())->post('/admin/exercises', $plank)->assertSessionHasErrors('measure');
+        $this->post('/admin/exercises', $plank + ['measure' => 'seconds'])->assertRedirect('/admin/exercises');
+
+        $this->assertDatabaseHas('exercises', ['name' => 'Gainage latéral', 'type' => 'libre', 'measure' => 'seconds', 'skill_id' => null]);
+    }
 }

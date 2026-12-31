@@ -7,16 +7,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // Ligne d'une séance : exercice + objectif en cours (séries, reps, charge, repos, incrément)
-#[Fillable(['exercise_id', 'position', 'sets', 'reps', 'load_kg', 'percent_of_max', 'rest_seconds', 'increment_type', 'increment_value'])]
+#[Fillable(['exercise_id', 'position', 'sets', 'reps', 'per_side', 'load_kg', 'percent_of_max', 'rest_seconds', 'superset_with_next', 'note', 'increment_type', 'increment_value'])]
 class WorkoutExercise extends Model
 {
     public const INCREMENT_TYPES = [
         'kg' => 'kg',
         'percent' => '%',
     ];
+
     protected function casts(): array
     {
         return [
+            'per_side' => 'boolean',
+            'superset_with_next' => 'boolean',
             'load_kg' => 'decimal:2',
             'percent_of_max' => 'decimal:2',
             'increment_value' => 'decimal:2',
@@ -35,14 +38,23 @@ class WorkoutExercise extends Model
 
     // --- Textes affichés dans le back-office --------------------------------
 
-    // "4 × 5 à 120 kg" (+ "(75 % du max)"), ou rappel que l'objectif vient du skill (poids du corps)
+    // "4 × 5 à 120 kg" (+ "(75 % du max)"), "2 × 20 s / côté" sans charge,
+    // ou rappel que l'objectif vient du skill (poids du corps)
     public function targetLabel(): string
     {
-        if ($this->load_kg === null) {
+        if ($this->sets === null) {
             return 'Niveau du skill';
         }
 
-        $label = "{$this->sets} × {$this->reps} à ".self::number($this->load_kg).' kg';
+        $label = "{$this->sets} × {$this->reps}"
+            .($this->exercise->measuredIn() === 'seconds' ? ' s' : '')
+            .($this->per_side ? ' / côté' : '');
+
+        if ($this->load_kg === null) {
+            return $label;
+        }
+
+        $label .= ' à '.self::number($this->load_kg).' kg';
 
         return $this->percent_of_max === null ? $label : $label.' ('.self::number($this->percent_of_max).' % du max)';
     }

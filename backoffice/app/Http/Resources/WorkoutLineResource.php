@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 // Ligne de séance. L'objectif ("target") est calculé pour le compte connecté :
-// charge -> valeurs du programme ; poids du corps -> son niveau actuel sur le skill.
+// charge et sans charge -> valeurs du programme ; poids du corps -> son niveau actuel sur le skill.
 // record et last viennent de son historique (null si l'exercice n'a jamais été fait).
 class WorkoutLineResource extends JsonResource
 {
@@ -32,11 +32,14 @@ class WorkoutLineResource extends JsonResource
             'target' => [
                 'sets' => $target['sets'],
                 'value' => $target['value'],
-                'measure' => $level ? $level->skill->measure : 'reps',   // reps ou seconds
+                'measure' => $this->exercise->measuredIn(),   // reps ou seconds
+                'per_side' => $this->per_side,
                 'load_kg' => $target['load_kg'],
                 'level' => $level ? ['level' => $level->level, 'name' => $level->name] : null,
             ],
             'rest_seconds' => $this->rest_seconds,
+            'superset_with_next' => $this->superset_with_next,   // enchaîné avec la ligne suivante, sans repos
+            'note' => $this->note,
             'increment_type' => $this->increment_type,
             'increment_value' => $this->increment_value === null ? null : (float) $this->increment_value,
             'record' => $performance->record($request->user(), $this->exercise_id),
