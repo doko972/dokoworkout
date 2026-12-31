@@ -3,12 +3,12 @@ package com.doko972.dokoworkout.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 
 // Thème clair de la maquette : fond gris très clair, cartes blanches.
 // primary = bleu tenue (boutons texte, champs, badges) : lisible sur blanc, contrairement au doré.
-// Le doré est posé à la main sur les boutons principaux (PrimaryButton) et les anneaux.
+// Le doré (boutons principaux, anneaux) et les couleurs de l'écran d'exercice sont dans SaiyanColors.
 // Pas de couleurs dynamiques Android 12+ : l'app garde toujours sa charte.
-// L'écran d'exercice (fond noir) aura ses propres couleurs.
 private val ColorScheme = lightColorScheme(
     primary = SaiyanBlue,
     onPrimary = OnDark,
@@ -25,12 +25,24 @@ private val ColorScheme = lightColorScheme(
     onError = OnDark,
 )
 
+private val SaiyanColors = DokoColors(
+    accent = Gold,
+    onAccent = TextMain,
+    success = Success,
+    placeholder = Placeholder,
+    darkTop = Dark,
+    darkBottom = Black,
+    onDark = OnDark,
+)
+
 @Composable
 fun DokoWorkoutTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = ColorScheme,
-        typography = Typography,
-        shapes = Shapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDokoColors provides SaiyanColors) {
+        MaterialTheme(
+            colorScheme = ColorScheme,
+            typography = Typography,
+            shapes = Shapes,
+            content = content,
+        )
+    }
 }

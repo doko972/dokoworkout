@@ -22,8 +22,7 @@ import com.doko972.dokoworkout.ui.components.LineChart
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.shortDate
-import com.doko972.dokoworkout.ui.theme.Danger
-import com.doko972.dokoworkout.ui.theme.Success
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlin.math.roundToInt
 
 // Bilan 14 jours : les constats d'abord (le « pourquoi »), puis les courbes et le détail jour par jour
@@ -104,7 +103,7 @@ private fun DayRow(day: SummaryDay) {
             if (day.sessions > 0) {
                 // Séance réussie (90 % et plus) en vert, sinon en rouge, comme dans l'historique
                 val completion = day.completion ?: 0
-                Text("Séance $completion %", style = MaterialTheme.typography.bodyMedium, color = if (completion >= 90) Success else Danger)
+                Text("Séance $completion %", style = MaterialTheme.typography.bodyMedium, color = if (completion >= 90) DokoTheme.colors.success else MaterialTheme.colorScheme.error)
             }
         }
         val details = buildList {

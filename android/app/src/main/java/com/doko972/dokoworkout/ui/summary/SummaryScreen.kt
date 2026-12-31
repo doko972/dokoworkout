@@ -30,14 +30,7 @@ import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.components.DarkSystemBars
-import com.doko972.dokoworkout.ui.theme.Black
-import com.doko972.dokoworkout.ui.theme.Danger
-import com.doko972.dokoworkout.ui.theme.Dark
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.OnDark
-import com.doko972.dokoworkout.ui.theme.Success
-
-private val Muted = OnDark.copy(alpha = 0.65f)
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Fin de séance (summary.js), sur fond sombre comme l'exercice
 @Composable
@@ -49,7 +42,7 @@ fun SummaryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Dark, Black)))
+            .background(Brush.verticalGradient(listOf(DokoTheme.colors.darkTop, DokoTheme.colors.darkBottom)))
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -61,7 +54,7 @@ fun SummaryScreen(
             viewModel.savedOffline -> SavedOfflineContent(onDone)
             session != null -> ReviewContent(session, viewModel)
             else -> {
-                Text("Aucune séance terminée.", color = OnDark, style = MaterialTheme.typography.titleMedium)
+                Text("Aucune séance terminée.", color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium)
                 PrimaryButton("Retour à l'accueil", onClick = onDone)
             }
         }
@@ -71,16 +64,16 @@ fun SummaryScreen(
 // 1er temps : relecture des séries, avec − / + pour corriger les répétitions, puis envoi
 @Composable
 private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
-    Text("Séance terminée", color = Muted)
-    Text(session.workout.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
-    Text("Durée ${formatClock(viewModel.durationSeconds)} · ${session.sets.size} séries", color = OnDark)
-    Text("Vérifie tes répétitions avant d'enregistrer : la progression en dépend.", color = Muted)
+    Text("Séance terminée", color = DokoTheme.colors.onDarkMuted)
+    Text(session.workout.name, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
+    Text("Durée ${formatClock(viewModel.durationSeconds)} · ${session.sets.size} séries", color = DokoTheme.colors.onDark)
+    Text("Vérifie tes répétitions avant d'enregistrer : la progression en dépend.", color = DokoTheme.colors.onDarkMuted)
 
     session.workout.lines.forEach { line ->
         // Positions, dans la liste de la séance, des séries de cet exercice
         val positions = session.sets.indices.filter { session.sets[it].exerciseId == line.exercise.id }
         if (positions.isNotEmpty()) {
-            Text(line.exercise.name, style = MaterialTheme.typography.titleMedium, color = OnDark, modifier = Modifier.padding(top = 8.dp))
+            Text(line.exercise.name, style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark, modifier = Modifier.padding(top = 8.dp))
         }
         positions.forEach { position ->
             val set = session.sets[position]
@@ -88,11 +81,11 @@ private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
                 val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
                 Text(
                     "S${set.setNumber} : ${formatValue(set.repsDone, line.target.measure)}$loadText",
-                    color = OnDark,
+                    color = DokoTheme.colors.onDark,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { viewModel.correctReps(position, -1) }) { Text("−", color = OnDark, style = MaterialTheme.typography.titleMedium) }
-                TextButton(onClick = { viewModel.correctReps(position, 1) }) { Text("+", color = OnDark, style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { viewModel.correctReps(position, -1) }) { Text("−", color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { viewModel.correctReps(position, 1) }) { Text("+", color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium) }
             }
         }
     }
@@ -108,11 +101,11 @@ private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
 // 2e temps, sans réseau : la séance attend sur le téléphone, le bilan viendra du serveur à l'envoi
 @Composable
 private fun SavedOfflineContent(onDone: () -> Unit) {
-    Text("Séance enregistrée sur le téléphone", style = MaterialTheme.typography.titleLarge, color = OnDark)
+    Text("Séance enregistrée sur le téléphone", style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
     Text(
         "Le back-office est injoignable. La séance sera envoyée automatiquement dès qu'il sera joignable, " +
             "et ta progression sera alors calculée.",
-        color = Muted,
+        color = DokoTheme.colors.onDarkMuted,
     )
     PrimaryButton("Retour à l'accueil", onClick = onDone, modifier = Modifier.padding(top = 8.dp))
 }
@@ -120,28 +113,28 @@ private fun SavedOfflineContent(onDone: () -> Unit) {
 // 2e temps : réussite, durée et progression de chaque exercice, calculées par le serveur
 @Composable
 private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, onDone: () -> Unit) {
-    Text("Séance enregistrée", color = Muted)
-    Text(result.log.workout.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
+    Text("Séance enregistrée", color = DokoTheme.colors.onDarkMuted)
+    Text(result.log.workout.name, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(
             progress = { result.log.completion / 100f },
             modifier = Modifier.size(180.dp),
-            color = Gold,
+            color = DokoTheme.colors.accent,
             strokeWidth = 10.dp,
-            trackColor = OnDark.copy(alpha = 0.15f),
+            trackColor = DokoTheme.colors.onDark.copy(alpha = 0.15f),
         )
-        Text("${result.log.completion} %", style = MaterialTheme.typography.titleLarge, color = OnDark)
+        Text("${result.log.completion} %", style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
     }
-    Text("Durée ${formatClock(durationSeconds)}", color = OnDark)
+    Text("Durée ${formatClock(durationSeconds)}", color = DokoTheme.colors.onDark)
 
-    Text("Progression", style = MaterialTheme.typography.titleMedium, color = OnDark, modifier = Modifier.padding(top = 8.dp))
+    Text("Progression", style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark, modifier = Modifier.padding(top = 8.dp))
     result.results.forEach { item ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Badge(if (item.reached) "✓" else "✗", if (item.reached) Success else Danger)
+            Badge(if (item.reached) "✓" else "✗", if (item.reached) DokoTheme.colors.success else MaterialTheme.colorScheme.error)
             Column {
-                Text(item.exercise, color = OnDark, style = MaterialTheme.typography.bodyLarge)
-                Text(item.text, color = Muted, style = MaterialTheme.typography.bodyMedium)
+                Text(item.exercise, color = DokoTheme.colors.onDark, style = MaterialTheme.typography.bodyLarge)
+                Text(item.text, color = DokoTheme.colors.onDarkMuted, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

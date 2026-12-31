@@ -16,17 +16,19 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.shortDate
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.TextMain
-import com.doko972.dokoworkout.ui.theme.TextMuted
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Courbe simple dessinée à la main (pas de bibliothèque) : une valeur par date, de la plus ancienne
-// à la plus récente. Ligne dorée, points bleu nuit, la valeur la plus basse et la plus haute à gauche,
+// à la plus récente. Ligne de la couleur d'accent, points de la couleur du texte, la valeur la plus basse et la plus haute à gauche,
 // la première et la dernière date en bas. unit : " kg", " cm", "" ...
 @Composable
 fun LineChart(values: List<Double>, dates: List<String>, unit: String, modifier: Modifier = Modifier) {
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
+    // Couleurs lues ici : le bloc de dessin du Canvas n'est pas @Composable, il ne peut pas lire le thème
+    val accent = DokoTheme.colors.accent
+    val pointColor = MaterialTheme.colorScheme.onSurface
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val labelStyle = MaterialTheme.typography.bodySmall.copy(color = muted)
 
     Canvas(modifier = modifier.fillMaxWidth().height(180.dp)) {
         if (values.isEmpty()) return@Canvas
@@ -45,12 +47,12 @@ fun LineChart(values: List<Double>, dates: List<String>, unit: String, modifier:
 
         // Lignes repères de la valeur la plus haute et la plus basse, avec leur valeur
         listOf(max, min).distinct().forEach { v ->
-            drawLine(TextMuted.copy(alpha = 0.25f), Offset(left, y(v)), Offset(right, y(v)), strokeWidth = 1.dp.toPx())
+            drawLine(muted.copy(alpha = 0.25f), Offset(left, y(v)), Offset(right, y(v)), strokeWidth = 1.dp.toPx())
             val label = textMeasurer.measure("${formatNumber(v)}$unit", labelStyle)
             drawText(label, topLeft = Offset(0f, y(v) - label.size.height / 2))
         }
 
-        // Surface dorée très pâle sous la courbe, puis la courbe
+        // Surface très pâle sous la courbe, puis la courbe
         val points = values.mapIndexed { i, v -> Offset(x(i), y(v)) }
         if (points.size > 1) {
             val line = Path().apply {
@@ -63,12 +65,12 @@ fun LineChart(values: List<Double>, dates: List<String>, unit: String, modifier:
                 lineTo(points.first().x, bottom)
                 close()
             }
-            drawPath(area, Gold.copy(alpha = 0.15f))
-            drawPath(line, Gold, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(area, accent.copy(alpha = 0.15f))
+            drawPath(line, accent, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         points.forEachIndexed { i, point ->
             // Le dernier point (la séance la plus récente) un peu plus gros
-            drawCircle(TextMain, radius = (if (i == points.lastIndex) 5f else 3.5f).dp.toPx(), center = point)
+            drawCircle(pointColor, radius = (if (i == points.lastIndex) 5f else 3.5f).dp.toPx(), center = point)
         }
 
         // Première et dernière date sous la courbe

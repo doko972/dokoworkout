@@ -42,9 +42,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.formatNumber
-import com.doko972.dokoworkout.ui.theme.Danger
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.SaiyanBlue
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -177,7 +175,7 @@ private fun TotalsCard(day: NutritionDay, isFuture: Boolean, onOpenProfile: () -
             Text(
                 "${day.pending} aliment${if (day.pending > 1) "s" else ""} prévu${if (day.pending > 1) "s" else ""} à confirmer",
                 style = MaterialTheme.typography.bodyMedium,
-                color = SaiyanBlue,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
@@ -210,7 +208,7 @@ private fun Bar(eaten: Double, target: Int) {
     val ratio = if (target > 0) (eaten / target).toFloat() else 0f
     LinearProgressIndicator(
         progress = { ratio.coerceIn(0f, 1f) },
-        color = if (ratio > 1f) Danger else Gold,
+        color = if (ratio > 1f) MaterialTheme.colorScheme.error else DokoTheme.colors.accent,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
     )
 }

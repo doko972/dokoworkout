@@ -42,7 +42,7 @@ import com.doko972.dokoworkout.ui.program.ChooseProgramScreen
 import com.doko972.dokoworkout.ui.register.RegisterScreen
 import com.doko972.dokoworkout.ui.skills.SkillsScreen
 import com.doko972.dokoworkout.ui.summary.SummaryScreen
-import com.doko972.dokoworkout.ui.theme.Dark
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import com.doko972.dokoworkout.ui.workout.WorkoutScreen
 
 // Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
@@ -91,7 +91,7 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     val inPip = rememberIsInPip()
 
     Scaffold(
-        containerColor = if (darkScreen) Dark else MaterialTheme.colorScheme.background,
+        containerColor = if (darkScreen) DokoTheme.colors.darkTop else MaterialTheme.colorScheme.background,
         // Pas de bandeau « hors ligne » dans la mini-fenêtre : la place manque
         topBar = { if (!inPip) OfflineBanner(offlineSince) },
         bottomBar = {

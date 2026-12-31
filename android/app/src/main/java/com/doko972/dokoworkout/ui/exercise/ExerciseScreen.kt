@@ -46,13 +46,8 @@ import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatTargetSummary
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.components.DarkSystemBars
-import com.doko972.dokoworkout.ui.theme.Black
-import com.doko972.dokoworkout.ui.theme.Dark
-import com.doko972.dokoworkout.ui.theme.OnDark
-import com.doko972.dokoworkout.ui.theme.Success
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlinx.coroutines.delay
-
-private val Muted = OnDark.copy(alpha = 0.65f)   // texte secondaire sur fond sombre
 
 // Exercice en cours, plein écran sombre (exercise.js) : objectif, saisie, validation des séries
 @OptIn(ExperimentalLayoutApi::class)
@@ -65,8 +60,8 @@ fun ExerciseScreen(
     DarkSystemBars()   // heure et batterie en blanc sur le fond noir
     val session = viewModel.session
     if (session == null) {
-        Column(modifier = Modifier.fillMaxSize().background(Dark).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Aucune séance en cours.", color = OnDark, style = MaterialTheme.typography.titleMedium)
+        Column(modifier = Modifier.fillMaxSize().background(DokoTheme.colors.darkTop).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Aucune séance en cours.", color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium)
             PrimaryButton("Retour à la séance", onClick = onClose)
         }
         return
@@ -97,7 +92,7 @@ fun ExerciseScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Dark, Black)))   // dégradé noir de la maquette
+                .background(Brush.verticalGradient(listOf(DokoTheme.colors.darkTop, DokoTheme.colors.darkBottom)))   // dégradé noir de la maquette
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -105,13 +100,13 @@ fun ExerciseScreen(
 
             // Haut : quitter (la séance reste en mémoire), chrono de la séance, position dans la séance
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onClose) { Text("✕ Quitter", color = OnDark) }
+                TextButton(onClick = onClose) { Text("✕ Quitter", color = DokoTheme.colors.onDark) }
                 SessionClock(session.startedAt)
                 // Réduire : ouvre la mini-fenêtre sans changer d'app (absent si le téléphone ne la propose pas)
-                rememberEnterPip()?.let { enterPip -> TextButton(onClick = enterPip) { Text("Réduire", color = OnDark) } }
+                rememberEnterPip()?.let { enterPip -> TextButton(onClick = enterPip) { Text("Réduire", color = DokoTheme.colors.onDark) } }
                 Text(
                     "Exercice ${session.index + 1}/${session.workout.lines.size}",
-                    color = Muted,
+                    color = DokoTheme.colors.onDarkMuted,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.End,
                 )
@@ -120,14 +115,14 @@ fun ExerciseScreen(
             // Image de l'exercice, coins du haut arrondis comme .exercise-screen__media
             DokoImage(line.exercise.imageUrl, animated = true, modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
 
-            Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = OnDark)
-            target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = Muted) }
-            Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = Muted)
+            Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
+            target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = DokoTheme.colors.onDarkMuted) }
+            Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = DokoTheme.colors.onDarkMuted)
 
             // Grand compteur : "8x" ou "45 s", puis la charge prévue
             val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
-            Text(counter, style = MaterialTheme.typography.displayLarge, color = OnDark)
-            target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = OnDark) }
+            Text(counter, style = MaterialTheme.typography.displayLarge, color = DokoTheme.colors.onDark)
+            target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark) }
 
             // Record et dernière perf côte à côte (.stats de la maquette), "—" si jamais fait
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -138,7 +133,7 @@ fun ExerciseScreen(
             if (restEndsAt != null) {
                 // Pendant le repos, la saisie est cachée : la fenêtre de repos couvre l'écran (plus bas)
             } else if (isFinished) {
-                Text("Toutes les séries sont faites.", color = OnDark)
+                Text("Toutes les séries sont faites.", color = DokoTheme.colors.onDark)
                 if (session.isLastExercise) {
                     PrimaryButton("Terminer la séance", onClick = { viewModel.finish(onFinish) })
                 } else {
@@ -163,7 +158,7 @@ fun ExerciseScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 done.forEach { set ->
                     val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
-                    Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", Success)
+                    Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", DokoTheme.colors.success)
                 }
             }
         }
@@ -204,7 +199,7 @@ private fun SessionClock(startedAt: Long) {
             delay(1000)
         }
     }
-    Text(formatClock(((now - startedAt) / 1000).toInt()), color = OnDark, style = MaterialTheme.typography.titleMedium)
+    Text(formatClock(((now - startedAt) / 1000).toInt()), color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium)
 }
 
 // Garde l'écran allumé tant que l'exercice est affiché (minuteur visible sans toucher le téléphone)
@@ -220,14 +215,14 @@ private fun KeepScreenOn() {
 // Bloc "− valeur +" (.stepper de la maquette)
 @Composable
 private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
-    val buttonColors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = OnDark.copy(alpha = 0.15f), contentColor = OnDark)
+    val buttonColors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = DokoTheme.colors.onDark.copy(alpha = 0.15f), contentColor = DokoTheme.colors.onDark)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = Muted, style = MaterialTheme.typography.bodyMedium)
+        Text(label, color = DokoTheme.colors.onDarkMuted, style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalIconButton(onClick = onMinus, shape = CircleShape, colors = buttonColors, modifier = Modifier.size(48.dp)) {
                 Text("−", style = MaterialTheme.typography.titleMedium)
             }
-            Text(value, style = MaterialTheme.typography.titleLarge, color = OnDark)
+            Text(value, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
             FilledTonalIconButton(onClick = onPlus, shape = CircleShape, colors = buttonColors, modifier = Modifier.size(48.dp)) {
                 Text("+", style = MaterialTheme.typography.titleMedium)
             }
@@ -239,7 +234,7 @@ private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: (
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = Muted)
-        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = OnDark)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = DokoTheme.colors.onDarkMuted)
+        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = DokoTheme.colors.onDark)
     }
 }

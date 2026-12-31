@@ -33,7 +33,7 @@ import com.doko972.dokoworkout.ui.components.AuthField
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.formatNumber
-import com.doko972.dokoworkout.ui.theme.Gold
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlin.math.roundToInt
 
 // Ajout d'un aliment : recherche (favoris et récents tant qu'elle est vide), puis quantité et repas
@@ -105,7 +105,7 @@ private fun FavoriteButton(food: Food, viewModel: AddFoodViewModel) {
         Icon(
             Icons.Filled.Star,   // doré = favori, gris = non
             contentDescription = if (food.isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
-            tint = if (food.isFavorite) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (food.isFavorite) DokoTheme.colors.accent else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -13,9 +13,6 @@ import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.TextMain
-import com.doko972.dokoworkout.ui.theme.TextMuted
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +39,7 @@ import com.doko972.dokoworkout.ui.components.ProgressRing
 import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatDuration
 import com.doko972.dokoworkout.ui.shortDate
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Profil (profile.js) : compte, programme et max, historique, déconnexion
 @Composable
@@ -177,13 +175,13 @@ private fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(modifier = Modifier.size(40.dp).background(Gold, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = TextMain, modifier = Modifier.size(22.dp))
+        Box(modifier = Modifier.size(40.dp).background(DokoTheme.colors.accent, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = DokoTheme.colors.onAccent, modifier = Modifier.size(22.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TextMuted)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

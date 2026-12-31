@@ -31,12 +31,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doko972.dokoworkout.ui.components.Badge
-import com.doko972.dokoworkout.ui.components.goldButtonColors
+import com.doko972.dokoworkout.ui.components.accentButtonColors
 import com.doko972.dokoworkout.ui.formatClock
-import com.doko972.dokoworkout.ui.theme.Black
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.OnDark
-import com.doko972.dokoworkout.ui.theme.Success
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlinx.coroutines.delay
 
 // Minuteur de repos (rest-overlay.js) : fenêtre plein écran sombre posée par-dessus l'exercice,
@@ -58,7 +55,7 @@ fun RestPanel(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Black.copy(alpha = 0.94f))
+            .background(DokoTheme.colors.darkBottom.copy(alpha = 0.94f))
             // Absorbe les appuis : on ne touche pas l'exercice caché dessous pendant le repos
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .padding(24.dp),
@@ -66,38 +63,38 @@ fun RestPanel(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         upcomingExercise?.let {
-            Text("Exercice suivant : $it", style = MaterialTheme.typography.bodySmall, color = OnDark.copy(alpha = 0.5f), textAlign = TextAlign.Center)
+            Text("Exercice suivant : $it", style = MaterialTheme.typography.bodySmall, color = DokoTheme.colors.onDark.copy(alpha = 0.5f), textAlign = TextAlign.Center)
         }
         lastSetLabel?.let {
-            Text("Série validée", color = OnDark.copy(alpha = 0.65f))
-            Badge(it, Success)
+            Text("Série validée", color = DokoTheme.colors.onDarkMuted)
+            Badge(it, DokoTheme.colors.success)
         }
-        Text("Repos", style = MaterialTheme.typography.titleMedium, color = OnDark)
+        Text("Repos", style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark)
         Box(contentAlignment = Alignment.Center) {
             CircularProgressIndicator(
                 progress = { if (totalSeconds > 0) remaining / totalSeconds.toFloat() else 0f },
                 modifier = Modifier.size(220.dp),
-                color = Gold,
+                color = DokoTheme.colors.accent,
                 strokeWidth = 10.dp,
-                trackColor = OnDark.copy(alpha = 0.15f),
+                trackColor = DokoTheme.colors.onDark.copy(alpha = 0.15f),
             )
             // 52 sp au lieu des 72 du compteur : "01:35" tient dans l'anneau avec une marge
-            Text(formatClock(remaining), style = MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp), color = OnDark)
+            Text(formatClock(remaining), style = MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp), color = DokoTheme.colors.onDark)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             OutlinedButton(
                 onClick = onAddSeconds,
-                border = BorderStroke(2.dp, OnDark),
+                border = BorderStroke(2.dp, DokoTheme.colors.onDark),
                 modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("+$EXTRA_REST_SECONDS s", color = OnDark) }
-            Button(onClick = onEnd, colors = goldButtonColors(), modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
+            ) { Text("+$EXTRA_REST_SECONDS s", color = DokoTheme.colors.onDark) }
+            Button(onClick = onEnd, colors = accentButtonColors(), modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
         }
-        Text("À suivre", color = OnDark.copy(alpha = 0.65f))
+        Text("À suivre", color = DokoTheme.colors.onDarkMuted)
         // Le nom de l'exercice, son objectif s'il change d'exercice ("60 kg · 4 × 8"), puis la série en dessous
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(nextName, style = MaterialTheme.typography.titleMedium, color = OnDark, textAlign = TextAlign.Center)
-            nextTargetLabel?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = Gold, textAlign = TextAlign.Center) }
-            nextSetLabel?.let { Text(it, color = OnDark.copy(alpha = 0.65f)) }
+            Text(nextName, style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark, textAlign = TextAlign.Center)
+            nextTargetLabel?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = DokoTheme.colors.accent, textAlign = TextAlign.Center) }
+            nextSetLabel?.let { Text(it, color = DokoTheme.colors.onDarkMuted) }
         }
     }
 }
