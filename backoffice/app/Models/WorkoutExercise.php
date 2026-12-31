@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // Ligne d'une séance : exercice + objectif en cours (séries, reps, charge, repos, incrément)
-#[Fillable(['exercise_id', 'position', 'sets', 'reps', 'per_side', 'load_kg', 'percent_of_max', 'rest_seconds', 'superset_with_next', 'note', 'increment_type', 'increment_value'])]
+#[Fillable(['exercise_id', 'position', 'paused', 'sets', 'reps', 'per_side', 'load_kg', 'percent_of_max', 'rest_seconds', 'superset_with_next', 'note', 'increment_type', 'increment_value'])]
 class WorkoutExercise extends Model
 {
     public const INCREMENT_TYPES = [
@@ -18,6 +18,7 @@ class WorkoutExercise extends Model
     protected function casts(): array
     {
         return [
+            'paused' => 'boolean',
             'per_side' => 'boolean',
             'superset_with_next' => 'boolean',
             'load_kg' => 'decimal:2',

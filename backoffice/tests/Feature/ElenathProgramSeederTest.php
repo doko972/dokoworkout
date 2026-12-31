@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Models\Program;
 use App\Models\User;
 use App\Models\WorkoutExercise;
+use Carbon\Carbon;
 use Database\Seeders\ElenathProgramSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -30,12 +31,14 @@ class ElenathProgramSeederTest extends TestCase
 
         $program = $user->fresh()->activeProgram();
         $this->assertSame(ElenathProgramSeeder::NAME, $program->name);
-        $this->assertSame([8, 7, 6, 11], $program->workouts()->orderBy('position')->withCount('lines')->pluck('lines_count')->all());
+        $this->assertSame([9, 7, 6, 11], $program->workouts()->orderBy('position')->withCount('lines')->pluck('lines_count')->all());
 
         $lines = $program->workouts()->orderBy('position')->first()->lines()->with('exercise')->get();
         $this->assertSame('3 × 10 / côté à 5 kg', $lines[1]->targetLabel());
         $this->assertTrue($lines[2]->superset_with_next);
-        $this->assertSame('2 × 20 s / côté', $lines[7]->targetLabel());
+        $this->assertTrue($lines[5]->paused);
+        $this->assertSame(4, $program->cycleWeekOn(Carbon::parse('2026-12-31')));
+        $this->assertSame('2 × 20 s / côté', $lines[8]->targetLabel());
     }
 
     // Une ligne à charge sans incrément ferait échouer la progression, une ligne sans charge n'en a pas

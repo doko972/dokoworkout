@@ -40,7 +40,9 @@ class ProgramTemplateService
 
         return DB::transaction(function () use ($user, $template) {
             // Les images sont partagées avec le modèle (même fichier, voir ImageStorage)
-            $copy = $user->programs()->create($template->only('name', 'image_path'));
+            $copy = $user->programs()->create($template->only('name', 'image_path') + [
+                'cycle_week' => $template->cycle_week === null ? null : 1,   // le cycle démarre avec la copie
+            ]);
             $copy->forceFill(['template_id' => $template->id])->save();
 
             foreach ($template->workouts()->with('lines')->get() as $workout) {
@@ -48,7 +50,7 @@ class ProgramTemplateService
 
                 foreach ($workout->lines as $line) {
                     $newWorkout->lines()->create($line->only(
-                        'exercise_id', 'position', 'sets', 'reps', 'per_side', 'load_kg', 'percent_of_max',
+                        'exercise_id', 'position', 'paused', 'sets', 'reps', 'per_side', 'load_kg', 'percent_of_max',
                         'rest_seconds', 'superset_with_next', 'note', 'increment_type', 'increment_value',
                     ));
                 }

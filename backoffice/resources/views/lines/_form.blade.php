@@ -28,6 +28,11 @@
         </div>
     </div>
 
+    <label class="form__check">
+        <input type="checkbox" name="paused" value="1" @checked(old('paused', $line->paused))>
+        En pause : l'exercice reste dans la séance, mais l'app ne le propose pas et ne le compte pas
+    </label>
+
     <div class="form__field">
         <x-input-label for="rest_seconds" value="Repos entre les séries (secondes)" />
         <x-text-input id="rest_seconds" type="number" name="rest_seconds" min="0" step="5" :value="old('rest_seconds', $line->rest_seconds)" required />

@@ -4,6 +4,7 @@ import android.os.Build
 import com.doko972.dokoworkout.data.api.DokoApi
 import com.doko972.dokoworkout.data.model.BodyMeasurement
 import com.doko972.dokoworkout.data.model.Calendar
+import com.doko972.dokoworkout.data.model.CycleWeekRequest
 import com.doko972.dokoworkout.data.model.ExerciseMax
 import com.doko972.dokoworkout.data.model.ExerciseProgress
 import com.doko972.dokoworkout.data.model.ExerciseRecord
@@ -107,6 +108,9 @@ class Repository(
     suspend fun me(): User = cached("user") { api.me().data }.also { tokenStore.saveTheme(it.theme) }
 
     suspend fun programs(): List<Program> = cached("programs") { api.programs().data }
+
+    // Le nombre de séries dépend de la semaine : recharger les séances ensuite
+    suspend fun setCycleWeek(programId: Int, week: Int) { api.setCycleWeek(programId, CycleWeekRequest(week)) }
 
     suspend fun nextWorkout(): Workout? = cached("next-workout") { api.nextWorkout().data }
 

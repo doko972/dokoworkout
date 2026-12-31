@@ -18,6 +18,7 @@ class WorkoutExerciseRequest extends FormRequest
             'exercise_id' => ['required', 'exists:exercises,id'],
             'position' => ['required', 'integer', 'min:1', 'max:255'],
             'rest_seconds' => ['required', 'integer', 'min:0', 'max:3600'],
+            'paused' => ['boolean'],
             'superset_with_next' => ['boolean'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
@@ -73,6 +74,7 @@ class WorkoutExerciseRequest extends FormRequest
             'increment_type' => null,
             'increment_value' => null,
             'superset_with_next' => false,
+            'paused' => false,
         ];
     }
 }

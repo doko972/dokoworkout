@@ -17,7 +17,9 @@ class WorkoutResource extends JsonResource
             'name' => $this->name,
             'position' => $this->position,
             'image_url' => ImageStorage::url($this->image_path),
-            'lines' => WorkoutLineResource::collection($this->lines),
+            // En pause : seulement le nom, l'app ne doit pas les faire faire
+            'lines' => WorkoutLineResource::collection($this->lines->where('paused', false)->values()),
+            'paused' => $this->lines->where('paused', true)->map(fn ($line) => $line->exercise->name)->values(),
         ];
     }
 }

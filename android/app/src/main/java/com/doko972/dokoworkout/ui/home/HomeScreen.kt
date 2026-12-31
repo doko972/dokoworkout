@@ -23,8 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doko972.dokoworkout.data.model.Cycle
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.ui.components.DokoCard
+import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.ProgressRing
@@ -115,6 +117,8 @@ fun HomeScreen(
             }
         }
 
+        state.program?.cycle?.let { CycleCard(it, state.cycleError, onSelect = viewModel::setCycleWeek) }
+
         // Régularité : série de semaines tenues et séances de la semaine ; un appui ouvre le calendrier
         state.week?.let { week ->
             DokoCard(modifier = Modifier.clickable(onClick = onOpenCalendar)) {
@@ -190,7 +194,7 @@ fun HomeScreen(
             }
 
             Text("Mes séances", style = MaterialTheme.typography.titleMedium)
-            state.workouts.forEach { workout ->
+            state.program?.workouts.orEmpty().forEach { workout ->
                 val log = state.lastLogs[workout.id]
                 DokoCard(modifier = Modifier.clickable { onOpenWorkout(workout.id) }, withImage = true, imageUrl = workout.imageUrl) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -203,6 +207,34 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+// Semaine en cours du cycle ; un appui ouvre le choix de la semaine (semaine manquée, cycle à recommencer)
+@Composable
+private fun CycleCard(cycle: Cycle, error: String?, onSelect: (Int) -> Unit) {
+    var choosing by remember { mutableStateOf(false) }
+    val current = cycle.weeks[cycle.week - 1]
+    DokoCard(modifier = Modifier.clickable { choosing = true }) {
+        Text("Semaine ${cycle.week} / ${cycle.weeks.size} : ${current.name}", style = MaterialTheme.typography.titleMedium)
+        Text(current.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ErrorText(error)
+    }
+    if (choosing) {
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text("Semaine du cycle") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    cycle.weeks.forEachIndexed { i, week ->
+                        TextButton(onClick = { choosing = false; onSelect(i + 1) }, enabled = i + 1 != cycle.week) {
+                            Text("${i + 1}. ${week.name}" + if (week.light) " (moins de séries)" else "")
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing = false }) { Text("Fermer") } },
+        )
     }
 }
 

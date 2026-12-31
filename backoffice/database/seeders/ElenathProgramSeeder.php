@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\DB;
  * - Charges, répétitions et consignes : celles de sa semaine 4. « 5–5,5 kg » = 5 kg.
  * - Repos : règle de son app, 2 min (premiers exercices), 90 s (isolation, supersets), 45 s (gainage).
  * - Incréments : absents de son app, choisis ici d'après ses hausses passées. À corriger dans la séance si besoin.
- * - « Abduction poulie » est en pause dans son app : ajoutée avec les exercices en pause (étape 10).
- *   En attendant, « Step-up sur box » se fait seul.
+ * - « Abduction poulie » est en pause dans son app : créée en pause ici aussi.
+ * - Cycle : sa semaine 1 a commencé le lundi 7 décembre 2026.
  *
- * Peut être relancé : si le programme existe déjà sur ce compte, rien n'est modifié.
+ * Peut être relancé : si le programme existe déjà sur ce compte (non archivé), rien n'est modifié.
  * php artisan db:seed --class=ElenathProgramSeeder
  */
 class ElenathProgramSeeder extends Seeder
@@ -33,6 +33,7 @@ class ElenathProgramSeeder extends Seeder
         'Leg curl' => ['jambes', 'charge', 'reps'],
         'Kickback poulie' => ['jambes', 'charge', 'reps'],
         'Step-up sur box' => ['jambes', 'libre', 'reps'],
+        'Abduction poulie' => ['jambes', 'charge', 'reps'],
         'Tirage vertical poulie' => ['tirage', 'charge', 'reps'],
         'Rowing haltères poitrine' => ['tirage', 'charge', 'reps'],
         'Rowing poulie basse' => ['tirage', 'charge', 'reps'],
@@ -57,14 +58,15 @@ class ElenathProgramSeeder extends Seeder
     ];
 
     // Séance => lignes [exercice, séries, reps (ou secondes), charge, incrément en kg, repos en s, options]
-    // Options : 'side' = par côté, 'superset' = enchaîner avec la ligne suivante, 'note' = consigne
+    // Options : 'paused' = en pause, 'side' = par côté, 'superset' = enchaîner avec la ligne suivante, 'note' = consigne
     private const WORKOUTS = [
         'Lower Body Sculpt' => [
             ['Goblet squat', 4, 8, 11, 1, 120],
             ['Fentes arrière haltères', 3, 10, 5, 0.5, 120, 'side' => true, 'note' => 'Réduire la charge ou les répétitions pour garder 2–3 RIR.'],
             ['Leg extension', 3, 12, 22.5, 2, 90, 'superset' => true, 'note' => 'Alléger si la dernière série laisse moins de 2 RIR.'],
             ['Leg curl', 3, 12, 22.5, 2, 90, 'note' => 'Alléger si nécessaire pour garder 2–3 RIR.'],
-            ['Step-up sur box', 2, 12, null, null, 90, 'side' => true, 'note' => 'Box basse ; diminuer les répétitions si nécessaire.'],
+            ['Step-up sur box', 2, 12, null, null, 90, 'side' => true, 'superset' => true, 'note' => 'Box basse ; diminuer les répétitions si nécessaire.'],
+            ['Abduction poulie', 2, 15, 6, 1, 90, 'side' => true, 'paused' => true],
             ['Pallof Press', 2, 12, null, null, 45, 'side' => true, 'note' => 'Élastique. 15 reps / côté si confortable, maintien 2 s.'],
             ['Dead bug opposé', 2, 10, null, null, 45, 'note' => 'Descente 3 s, contrôle lombaire.'],
             ['Gainage latéral sur genoux', 2, 20, null, null, 45, 'side' => true],
@@ -107,7 +109,7 @@ class ElenathProgramSeeder extends Seeder
         $user = User::where('email', $email)->first()
             ?? throw new \RuntimeException("Aucun compte avec l'e-mail « {$email} ».");
 
-        if ($user->programs()->where('name', self::NAME)->exists()) {
+        if ($user->programs()->where('name', self::NAME)->inUse()->exists()) {
             $this->command->warn('« '.self::NAME." » existe déjà pour {$user->name} : rien n'est modifié.");
 
             return;
@@ -116,6 +118,7 @@ class ElenathProgramSeeder extends Seeder
         DB::transaction(function () use ($user) {
             $exerciseIds = collect(self::EXERCISES)->map(fn ($data, $name) => $this->exerciseId($name, ...$data));
             $program = $user->programs()->create(['name' => self::NAME]);
+            $program->forceFill(['cycle_started_on' => '2026-12-07'])->save();
 
             foreach (array_keys(self::WORKOUTS) as $i => $name) {
                 $workout = $program->workouts()->create(['name' => $name, 'position' => $i + 1]);
@@ -126,6 +129,7 @@ class ElenathProgramSeeder extends Seeder
                     $workout->lines()->create([
                         'exercise_id' => $exerciseIds[$exercise],
                         'position' => $j + 1,
+                        'paused' => $line['paused'] ?? false,
                         'sets' => $sets,
                         'reps' => $reps,
                         'per_side' => $line['side'] ?? false,

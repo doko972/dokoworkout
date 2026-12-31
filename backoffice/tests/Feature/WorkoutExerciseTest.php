@@ -135,6 +135,9 @@ class WorkoutExerciseTest extends TestCase
             'exercise_id' => $plank->id, 'position' => 1, 'rest_seconds' => 45, 'sets' => 2, 'reps' => 20,
             'per_side' => true, 'superset_with_next' => true, 'note' => 'Dos droit',
         ]);
+        // Sans exercice après elle, la ligne ne s'enchaînerait avec rien
+        $squat = Exercise::create(['name' => 'Squat sauté', 'muscle_group' => 'jambes', 'type' => 'libre']);
+        $this->workout->lines()->create(['exercise_id' => $squat->id, 'position' => 2, 'rest_seconds' => 45, 'sets' => 2, 'reps' => 10]);
 
         $this->actingAs($this->me)->getJson("/api/workouts/{$this->workout->id}")
             ->assertOk()

@@ -15,7 +15,7 @@ class WorkoutLineResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $target = app(ProgressionService::class)->target($request->user(), $this->resource);
+        $target = app(ProgressionService::class)->target($request->user(), $this->resource, $this->workout->program->cycle_week);
         $level = $target['level'];
         $performance = app(PerformanceService::class);
 
@@ -38,7 +38,7 @@ class WorkoutLineResource extends JsonResource
                 'level' => $level ? ['level' => $level->level, 'name' => $level->name] : null,
             ],
             'rest_seconds' => $this->rest_seconds,
-            'superset_with_next' => $this->superset_with_next,   // enchaîné avec la ligne suivante, sans repos
+            'superset_with_next' => $this->workout->chainsAfter($this->resource),   // enchaîné avec la ligne suivante, sans repos
             'note' => $this->note,
             'increment_type' => $this->increment_type,
             'increment_value' => $this->increment_value === null ? null : (float) $this->increment_value,

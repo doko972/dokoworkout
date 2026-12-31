@@ -81,6 +81,9 @@ fun WorkoutScreen(
         }
 
         workout.lines.forEachIndexed { i, line -> ExerciseCard(line, nextName = workout.lines.getOrNull(i + 1)?.exercise?.name) }
+        if (workout.paused.isNotEmpty()) {
+            Text("En pause : ${workout.paused.joinToString()}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

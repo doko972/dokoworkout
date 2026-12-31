@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Program;
 use App\Models\Skill;
 use App\Models\SkillLevel;
 use App\Models\User;
 use App\Models\Workout;
 use App\Models\WorkoutExercise;
 use App\Models\WorkoutLog;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -25,11 +27,12 @@ class ProgressionService
      * Objectif du jour pour une ligne de séance :
      * - charge : séries, répétitions et charge viennent du programme
      * - sans charge : séries et répétitions (ou secondes) viennent du programme
+     * - semaine allégée du cycle : 3 séries sur 4 pour ces deux types (un niveau de skill garde son objectif)
      * - poids du corps : ils viennent du niveau actuel du compte sur le skill (1 par défaut)
      *
      * @return array{sets: int, value: int, load_kg: float|null, level: SkillLevel|null}
      */
-    public function target(User $user, WorkoutExercise $line): array
+    public function target(User $user, WorkoutExercise $line, ?int $cycleWeek = null): array
     {
         $exercise = $line->exercise;
 
@@ -39,7 +42,10 @@ class ProgressionService
             return ['sets' => $level->target_sets, 'value' => $level->target_value, 'load_kg' => null, 'level' => $level];
         }
 
-        return ['sets' => $line->sets, 'value' => $line->reps, 'load_kg' => $line->load_kg === null ? null : (float) $line->load_kg, 'level' => null];
+        $light = $cycleWeek !== null && Program::CYCLE[$cycleWeek]['light'];
+        $sets = $light ? max(1, (int) round($line->sets * 0.75)) : $line->sets;
+
+        return ['sets' => $sets, 'value' => $line->reps, 'load_kg' => $line->load_kg === null ? null : (float) $line->load_kg, 'level' => null];
     }
 
     // Niveau actuel du compte sur un skill (niveau 1 tant que rien n'est enregistré)
@@ -119,11 +125,12 @@ class ProgressionService
      */
     public function finishWorkout(User $user, Workout $workout, array $sets, int $durationSeconds, ?string $performedOn = null, ?string $clientId = null, array $feedback = []): array
     {
-        $lines = $workout->lines()->with('exercise.skill')->get();
+        $lines = $workout->lines()->where('paused', false)->with('exercise.skill')->get();
         $setsByExercise = collect($sets)->sortBy('set_number')->groupBy('exercise_id');
 
         // Les objectifs sont lus AVANT de modifier les charges et les niveaux
-        $targets = $lines->map(fn ($line) => $this->target($user, $line));
+        $cycleWeek = $workout->program->cycleWeekOn($performedOn ? Carbon::parse($performedOn) : now());
+        $targets = $lines->map(fn ($line) => $this->target($user, $line, $cycleWeek));
 
         return DB::transaction(function () use ($user, $workout, $sets, $durationSeconds, $performedOn, $clientId, $feedback, $lines, $setsByExercise, $targets) {
             $log = $user->workoutLogs()->create([

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Program;
 use App\Services\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,6 +16,11 @@ class ProgramResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'image_url' => ImageStorage::url($this->image_path),
+            // Semaine en cours et description des 6 semaines ; null sans cycle
+            'cycle' => $this->cycle_week === null ? null : [
+                'week' => $this->cycle_week,
+                'weeks' => array_values(Program::CYCLE),
+            ],
             'workouts' => $this->workouts->map(fn ($workout) => [
                 'id' => $workout->id,
                 'name' => $workout->name,

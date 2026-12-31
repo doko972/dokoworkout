@@ -3,6 +3,7 @@ package com.doko972.dokoworkout.data.api
 import com.doko972.dokoworkout.data.model.AuthResponse
 import com.doko972.dokoworkout.data.model.BodyMeasurement
 import com.doko972.dokoworkout.data.model.Calendar
+import com.doko972.dokoworkout.data.model.CycleWeekRequest
 import com.doko972.dokoworkout.data.model.DataResponse
 import com.doko972.dokoworkout.data.model.ExerciseMax
 import com.doko972.dokoworkout.data.model.ExerciseProgress
@@ -53,6 +54,9 @@ interface DokoApi {
 
     @GET("programs")
     suspend fun programs(): DataResponse<List<Program>>
+
+    @PUT("programs/{id}/cycle")
+    suspend fun setCycleWeek(@Path("id") programId: Int, @Body body: CycleWeekRequest): DataResponse<Program>
 
     // data = null si le compte n'a aucun programme
     @GET("workouts/next")

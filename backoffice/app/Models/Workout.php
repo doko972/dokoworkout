@@ -24,9 +24,23 @@ class Workout extends Model
         return $this->belongsTo(Program::class);
     }
 
-    // Lignes de la séance, dans l'ordre
+    // Lignes de la séance, dans l'ordre. chaperone : chaque ligne connaît déjà sa séance, sans nouvelle requête.
     public function lines(): HasMany
     {
-        return $this->hasMany(WorkoutExercise::class)->orderBy('position');
+        return $this->hasMany(WorkoutExercise::class)->chaperone()->orderBy('position');
+    }
+
+    // Vrai si cette ligne s'enchaîne avec une autre, en sautant celles en pause :
+    // le partenaire d'un superset mis en pause ne doit pas l'enchaîner avec l'exercice d'après.
+    public function chainsAfter(WorkoutExercise $line): bool
+    {
+        $lines = $this->lines->values();
+        $i = $lines->search(fn ($other) => $other->id === $line->id);
+
+        while ($lines[$i]->superset_with_next && $lines->get($i + 1)?->paused) {
+            $i++;
+        }
+
+        return $lines[$i]->superset_with_next && $lines->has($i + 1);
     }
 }

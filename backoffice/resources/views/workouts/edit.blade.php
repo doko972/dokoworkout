@@ -43,6 +43,9 @@
                                 <tr>
                                     <td>
                                         {{ $line->position }}. {{ $line->exercise->name }}
+                                        @if ($line->paused)
+                                            <strong>(en pause)</strong>
+                                        @endif
                                         @if ($line->note)
                                             <br><span class="text-muted">{{ $line->note }}</span>
                                         @endif

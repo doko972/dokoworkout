@@ -12,6 +12,7 @@ import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.api.toUserMessage
 import com.doko972.dokoworkout.data.model.NutritionDay
+import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.data.model.WorkoutSummary
@@ -31,11 +32,12 @@ data class HomeUiState(
     val error: String? = null,
     val userName: String = "",
     val next: Workout? = null,                         // null = aucun programme
-    val workouts: List<WorkoutSummary> = emptyList(),  // séances du programme actif
+    val program: Program? = null,                      // programme actif, avec ses séances et son cycle
     val lastLogs: Map<Int, WorkoutLog> = emptyMap(),   // dernière réalisation, par id de séance
     val pendingDates: Map<Int, String> = emptyMap(),   // dernière séance en attente d'envoi, par id de séance
     val week: WeekStats? = null,                       // régularité (null : calendrier indisponible)
     val weeklyGoal: Int = 3,
+    val cycleError: String? = null,                    // semaine non changée (réseau obligatoire)
     val nutrition: NutritionDay? = null,              // journal du jour (null : indisponible)
 )
 
@@ -91,7 +93,7 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                         loading = false,
                         userName = user.await().name,
                         next = nextWorkout,
-                        workouts = program?.workouts.orEmpty(),
+                        program = program,
                         // L'historique arrive du plus récent au plus ancien : on garde la 1re séance trouvée par id
                         lastLogs = logs.distinctBy { it.workout.id }.associateBy { it.workout.id },
                         pendingDates = pending.associate { it.workoutId to it.performedOn },   // la plus récente l'emporte
@@ -104,6 +106,21 @@ class HomeViewModel(private val repository: Repository, private val sessionStore
                 throw e
             } catch (e: Exception) {
                 state.copy(loading = false, error = e.toUserMessage())
+            }
+        }
+    }
+
+    // Change la semaine du cycle, puis recharge tout : les séries prévues ne sont plus les mêmes
+    fun setCycleWeek(week: Int) {
+        val program = state.program ?: return
+        viewModelScope.launch {
+            try {
+                repository.setCycleWeek(program.id, week)
+                load()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state = state.copy(cycleError = e.toUserMessage())
             }
         }
     }

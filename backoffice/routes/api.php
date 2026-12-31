@@ -30,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/programs', [ProgramController::class, 'index']);
+    Route::put('/programs/{program}/cycle', [ProgramController::class, 'updateCycle']);   // semaine en cours du cycle
     Route::get('/program-templates', [ProgramTemplateController::class, 'index']);
     Route::post('/program-templates/{program}/choose', [ProgramTemplateController::class, 'choose']);
     Route::get('/maxes', [UserMaxController::class, 'index']);
