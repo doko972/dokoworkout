@@ -59,7 +59,7 @@ class ElenathProgramSeeder extends Seeder
 
     // Séance => lignes [exercice, séries, reps (ou secondes), charge, incrément en kg, repos en s, options]
     // Options : 'paused' = en pause, 'side' = par côté, 'superset' = enchaîner avec la ligne suivante, 'note' = consigne
-    private const WORKOUTS = [
+    public const WORKOUTS = [
         'Lower Body Sculpt' => [
             ['Goblet squat', 4, 8, 11, 1, 120],
             ['Fentes arrière haltères', 3, 10, 5, 0.5, 120, 'side' => true, 'note' => 'Réduire la charge ou les répétitions pour garder 2–3 RIR.'],
@@ -104,7 +104,7 @@ class ElenathProgramSeeder extends Seeder
     ];
 
     // Séance => cardio de fin (coach tapis)
-    private const CARDIO = ['Upper Body Shape' => 'interval', 'Lower Body Dynamic' => 'circuit', 'Upper Body Sculpt' => 'sculpt'];
+    public const CARDIO = ['Upper Body Shape' => 'interval', 'Lower Body Dynamic' => 'circuit', 'Upper Body Sculpt' => 'sculpt'];
 
     public function run(): void
     {

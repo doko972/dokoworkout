@@ -40,9 +40,13 @@ class WorkoutLog extends Model
         return $this->hasMany(WorkoutLogFeedback::class);
     }
 
-    // "1 h 05" ou "57 min"
+    // "1 h 05" ou "57 min" ; 0 = séance importée, sans chrono
     public function durationLabel(): string
     {
+        if ($this->duration_seconds === 0) {
+            return 'non notée';
+        }
+
         $minutes = intdiv($this->duration_seconds, 60);
 
         return $minutes < 60 ? "{$minutes} min" : sprintf('%d h %02d', intdiv($minutes, 60), $minutes % 60);
