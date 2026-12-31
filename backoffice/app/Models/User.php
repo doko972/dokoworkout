@@ -22,8 +22,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
-    // Valeur par défaut aussi avant la première lecture en base (comme la colonne)
-    protected $attributes = ['weekly_goal' => 3];
+    // Thèmes de l'app Android : valeur en base => libellé affiché
+    public const THEMES = ['saiyan' => 'Doko Saiyan', 'elenath' => 'Elenath'];
+
+    // Valeurs par défaut aussi avant la première lecture en base (comme les colonnes)
+    protected $attributes = ['weekly_goal' => 3, 'theme' => 'saiyan'];
 
     /**
      * Get the attributes that should be cast.

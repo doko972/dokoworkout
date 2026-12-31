@@ -35,6 +35,19 @@
   }
 }
 
+// Tableau avec beaucoup de colonnes (Comptes) : largeurs selon le contenu
+.table--auto {
+  table-layout: auto;
+
+  th:first-child {
+    width: auto;
+  }
+
+  .form__input {
+    min-width: 150px;
+  }
+}
+
 // Colonne Modifier / Supprimer, alignée à droite
 .table .table__actions {
   text-align: right;

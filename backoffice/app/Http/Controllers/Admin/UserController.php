@@ -8,9 +8,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// Comptes (réservé à l'admin) : liste, désactivation
+// Comptes (réservé à l'admin) : liste, désactivation, thème de l'app
 class UserController extends Controller
 {
     public function index(): View
@@ -21,6 +22,19 @@ class UserController extends Controller
             ->get();
 
         return view('admin.users.index', compact('users'));
+    }
+
+    // Change le thème de l'app Android pour ce compte
+    public function updateTheme(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate(
+            ['theme' => ['required', Rule::in(array_keys(User::THEMES))]],
+            attributes: ['theme' => 'thème'],
+        );
+
+        $user->forceFill($validated)->save();   // pas fillable : modifié ici seulement
+
+        return back()->with('success', "Thème de {$user->name} : ".User::THEMES[$user->theme].'.');
     }
 
     // Désactive un compte actif, réactive un compte désactivé. Ses données ne bougent pas.

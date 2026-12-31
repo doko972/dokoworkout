@@ -62,6 +62,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Niveaux imbriqués dans leur skill : /admin/skills/{skill}/levels/{level}/edit
     Route::resource('skills.levels', SkillLevelController::class)->except(['index', 'show'])->scoped();
     Route::get('users', [UserController::class, 'index'])->name('users.index');
+    // Thème de l'app Android pour un compte
+    Route::put('users/{user}/theme', [UserController::class, 'updateTheme'])->name('users.theme');
     // Désactiver / réactiver un compte (bascule)
     Route::post('users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 });

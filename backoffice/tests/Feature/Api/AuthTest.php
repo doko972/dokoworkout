@@ -43,7 +43,8 @@ class AuthTest extends TestCase
 
         $this->withToken($token)->getJson('/api/user')
             ->assertOk()
-            ->assertJsonPath('data.name', 'David');
+            ->assertJsonPath('data.name', 'David')
+            ->assertJsonPath('data.theme', 'saiyan');
     }
 
     public function test_without_token_access_is_refused(): void
