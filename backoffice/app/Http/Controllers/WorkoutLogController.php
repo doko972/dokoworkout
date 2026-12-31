@@ -26,9 +26,13 @@ class WorkoutLogController extends Controller
     {
         abort_unless($workoutLog->user_id === $request->user()->id, 403);
 
-        $workoutLog->load(['workout', 'sets.exercise']);
+        $workoutLog->load(['workout', 'sets.exercise', 'feedback']);
         $setsByExercise = $workoutLog->sets->groupBy('exercise_id');
 
-        return view('history.show', ['log' => $workoutLog, 'setsByExercise' => $setsByExercise]);
+        return view('history.show', [
+            'log' => $workoutLog,
+            'setsByExercise' => $setsByExercise,
+            'feedback' => $workoutLog->feedback->keyBy('exercise_id'),
+        ]);
     }
 }

@@ -1,6 +1,7 @@
 package com.doko972.dokoworkout.data
 
 import android.content.Context
+import com.doko972.dokoworkout.data.model.ExerciseFeedback
 import com.doko972.dokoworkout.data.model.FinishWorkoutRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,8 +20,9 @@ data class PendingLog(
     @SerialName("performed_on") val performedOn: String,    // "2026-12-12"
     @SerialName("duration_seconds") val durationSeconds: Int,
     val sets: List<DoneSet>,
+    val feedback: List<ExerciseFeedback> = emptyList(),
 ) {
-    fun toRequest() = FinishWorkoutRequest(durationSeconds, sets, performedOn, clientId)
+    fun toRequest() = FinishWorkoutRequest(durationSeconds, sets, performedOn, clientId, feedback)
 }
 
 // File des séances en attente, de la plus ancienne à la plus récente, dans files/pending-logs.json.

@@ -1,6 +1,9 @@
 package com.doko972.dokoworkout.ui
 
+import com.doko972.dokoworkout.data.model.ExerciseFeedback
+import com.doko972.dokoworkout.data.model.FEELINGS
 import com.doko972.dokoworkout.data.model.LastPerformance
+import com.doko972.dokoworkout.data.model.MAX_RIR
 import com.doko972.dokoworkout.data.model.Target
 import java.time.Instant
 import java.time.LocalDate
@@ -71,9 +74,17 @@ fun formatTargetSummary(target: Target, withLevelName: Boolean = true): String {
 fun formatBest(loadKg: Double?, reps: Int, measure: String): String =
     if (loadKg != null) "${formatNumber(loadKg)} kg × $reps" else formatValue(reps, measure)
 
-// Dernière perf comme la maquette : "5 – 5 – 6 à 102,5 kg · 8 déc."
+// Dernière perf comme la maquette : "5 – 5 – 6 à 102,5 kg · 8 déc.", puis le ressenti noté ce jour-là
 fun formatLast(last: LastPerformance, measure: String): String {
     val values = last.sets.joinToString(" – ") { formatValue(it.reps, measure) }
     val load = last.sets.firstOrNull()?.loadKg?.let { " à ${formatNumber(it)} kg" } ?: ""
-    return "$values$load · ${shortDate(last.performedOn)}"
+    val feedback = last.feedback?.let { "\n${formatFeedback(it)}" } ?: ""
+    return "$values$load · ${shortDate(last.performedOn)}$feedback"
 }
+
+// 2 -> "2", 5 -> "5+"
+fun formatRir(rir: Int): String = if (rir == MAX_RIR) "$rir+" else "$rir"
+
+// "Confortable · RIR 2", ou une seule des deux valeurs ; vide si rien n'est noté
+fun formatFeedback(feedback: ExerciseFeedback): String =
+    listOfNotNull(FEELINGS[feedback.feeling], feedback.rir?.let { "RIR ${formatRir(it)}" }).joinToString(" · ")

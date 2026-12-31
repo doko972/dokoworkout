@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +53,7 @@ fun RestPanel(
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
     onUndo: () -> Unit,
+    feedback: @Composable () -> Unit,
 ) {
     val remaining = rememberRestRemaining(endsAt, onEnd)
 
@@ -60,6 +63,7 @@ fun RestPanel(
             .background(DokoTheme.colors.darkBottom.copy(alpha = 0.94f))
             // Absorbe les appuis : on ne touche pas l'exercice caché dessous pendant le repos
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -92,6 +96,7 @@ fun RestPanel(
             ) { Text("+$EXTRA_REST_SECONDS s", color = DokoTheme.colors.onDark) }
             Button(onClick = onEnd, colors = accentButtonColors(), modifier = Modifier.heightIn(min = 48.dp)) { Text("Passer") }
         }
+        feedback()   // ressenti et RIR des exercices qui viennent d'être terminés
         Text("À suivre", color = DokoTheme.colors.onDarkMuted)
         // Le nom de l'exercice, son objectif s'il change d'exercice ("60 kg · 4 × 8"), puis la série en dessous
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {

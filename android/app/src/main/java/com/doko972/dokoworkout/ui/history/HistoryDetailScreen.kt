@@ -16,6 +16,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatDuration
+import com.doko972.dokoworkout.ui.formatFeedback
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.shortDate
 
@@ -48,6 +49,9 @@ fun HistoryDetailScreen(viewModel: HistoryDetailViewModel = viewModel(factory = 
                 sets.forEach { set ->
                     val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
                     Text("S${set.setNumber} : ${set.repsDone}$loadText", style = MaterialTheme.typography.bodyLarge)
+                }
+                log.feedback.find { it.exerciseId == sets.first().exerciseId }?.let {
+                    Text(formatFeedback(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

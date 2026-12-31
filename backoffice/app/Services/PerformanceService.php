@@ -20,7 +20,7 @@ class PerformanceService
         return $best ? $this->format($best) : null;
     }
 
-    // Séries faites sur cet exercice lors de la dernière séance qui le contenait
+    // Séries faites (avec ressenti et RIR s'ils ont été notés) sur cet exercice lors de la dernière séance qui le contenait
     public function last(User $user, int $exerciseId): ?array
     {
         $log = $user->workoutLogs()
@@ -39,6 +39,7 @@ class PerformanceService
                 'reps' => $set->reps_done,
                 'load_kg' => $set->load_kg === null ? null : (float) $set->load_kg,
             ]),
+            'feedback' => $log->feedback()->where('exercise_id', $exerciseId)->first()?->only('exercise_id', 'feeling', 'rir'),
         ];
     }
 

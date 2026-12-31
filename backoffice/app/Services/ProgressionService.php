@@ -114,9 +114,10 @@ class ProgressionService
      * @param  array<int, array{exercise_id: int, set_number: int, reps_done: int, load_kg: float|null}>  $sets
      * @param  string|null  $performedOn  date de la séance (Y-m-d), aujourd'hui si null
      * @param  string|null  $clientId  identifiant créé par le téléphone (anti-doublon)
+     * @param  array<int, array{exercise_id: int, feeling?: string|null, rir?: int|null}>  $feedback  suivi seulement, sans effet sur la progression
      * @return array{log: WorkoutLog, results: array<int, array{exercise: string, reached: bool, text: string}>}
      */
-    public function finishWorkout(User $user, Workout $workout, array $sets, int $durationSeconds, ?string $performedOn = null, ?string $clientId = null): array
+    public function finishWorkout(User $user, Workout $workout, array $sets, int $durationSeconds, ?string $performedOn = null, ?string $clientId = null, array $feedback = []): array
     {
         $lines = $workout->lines()->with('exercise.skill')->get();
         $setsByExercise = collect($sets)->sortBy('set_number')->groupBy('exercise_id');
@@ -124,7 +125,7 @@ class ProgressionService
         // Les objectifs sont lus AVANT de modifier les charges et les niveaux
         $targets = $lines->map(fn ($line) => $this->target($user, $line));
 
-        return DB::transaction(function () use ($user, $workout, $sets, $durationSeconds, $performedOn, $clientId, $lines, $setsByExercise, $targets) {
+        return DB::transaction(function () use ($user, $workout, $sets, $durationSeconds, $performedOn, $clientId, $feedback, $lines, $setsByExercise, $targets) {
             $log = $user->workoutLogs()->create([
                 'workout_id' => $workout->id,
                 'client_id' => $clientId,
@@ -133,6 +134,7 @@ class ProgressionService
                 'completion' => $this->completion($targets, $lines, $setsByExercise),
             ]);
             $log->sets()->createMany($sets);
+            $log->feedback()->createMany($feedback);
 
             $results = $lines->map(fn ($line, $i) => $this->progress(
                 $user, $line, $targets[$i], $setsByExercise->get($line->exercise_id, collect())

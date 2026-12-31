@@ -54,7 +54,7 @@ data class Target(
 @Serializable
 data class SkillLevelRef(val level: Int, val name: String)
 
-// Séance réalisée. Les séries ne sont renvoyées que par GET /api/history/{id} (vide dans la liste)
+// Séance réalisée. Les séries et les ressentis ne sont renvoyés que par GET /api/history/{id} (vide dans la liste)
 @Serializable
 data class WorkoutLog(
     val id: Int,
@@ -63,6 +63,7 @@ data class WorkoutLog(
     @SerialName("duration_seconds") val durationSeconds: Int,
     val completion: Int,                                       // pourcentage
     val sets: List<LogSet> = emptyList(),
+    val feedback: List<ExerciseFeedback> = emptyList(),
 )
 
 @Serializable

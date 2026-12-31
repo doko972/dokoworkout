@@ -16,18 +16,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.data.ActiveSession
+import com.doko972.dokoworkout.data.model.ExerciseFeedback
 import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.ErrorText
+import com.doko972.dokoworkout.ui.components.FeedbackPicker
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatClock
+import com.doko972.dokoworkout.ui.formatFeedback
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
 import com.doko972.dokoworkout.ui.theme.DokoTheme
@@ -87,6 +94,7 @@ private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
                 TextButton(onClick = { viewModel.correctReps(position, 1) }) { Text("+", color = DokoTheme.colors.onDark, style = MaterialTheme.typography.titleMedium) }
             }
         }
+        if (positions.isNotEmpty()) FeedbackRow(session.feedbackFor(line.exercise.id), onChange = session::rate)
     }
 
     ErrorText(viewModel.error)
@@ -95,6 +103,16 @@ private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
         onClick = viewModel::send,
         enabled = !viewModel.sending,
     )
+}
+
+// Ressenti noté pendant le repos, ou « Ajouter » ; toucher la ligne ouvre ou ferme les pastilles
+@Composable
+private fun FeedbackRow(feedback: ExerciseFeedback, onChange: (ExerciseFeedback) -> Unit) {
+    var open by remember(feedback.exerciseId) { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }) {
+        Text(formatFeedback(feedback).ifEmpty { "Ajouter ressenti et RIR" }, color = DokoTheme.colors.highlight)
+    }
+    if (open) FeedbackPicker(feedback, onChange)
 }
 
 // 2e temps, sans réseau : la séance attend sur le téléphone, le bilan viendra du serveur à l'envoi

@@ -2,6 +2,7 @@ package com.doko972.dokoworkout
 
 import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.data.model.Exercise
+import com.doko972.dokoworkout.data.model.ExerciseFeedback
 import com.doko972.dokoworkout.data.model.Target
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLine
@@ -102,5 +103,19 @@ class ActiveSessionTest {
         val restored = ActiveSession(session.workout).apply { restore(session.snapshot()) }
         restored.endRest()
         assertEquals(2, restored.index)
+    }
+
+    @Test
+    fun both_exercises_of_a_superset_are_rated_once_done() {
+        val session = session(line(1, 1, superset = true), line(2, 1), line(3, 1))
+        session.recordSet(10, null)
+        session.recordSet(10, null)
+        assertEquals(listOf(1, 2), session.linesToRate.map { it.exercise.id })
+
+        session.rate(ExerciseFeedback(1, feeling = "facile"))
+        session.rate(ExerciseFeedback(1, feeling = "facile", rir = 3))
+        assertEquals(listOf(ExerciseFeedback(1, "facile", 3)), session.snapshot().feedback)
+        session.rate(ExerciseFeedback(1))   // tout effacé
+        assertTrue(session.feedback.isEmpty())
     }
 }

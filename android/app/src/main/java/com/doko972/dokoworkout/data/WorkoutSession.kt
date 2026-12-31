@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.doko972.dokoworkout.data.model.ExerciseFeedback
 import com.doko972.dokoworkout.data.model.Workout
 import com.doko972.dokoworkout.data.model.WorkoutLine
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +38,7 @@ data class SavedSession(
     val restEndsAt: Long?,
     val restTotalSeconds: Int,
     val finishedAt: Long? = null,   // null : séance pas encore finie (anciens fichiers compris)
+    val feedback: List<ExerciseFeedback> = emptyList(),
 )
 
 // Séance en cours (équivalent de session.js). Les listes et compteurs "state" font se redessiner
@@ -47,6 +49,7 @@ class ActiveSession(
     private val onChange: () -> Unit = {},
 ) {
     val sets = mutableStateListOf<DoneSet>()
+    val feedback = mutableStateListOf<ExerciseFeedback>()   // ressenti et RIR, un par exercice au plus
     var index by mutableIntStateOf(0)   // exercice affiché : 0 = le premier
         private set
 
@@ -127,6 +130,18 @@ class ActiveSession(
         onChange()
     }
 
+    // Exercice(s) à noter pendant le repos : l'exercice affiché et son superset, une fois leurs séries faites
+    val linesToRate: List<WorkoutLine> get() = group.filter { isDone(it) }.map { workout.lines[it] }
+
+    fun feedbackFor(exerciseId: Int): ExerciseFeedback = feedback.find { it.exerciseId == exerciseId } ?: ExerciseFeedback(exerciseId)
+
+    // Remplace ce qui était noté pour cet exercice
+    fun rate(new: ExerciseFeedback) {
+        feedback.removeAll { it.exerciseId == new.exerciseId }
+        if (new.feeling != null || new.rir != null) feedback.add(new)
+        onChange()
+    }
+
     // Correction sur l'écran de fin : remplace le nombre de répétitions d'une série
     fun correctReps(position: Int, repsDone: Int) {
         sets[position] = sets[position].copy(repsDone = repsDone.coerceAtLeast(0))
@@ -151,7 +166,7 @@ class ActiveSession(
         goToFollowing()
     }
 
-    fun snapshot() = SavedSession(workout, startedAt, sets.toList(), index, restEndsAt, restTotalSeconds, finishedAt)
+    fun snapshot() = SavedSession(workout, startedAt, sets.toList(), index, restEndsAt, restTotalSeconds, finishedAt, feedback.toList())
 
     // Remet la séance dans l'état enregistré (après une fermeture de l'app)
     fun restore(saved: SavedSession) {
@@ -160,6 +175,7 @@ class ActiveSession(
         restEndsAt = saved.restEndsAt
         restTotalSeconds = saved.restTotalSeconds
         finishedAt = saved.finishedAt
+        feedback.addAll(saved.feedback)
     }
 }
 

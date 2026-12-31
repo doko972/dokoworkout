@@ -23,6 +23,7 @@ class WorkoutLogResource extends JsonResource
                 'reps_done' => $set->reps_done,
                 'load_kg' => $set->load_kg === null ? null : (float) $set->load_kg,
             ])),
+            'feedback' => $this->whenLoaded('feedback', fn () => $this->feedback->map->only('exercise_id', 'feeling', 'rir')),
         ];
     }
 }

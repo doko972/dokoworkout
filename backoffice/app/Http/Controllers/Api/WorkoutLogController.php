@@ -32,7 +32,7 @@ class WorkoutLogController extends Controller
     {
         abort_unless($workoutLog->user_id === $request->user()->id, 403);
 
-        return new WorkoutLogResource($workoutLog->load(['workout', 'sets.exercise']));
+        return new WorkoutLogResource($workoutLog->load(['workout', 'sets.exercise', 'feedback']));
     }
 
     // Séance terminée : enregistrée dans l'historique, puis progression appliquée
@@ -44,7 +44,7 @@ class WorkoutLogController extends Controller
         $existing = $clientId ? $request->user()->workoutLogs()->where('client_id', $clientId)->first() : null;
         if ($existing) {
             return response()->json([
-                'log' => new WorkoutLogResource($existing->load(['workout', 'sets.exercise'])),
+                'log' => new WorkoutLogResource($existing->load(['workout', 'sets.exercise', 'feedback'])),
                 'results' => [],
             ]);
         }
@@ -56,10 +56,11 @@ class WorkoutLogController extends Controller
             $request->validated('duration_seconds'),
             $request->validated('performed_on'),
             $clientId,
+            $request->validated('feedback') ?? [],
         );
 
         return response()->json([
-            'log' => new WorkoutLogResource($result['log']->load(['workout', 'sets.exercise'])),
+            'log' => new WorkoutLogResource($result['log']->load(['workout', 'sets.exercise', 'feedback'])),
             'results' => $result['results'],
         ], 201);
     }

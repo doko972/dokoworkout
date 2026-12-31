@@ -17,6 +17,7 @@ data class BestSet(
 data class LastPerformance(
     @SerialName("performed_on") val performedOn: String,
     val sets: List<PerfSet>,
+    val feedback: ExerciseFeedback? = null,   // null : rien de noté ce jour-là
 )
 
 @Serializable

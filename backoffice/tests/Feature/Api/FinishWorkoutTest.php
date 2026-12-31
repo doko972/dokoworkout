@@ -96,4 +96,31 @@ class FinishWorkoutTest extends TestCase
         $this->assertDatabaseCount('workout_logs', 1);
         $this->assertDatabaseHas('workout_exercises', ['exercise_id' => $this->deadlift->id, 'load_kg' => 122.5]);
     }
+
+    public function test_the_feedback_is_saved_and_changes_nothing_to_the_progression(): void
+    {
+        Sanctum::actingAs($this->user);
+        $feedback = ['exercise_id' => $this->deadlift->id, 'feeling' => 'zone_de_travail', 'rir' => 0];
+
+        $this->postJson("/api/workouts/{$this->tirage->id}/logs", [
+            'duration_seconds' => 3600, 'sets' => $this->fourSetsOfFive(), 'feedback' => [$feedback],
+        ])->assertCreated()
+            ->assertJsonPath('log.feedback', [$feedback])
+            ->assertJsonPath('results.0.text', '120 kg → 122,5 kg à la prochaine séance');
+
+        // Rappelé avec la dernière perf, dans l'app et dans l'historique du back-office
+        $this->getJson("/api/workouts/{$this->tirage->id}")->assertJsonPath('data.lines.0.last.feedback', $feedback);
+        $this->actingAs($this->user, 'web')->get('/history/'.$this->user->workoutLogs()->value('id'))
+            ->assertOk()->assertSee('Zone de travail · RIR 0');
+    }
+
+    public function test_an_unknown_feeling_or_a_rir_out_of_range_is_refused(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->postJson("/api/workouts/{$this->tirage->id}/logs", [
+            'duration_seconds' => 3600, 'sets' => $this->fourSetsOfFive(),
+            'feedback' => [['exercise_id' => $this->deadlift->id, 'feeling' => 'super', 'rir' => 6]],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['feedback.0.feeling', 'feedback.0.rir']);
+    }
 }

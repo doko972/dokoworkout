@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.DokoImage
+import com.doko972.dokoworkout.ui.components.FeedbackPicker
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatBest
@@ -203,6 +204,12 @@ fun ExerciseScreen(
                 onAddSeconds = viewModel::addRest,
                 onEnd = viewModel::endRest,
                 onUndo = viewModel::undoSet,
+                feedback = {
+                    session.linesToRate.forEach { rated ->
+                        Text("Ressenti : ${rated.exercise.name}", style = MaterialTheme.typography.titleSmall, color = DokoTheme.colors.onDark, textAlign = TextAlign.Center)
+                        FeedbackPicker(session.feedbackFor(rated.exercise.id), onChange = session::rate)
+                    }
+                },
             )
         }
     }

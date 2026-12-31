@@ -34,6 +34,12 @@ class WorkoutLog extends Model
         return $this->hasMany(WorkoutLogSet::class)->orderBy('set_number');
     }
 
+    // Ressenti et RIR notés, un par exercice au plus
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(WorkoutLogFeedback::class);
+    }
+
     // "1 h 05" ou "57 min"
     public function durationLabel(): string
     {
