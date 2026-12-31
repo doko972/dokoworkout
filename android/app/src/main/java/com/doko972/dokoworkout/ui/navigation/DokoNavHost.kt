@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -25,6 +26,7 @@ import com.doko972.dokoworkout.data.ActiveSession
 import com.doko972.dokoworkout.ui.components.OfflineBanner
 import com.doko972.dokoworkout.ui.body.BodyScreen
 import com.doko972.dokoworkout.ui.calendar.CalendarScreen
+import com.doko972.dokoworkout.ui.components.SystemBarIcons
 import com.doko972.dokoworkout.ui.errors.ErrorLogScreen
 import com.doko972.dokoworkout.ui.exercise.ExerciseScreen
 import com.doko972.dokoworkout.ui.exercise.rememberIsInPip
@@ -43,9 +45,11 @@ import com.doko972.dokoworkout.ui.register.RegisterScreen
 import com.doko972.dokoworkout.ui.skills.SkillsScreen
 import com.doko972.dokoworkout.ui.summary.SummaryScreen
 import com.doko972.dokoworkout.ui.theme.DokoTheme
+import com.doko972.dokoworkout.ui.theme.DokoWorkoutTheme
+import com.doko972.dokoworkout.ui.theme.appTheme
 import com.doko972.dokoworkout.ui.workout.WorkoutScreen
 
-// Toute la navigation de l'app : quel écran pour quelle route, et la barre du bas.
+// Toute la navigation de l'app : quel écran pour quelle route, la barre du bas et le thème du compte.
 @Composable
 fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     val container = (LocalContext.current.applicationContext as DokoApp).container
@@ -54,6 +58,9 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
     // Lecture du jeton enregistré : null tant qu'elle n'est pas finie (une fraction de seconde)
     val isLoggedIn by repository.isLoggedIn.collectAsState(initial = null)
     val loggedIn = isLoggedIn ?: return
+    // Thème du compte (saiyan ou elenath), lui aussi gardé sur le téléphone
+    val themeName by repository.theme.collectAsState(initial = null)
+    val accountTheme = themeName ?: return
     // Premier écran choisi une seule fois, au lancement : Accueil si un jeton existe, sinon Connexion
     val startDestination = remember { if (loggedIn) Routes.HOME else Routes.LOGIN }
 
@@ -90,112 +97,118 @@ fun DokoNavHost(navController: NavHostController = rememberNavController()) {
 
     val inPip = rememberIsInPip()
 
-    Scaffold(
-        containerColor = if (darkScreen) DokoTheme.colors.darkTop else MaterialTheme.colorScheme.background,
-        // Pas de bandeau « hors ligne » dans la mini-fenêtre : la place manque
-        topBar = { if (!inPip) OfflineBanner(offlineSince) },
-        bottomBar = {
-            if (isTab(currentRoute)) {
-                BottomBar(currentRoute) { route -> navController.navigateToTab(route) }
-            }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = Modifier.padding(innerPadding),
-        ) {
-            composable(Routes.LOGIN) {
-                LoginScreen(
-                    onLoggedIn = { navController.goHome() },
-                    onGoToRegister = { navController.navigate(Routes.REGISTER) },
-                )
-            }
-            composable(Routes.REGISTER) {
-                RegisterScreen(
-                    // Nouveau compte : choix du programme (Connexion et Inscription sortent de l'historique)
-                    onRegistered = {
-                        navController.navigate(Routes.CHOOSE_PROGRAM) { popUpTo(navController.graph.id) { inclusive = true } }
-                    },
-                    onGoToLogin = { navController.popBackStack() },
-                )
-            }
-            composable(Routes.CHOOSE_PROGRAM) {
-                ChooseProgramScreen(onChosen = { navController.navigate(Routes.MAXES) })
-            }
-            composable(Routes.MAXES) {
-                MaxesScreen(onDone = { navController.goHome() })
-            }
-            composable(Routes.HOME) {
-                HomeScreen(
-                    onOpenWorkout = { id -> navController.navigate(Routes.workout(id)) },
-                    onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
-                    onResumeWorkout = { container.sessionStore.current?.let { navController.resume(it) } },
-                    onOpenErrors = { navController.navigate(Routes.ERRORS) },
-                    onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
-                    onOpenNutrition = { navController.navigateToTab(Routes.NUTRITION) },
-                )
-            }
-            composable(Routes.NUTRITION) { entry ->
-                // Drapeau posé par l'écran d'ajout : le jour est relu au retour
-                val changed by entry.savedStateHandle.getStateFlow(NUTRITION_CHANGED, false).collectAsState()
-                NutritionScreen(
-                    changed = changed,
-                    onChangeHandled = { entry.savedStateHandle[NUTRITION_CHANGED] = false },
-                    onAddFood = { date, meal -> navController.navigate(Routes.addFood(date, meal)) },
-                    onOpenProfile = { navController.navigate(Routes.NUTRITION_PROFILE) },
-                    onOpenSummary = { navController.navigate(Routes.NUTRITION_SUMMARY) },
-                )
-            }
-            composable(Routes.NUTRITION_SUMMARY) { SummaryScreen() }
-            composable(
-                Routes.ADD_FOOD,
-                arguments = listOf(navArgument("date") { type = NavType.StringType }, navArgument("meal") { type = NavType.StringType }),
+    // Les adresses des écrans Nutrition commencent toutes par « nutrition »
+    val theme = appTheme(accountTheme, nutrition = currentRoute?.startsWith(Routes.NUTRITION) == true)
+    SystemBarIcons(darkBackground = darkScreen || theme.colorScheme.background.luminance() < 0.5f)
+
+    DokoWorkoutTheme(theme) {
+        Scaffold(
+            containerColor = if (darkScreen) DokoTheme.colors.darkTop else MaterialTheme.colorScheme.background,
+            // Pas de bandeau « hors ligne » dans la mini-fenêtre : la place manque
+            topBar = { if (!inPip) OfflineBanner(offlineSince) },
+            bottomBar = {
+                if (isTab(currentRoute)) {
+                    BottomBar(currentRoute) { route -> navController.navigateToTab(route) }
+                }
+            },
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = startDestination,
+                modifier = Modifier.padding(innerPadding),
             ) {
-                AddFoodScreen(onAdded = {
-                    navController.previousBackStackEntry?.savedStateHandle?.set(NUTRITION_CHANGED, true)
-                    navController.popBackStack()
-                })
-            }
-            composable(Routes.SKILLS) { SkillsScreen() }
-            composable(Routes.PROFILE) {
-                ProfileScreen(
-                    onChangeProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
-                    onEditMaxes = { navController.navigate(Routes.MAXES) },
-                    onOpenLog = { id -> navController.navigate(Routes.historyDetail(id)) },
-                    onOpenErrors = { navController.navigate(Routes.ERRORS) },
-                    onOpenProgress = { id -> navController.navigate(Routes.progress(id)) },
-                    onOpenBody = { navController.navigate(Routes.BODY) },
-                    onOpenNutrition = { navController.navigate(Routes.NUTRITION_PROFILE) },
-                    // Retour à la connexion en vidant tout l'historique
-                    onLoggedOut = { navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } } },
-                )
-            }
-            composable(Routes.HISTORY_DETAIL, arguments = listOf(navArgument("logId") { type = NavType.IntType })) {
-                HistoryDetailScreen()
-            }
-            composable(Routes.ERRORS) { ErrorLogScreen() }
-            composable(Routes.BODY) { BodyScreen() }
-            composable(Routes.CALENDAR) { CalendarScreen() }
-            composable(Routes.NUTRITION_PROFILE) { NutritionProfileScreen(onOpenBody = { navController.navigate(Routes.BODY) }) }
-            composable(Routes.PROGRESS, arguments = listOf(navArgument("exerciseId") { type = NavType.IntType })) {
-                ProgressScreen()
-            }
-            composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
-                WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
-            }
-            composable(Routes.EXERCISE, arguments = listOf(workoutIdArgument)) { entry ->
-                val workoutId = entry.arguments?.getInt("workoutId") ?: 0
-                ExerciseScreen(
-                    onClose = { navController.popBackStack() },   // retour à la séance, les séries restent en mémoire
-                    onFinish = {
-                        // Fin de séance à la place de l'exercice : Retour ne rouvre pas une séance terminée
-                        navController.navigate(Routes.summary(workoutId)) { popUpTo(Routes.EXERCISE) { inclusive = true } }
-                    },
-                )
-            }
-            composable(Routes.SUMMARY, arguments = listOf(workoutIdArgument)) {
-                SummaryScreen(onDone = { navController.goHome() })
+                composable(Routes.LOGIN) {
+                    LoginScreen(
+                        onLoggedIn = { navController.goHome() },
+                        onGoToRegister = { navController.navigate(Routes.REGISTER) },
+                    )
+                }
+                composable(Routes.REGISTER) {
+                    RegisterScreen(
+                        // Nouveau compte : choix du programme (Connexion et Inscription sortent de l'historique)
+                        onRegistered = {
+                            navController.navigate(Routes.CHOOSE_PROGRAM) { popUpTo(navController.graph.id) { inclusive = true } }
+                        },
+                        onGoToLogin = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.CHOOSE_PROGRAM) {
+                    ChooseProgramScreen(onChosen = { navController.navigate(Routes.MAXES) })
+                }
+                composable(Routes.MAXES) {
+                    MaxesScreen(onDone = { navController.goHome() })
+                }
+                composable(Routes.HOME) {
+                    HomeScreen(
+                        onOpenWorkout = { id -> navController.navigate(Routes.workout(id)) },
+                        onChooseProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
+                        onResumeWorkout = { container.sessionStore.current?.let { navController.resume(it) } },
+                        onOpenErrors = { navController.navigate(Routes.ERRORS) },
+                        onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
+                        onOpenNutrition = { navController.navigateToTab(Routes.NUTRITION) },
+                    )
+                }
+                composable(Routes.NUTRITION) { entry ->
+                    // Drapeau posé par l'écran d'ajout : le jour est relu au retour
+                    val changed by entry.savedStateHandle.getStateFlow(NUTRITION_CHANGED, false).collectAsState()
+                    NutritionScreen(
+                        changed = changed,
+                        onChangeHandled = { entry.savedStateHandle[NUTRITION_CHANGED] = false },
+                        onAddFood = { date, meal -> navController.navigate(Routes.addFood(date, meal)) },
+                        onOpenProfile = { navController.navigate(Routes.NUTRITION_PROFILE) },
+                        onOpenSummary = { navController.navigate(Routes.NUTRITION_SUMMARY) },
+                    )
+                }
+                composable(Routes.NUTRITION_SUMMARY) { SummaryScreen() }
+                composable(
+                    Routes.ADD_FOOD,
+                    arguments = listOf(navArgument("date") { type = NavType.StringType }, navArgument("meal") { type = NavType.StringType }),
+                ) {
+                    AddFoodScreen(onAdded = {
+                        navController.previousBackStackEntry?.savedStateHandle?.set(NUTRITION_CHANGED, true)
+                        navController.popBackStack()
+                    })
+                }
+                composable(Routes.SKILLS) { SkillsScreen() }
+                composable(Routes.PROFILE) {
+                    ProfileScreen(
+                        onChangeProgram = { navController.navigate(Routes.CHOOSE_PROGRAM) },
+                        onEditMaxes = { navController.navigate(Routes.MAXES) },
+                        onOpenLog = { id -> navController.navigate(Routes.historyDetail(id)) },
+                        onOpenErrors = { navController.navigate(Routes.ERRORS) },
+                        onOpenProgress = { id -> navController.navigate(Routes.progress(id)) },
+                        onOpenBody = { navController.navigate(Routes.BODY) },
+                        onOpenNutrition = { navController.navigate(Routes.NUTRITION_PROFILE) },
+                        // Retour à la connexion en vidant tout l'historique
+                        onLoggedOut = { navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } } },
+                    )
+                }
+                composable(Routes.HISTORY_DETAIL, arguments = listOf(navArgument("logId") { type = NavType.IntType })) {
+                    HistoryDetailScreen()
+                }
+                composable(Routes.ERRORS) { ErrorLogScreen() }
+                composable(Routes.BODY) { BodyScreen() }
+                composable(Routes.CALENDAR) { CalendarScreen() }
+                composable(Routes.NUTRITION_PROFILE) { NutritionProfileScreen(onOpenBody = { navController.navigate(Routes.BODY) }) }
+                composable(Routes.PROGRESS, arguments = listOf(navArgument("exerciseId") { type = NavType.IntType })) {
+                    ProgressScreen()
+                }
+                composable(Routes.WORKOUT, arguments = listOf(workoutIdArgument)) {
+                    WorkoutScreen(onStart = { id -> navController.navigate(Routes.exercise(id)) })
+                }
+                composable(Routes.EXERCISE, arguments = listOf(workoutIdArgument)) { entry ->
+                    val workoutId = entry.arguments?.getInt("workoutId") ?: 0
+                    ExerciseScreen(
+                        onClose = { navController.popBackStack() },   // retour à la séance, les séries restent en mémoire
+                        onFinish = {
+                            // Fin de séance à la place de l'exercice : Retour ne rouvre pas une séance terminée
+                            navController.navigate(Routes.summary(workoutId)) { popUpTo(Routes.EXERCISE) { inclusive = true } }
+                        },
+                    )
+                }
+                composable(Routes.SUMMARY, arguments = listOf(workoutIdArgument)) {
+                    SummaryScreen(onDone = { navController.goHome() })
+                }
             }
         }
     }

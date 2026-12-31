@@ -36,6 +36,7 @@ import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatDuration
 import com.doko972.dokoworkout.ui.shortDate
@@ -67,7 +68,7 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column {
-            Text(user.name, style = MaterialTheme.typography.titleLarge)
+            Title(user.name)
             Text(user.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 

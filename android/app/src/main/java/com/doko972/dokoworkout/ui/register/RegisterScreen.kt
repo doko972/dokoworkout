@@ -20,6 +20,7 @@ import com.doko972.dokoworkout.R
 import com.doko972.dokoworkout.ui.components.AuthField
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 
 // Écran Inscription, d'après register.js de la maquette
 @Composable
@@ -39,7 +40,7 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
-        Text("Inscription", style = MaterialTheme.typography.titleLarge)
+        Title("Inscription")
 
         AuthField("Nom", state.name, viewModel::onNameChange)
         AuthField("E-mail", state.email, viewModel::onEmailChange, KeyboardType.Email)

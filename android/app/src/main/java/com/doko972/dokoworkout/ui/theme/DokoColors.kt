@@ -10,10 +10,13 @@ import androidx.compose.ui.graphics.Color
 // Les noms disent à quoi la couleur sert, pas sa teinte : chaque thème donne les siennes.
 @Immutable
 data class DokoColors(
-    val accent: Color,        // boutons principaux, anneaux, courbes, barres
+    val accent: Color,        // boutons principaux, jours entraînés, icônes du menu
     val onAccent: Color,      // texte et icônes posés sur l'accent
+    val highlight: Color,     // anneaux, courbes, barres, favoris
     val success: Color,       // objectif atteint
+    val onBadge: Color,       // texte des pastilles
     val placeholder: Color,   // zone d'image vide, niveau verrouillé
+    val cardBorder: Color?,   // bordure des cartes (null : aucune)
     val darkTop: Color,       // écran d'exercice : haut du dégradé
     val darkBottom: Color,    // écran d'exercice : bas du dégradé
     val onDark: Color,        // texte sur l'écran d'exercice
@@ -24,9 +27,16 @@ data class DokoColors(
 // Couleurs du thème affiché, fournies à tous les écrans par DokoWorkoutTheme
 val LocalDokoColors = staticCompositionLocalOf<DokoColors> { error("DokoWorkoutTheme manquant") }
 
+// Vrai si les titres s'affichent en majuscules
+val LocalUppercaseTitles = staticCompositionLocalOf { false }
+
 // Dans un écran : DokoTheme.colors.accent, comme MaterialTheme.colorScheme.primary
 object DokoTheme {
     val colors: DokoColors
         @Composable @ReadOnlyComposable
         get() = LocalDokoColors.current
+
+    val uppercaseTitles: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalUppercaseTitles.current
 }

@@ -19,13 +19,13 @@ import com.doko972.dokoworkout.ui.shortDate
 import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Courbe simple dessinée à la main (pas de bibliothèque) : une valeur par date, de la plus ancienne
-// à la plus récente. Ligne de la couleur d'accent, points de la couleur du texte, la valeur la plus basse et la plus haute à gauche,
+// à la plus récente. Ligne de la couleur d'highlight, points de la couleur du texte, la valeur la plus basse et la plus haute à gauche,
 // la première et la dernière date en bas. unit : " kg", " cm", "" ...
 @Composable
 fun LineChart(values: List<Double>, dates: List<String>, unit: String, modifier: Modifier = Modifier) {
     val textMeasurer = rememberTextMeasurer()
     // Couleurs lues ici : le bloc de dessin du Canvas n'est pas @Composable, il ne peut pas lire le thème
-    val accent = DokoTheme.colors.accent
+    val highlight = DokoTheme.colors.highlight
     val pointColor = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val labelStyle = MaterialTheme.typography.bodySmall.copy(color = muted)
@@ -65,8 +65,8 @@ fun LineChart(values: List<Double>, dates: List<String>, unit: String, modifier:
                 lineTo(points.first().x, bottom)
                 close()
             }
-            drawPath(area, accent.copy(alpha = 0.15f))
-            drawPath(line, accent, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(area, highlight.copy(alpha = 0.15f))
+            drawPath(line, highlight, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         points.forEachIndexed { i, point ->
             // Le dernier point (la séance la plus récente) un peu plus gros

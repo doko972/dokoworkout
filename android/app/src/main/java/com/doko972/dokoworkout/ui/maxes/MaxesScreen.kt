@@ -23,6 +23,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
 
 // Saisie des perfs : une carte par exercice à charge du programme actif
@@ -37,7 +38,7 @@ fun MaxesScreen(
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Mes max", style = MaterialTheme.typography.titleLarge)
+        Title("Mes max")
         Text(
             "Pour chaque exercice, entre une perf récente : la charge et le nombre de répétitions, de 6 à 10. " +
                 "Mets 1 répétition si tu connais ton max réel. Tes charges de départ seront calculées à partir de là.",

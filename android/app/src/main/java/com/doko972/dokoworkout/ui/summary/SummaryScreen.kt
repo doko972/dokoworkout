@@ -26,10 +26,10 @@ import com.doko972.dokoworkout.data.model.FinishWorkoutResponse
 import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatValue
-import com.doko972.dokoworkout.ui.components.DarkSystemBars
 import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Fin de séance (summary.js), sur fond sombre comme l'exercice
@@ -38,7 +38,6 @@ fun SummaryScreen(
     onDone: () -> Unit,
     viewModel: SummaryViewModel = viewModel(factory = SummaryViewModel.Factory),
 ) {
-    DarkSystemBars()   // heure et batterie en blanc sur le fond noir
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -65,7 +64,7 @@ fun SummaryScreen(
 @Composable
 private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
     Text("Séance terminée", color = DokoTheme.colors.onDarkMuted)
-    Text(session.workout.name, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
+    Title(session.workout.name, color = DokoTheme.colors.onDark)
     Text("Durée ${formatClock(viewModel.durationSeconds)} · ${session.sets.size} séries", color = DokoTheme.colors.onDark)
     Text("Vérifie tes répétitions avant d'enregistrer : la progression en dépend.", color = DokoTheme.colors.onDarkMuted)
 
@@ -101,7 +100,7 @@ private fun ReviewContent(session: ActiveSession, viewModel: SummaryViewModel) {
 // 2e temps, sans réseau : la séance attend sur le téléphone, le bilan viendra du serveur à l'envoi
 @Composable
 private fun SavedOfflineContent(onDone: () -> Unit) {
-    Text("Séance enregistrée sur le téléphone", style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
+    Title("Séance enregistrée sur le téléphone", color = DokoTheme.colors.onDark)
     Text(
         "Le back-office est injoignable. La séance sera envoyée automatiquement dès qu'il sera joignable, " +
             "et ta progression sera alors calculée.",
@@ -114,13 +113,13 @@ private fun SavedOfflineContent(onDone: () -> Unit) {
 @Composable
 private fun ResultContent(result: FinishWorkoutResponse, durationSeconds: Int, onDone: () -> Unit) {
     Text("Séance enregistrée", color = DokoTheme.colors.onDarkMuted)
-    Text(result.log.workout.name, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
+    Title(result.log.workout.name, color = DokoTheme.colors.onDark)
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(
             progress = { result.log.completion / 100f },
             modifier = Modifier.size(180.dp),
-            color = DokoTheme.colors.accent,
+            color = DokoTheme.colors.highlight,
             strokeWidth = 10.dp,
             trackColor = DokoTheme.colors.onDark.copy(alpha = 0.15f),
         )

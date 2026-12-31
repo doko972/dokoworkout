@@ -12,6 +12,7 @@ data class User(
     val name: String,
     val email: String,
     val role: String,
+    val theme: String = "saiyan",   // absent si le back-office n'est pas encore à jour
     @SerialName("current_program_id") val currentProgramId: Int? = null,
 )
 

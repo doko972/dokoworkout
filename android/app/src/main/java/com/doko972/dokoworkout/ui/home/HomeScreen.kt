@@ -28,6 +28,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.errors.rememberErrorLog
 import com.doko972.dokoworkout.ui.shortDate
 import com.doko972.dokoworkout.ui.todayText
@@ -58,7 +59,7 @@ fun HomeScreen(
     ) {
         Column {
             Text(todayText(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Bonjour ${state.userName}", style = MaterialTheme.typography.titleLarge)
+            Title("Bonjour ${state.userName}")
         }
 
         // L'app s'est fermée sur une erreur depuis la dernière visite : on le dit, une seule fois
@@ -89,7 +90,7 @@ fun HomeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(session.workout.name, style = MaterialTheme.typography.titleLarge)
+                Title(session.workout.name)
                 Text(
                     if (finished) "${session.sets.size} séries faites" else "${session.line.exercise.name} · ${session.sets.size} séries faites",
                     style = MaterialTheme.typography.bodyMedium,
@@ -178,7 +179,7 @@ fun HomeScreen(
             }
         } else {
             DokoCard(withImage = true, imageUrl = next.imageUrl) {
-                Text(next.name, style = MaterialTheme.typography.titleLarge)
+                Title(next.name)
                 Text(
                     "${next.lines.size} exercices · ${lastTimeText(state.lastLogs[next.id], state.pendingDates[next.id])}",
                     style = MaterialTheme.typography.bodyMedium,

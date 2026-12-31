@@ -20,6 +20,7 @@ import com.doko972.dokoworkout.data.model.BestSet
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LineChart
 import com.doko972.dokoworkout.ui.components.LoadState
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.shortDate
@@ -43,7 +44,7 @@ fun ProgressScreen(viewModel: ProgressViewModel = viewModel(factory = ProgressVi
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(progress.exercise.name, style = MaterialTheme.typography.titleLarge)
+        Title(progress.exercise.name)
 
         if (points.isEmpty()) {
             Text("Pas encore de séance avec cet exercice.", style = MaterialTheme.typography.bodyLarge)

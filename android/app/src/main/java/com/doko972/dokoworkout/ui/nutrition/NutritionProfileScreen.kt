@@ -31,6 +31,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -53,7 +54,7 @@ fun NutritionProfileScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Profil nutrition", style = MaterialTheme.typography.titleLarge)
+        Title("Profil nutrition")
         TargetCard(day, onOpenBody)
         ProfileForm(viewModel)
     }

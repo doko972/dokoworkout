@@ -25,6 +25,7 @@ import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatRest
 import com.doko972.dokoworkout.ui.formatValue
@@ -48,7 +49,7 @@ fun WorkoutScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(workout.name, style = MaterialTheme.typography.titleLarge)
+        Title(workout.name)
         Text("${workout.lines.size} exercices", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Sans exercice, rien à faire : l'écran d'exercice planterait (aucun exercice à afficher)
         if (workout.lines.isEmpty()) {

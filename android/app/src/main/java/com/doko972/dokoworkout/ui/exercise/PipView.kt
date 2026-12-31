@@ -46,7 +46,7 @@ fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
                 CircularProgressIndicator(
                     progress = { if (total > 0) remaining / total.toFloat() else 0f },
                     modifier = Modifier.fillMaxSize(),
-                    color = DokoTheme.colors.accent,
+                    color = DokoTheme.colors.highlight,
                     strokeWidth = 5.dp,
                     trackColor = DokoTheme.colors.onDark.copy(alpha = 0.15f),
                 )
@@ -68,7 +68,7 @@ fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     targetLabel?.let { label ->
-                        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = DokoTheme.colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = DokoTheme.colors.highlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

@@ -50,6 +50,7 @@ class Repository(
     private val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}"
 
     val isLoggedIn: Flow<Boolean> = tokenStore.token.map { it != null }
+    val theme: Flow<String> = tokenStore.theme
 
     // null = données à jour. Sinon : heure de la plus ancienne copie locale affichée (bandeau « Hors ligne »)
     private val syncMutex = Mutex()
@@ -77,12 +78,14 @@ class Repository(
     suspend fun login(email: String, password: String) {
         val response = api.login(LoginRequest(email, password, deviceName))
         cache.clear()
+        tokenStore.saveTheme(response.user.theme)
         tokenStore.save(response.token)
     }
 
     suspend fun register(name: String, email: String, password: String, passwordConfirmation: String) {
         val response = api.register(RegisterRequest(name, email, password, passwordConfirmation, deviceName))
         cache.clear()
+        tokenStore.saveTheme(response.user.theme)
         tokenStore.save(response.token)
     }
 
@@ -97,7 +100,8 @@ class Repository(
         tokenStore.clear()
     }
 
-    suspend fun me(): User = cached("user") { api.me().data }
+    // Relu à chaque ouverture de l'Accueil : un thème changé dans le back-office s'applique alors
+    suspend fun me(): User = cached("user") { api.me().data }.also { tokenStore.saveTheme(it.theme) }
 
     suspend fun programs(): List<Program> = cached("programs") { api.programs().data }
 

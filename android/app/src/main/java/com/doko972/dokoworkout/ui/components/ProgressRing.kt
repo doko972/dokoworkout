@@ -18,7 +18,7 @@ fun ProgressRing(percent: Int, modifier: Modifier = Modifier) {
         CircularProgressIndicator(
             progress = { percent / 100f },
             modifier = Modifier.size(56.dp),
-            color = DokoTheme.colors.accent,
+            color = DokoTheme.colors.highlight,
             trackColor = DokoTheme.colors.placeholder.copy(alpha = 0.3f),
             strokeWidth = 5.dp,
         )

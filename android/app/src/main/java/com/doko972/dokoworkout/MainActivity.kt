@@ -10,9 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.doko972.dokoworkout.data.SyncWorker
 import com.doko972.dokoworkout.ui.navigation.DokoNavHost
-import com.doko972.dokoworkout.ui.theme.DokoWorkoutTheme
 
-// Point d'entrée de l'app : applique le thème et affiche la navigation
+// Point d'entrée de l'app : affiche la navigation (qui applique le thème du compte)
 class MainActivity : ComponentActivity() {
     // Réglages de la mini-fenêtre tant que l'écran d'exercice est affiché (null ailleurs : pas de mini-fenêtre)
     var pipParamsOnLeave: PictureInPictureParams? = null
@@ -22,16 +21,14 @@ class MainActivity : ComponentActivity() {
         // À chaque ouverture de l'app : tente d'envoyer les séances en attente (rien à faire si la file est vide).
         // Ici et pas dans DokoApp, que WorkManager recrée aussi quand il lance la tâche en arrière-plan.
         SyncWorker.enqueue(applicationContext)
-        // L'app est en thème clair : icônes sombres dans les barres du système, même si le téléphone est en mode sombre
-        // (par défaut, Android les met en blanc en mode sombre et elles deviennent illisibles sur nos fonds clairs).
+        // L'app dessine derrière les barres du système, sans suivre le mode sombre du téléphone.
+        // La couleur de leurs icônes est ensuite réglée selon l'écran et le thème (SystemBarIcons).
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContent {
-            DokoWorkoutTheme {
-                DokoNavHost()
-            }
+            DokoNavHost()
         }
     }
 

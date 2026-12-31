@@ -74,7 +74,7 @@ fun RestPanel(
             CircularProgressIndicator(
                 progress = { if (totalSeconds > 0) remaining / totalSeconds.toFloat() else 0f },
                 modifier = Modifier.size(220.dp),
-                color = DokoTheme.colors.accent,
+                color = DokoTheme.colors.highlight,
                 strokeWidth = 10.dp,
                 trackColor = DokoTheme.colors.onDark.copy(alpha = 0.15f),
             )
@@ -93,7 +93,7 @@ fun RestPanel(
         // Le nom de l'exercice, son objectif s'il change d'exercice ("60 kg · 4 × 8"), puis la série en dessous
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(nextName, style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark, textAlign = TextAlign.Center)
-            nextTargetLabel?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = DokoTheme.colors.accent, textAlign = TextAlign.Center) }
+            nextTargetLabel?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = DokoTheme.colors.highlight, textAlign = TextAlign.Center) }
             nextSetLabel?.let { Text(it, color = DokoTheme.colors.onDarkMuted) }
         }
     }

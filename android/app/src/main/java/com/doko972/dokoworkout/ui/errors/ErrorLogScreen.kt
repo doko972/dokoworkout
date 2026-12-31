@@ -29,6 +29,7 @@ import com.doko972.dokoworkout.data.ErrorLog
 import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatSavedAt
 
 // Le journal des erreurs créé par AppContainer, pour les écrans qui en ont besoin
@@ -53,7 +54,7 @@ fun ErrorLogScreen() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Journal des erreurs", style = MaterialTheme.typography.titleLarge)
+        Title("Journal des erreurs")
         Text(
             if (entries.isEmpty()) "Aucune erreur notée." else "${entries.size} erreur(s), la plus récente en premier (30 au maximum).",
             style = MaterialTheme.typography.bodyMedium,

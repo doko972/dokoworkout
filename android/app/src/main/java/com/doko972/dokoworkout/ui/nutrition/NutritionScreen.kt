@@ -41,6 +41,7 @@ import com.doko972.dokoworkout.ui.components.AuthField
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.theme.DokoTheme
 import java.time.LocalDate
@@ -119,7 +120,7 @@ private fun DayPicker(viewModel: NutritionViewModel) {
         IconButton(onClick = viewModel::previousDay) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Jour précédent")
         }
-        Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Title(label, modifier = Modifier.weight(1f))
         IconButton(onClick = viewModel::nextDay, enabled = viewModel.canGoNext) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Jour suivant")
         }
@@ -208,7 +209,7 @@ private fun Bar(eaten: Double, target: Int) {
     val ratio = if (target > 0) (eaten / target).toFloat() else 0f
     LinearProgressIndicator(
         progress = { ratio.coerceIn(0f, 1f) },
-        color = if (ratio > 1f) MaterialTheme.colorScheme.error else DokoTheme.colors.accent,
+        color = if (ratio > 1f) MaterialTheme.colorScheme.error else DokoTheme.colors.highlight,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
     )
 }

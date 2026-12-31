@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -39,13 +39,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoImage
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatClock
 import com.doko972.dokoworkout.ui.formatLast
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatTargetSummary
 import com.doko972.dokoworkout.ui.formatValue
-import com.doko972.dokoworkout.ui.components.DarkSystemBars
 import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlinx.coroutines.delay
 
@@ -57,7 +57,6 @@ fun ExerciseScreen(
     onFinish: () -> Unit,
     viewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory),
 ) {
-    DarkSystemBars()   // heure et batterie en blanc sur le fond noir
     val session = viewModel.session
     if (session == null) {
         Column(modifier = Modifier.fillMaxSize().background(DokoTheme.colors.darkTop).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -113,9 +112,9 @@ fun ExerciseScreen(
             }
 
             // Image de l'exercice, coins du haut arrondis comme .exercise-screen__media
-            DokoImage(line.exercise.imageUrl, animated = true, modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)))
+            DokoImage(line.exercise.imageUrl, animated = true, modifier = Modifier.clip(MaterialTheme.shapes.large.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)))
 
-            Text(line.exercise.name, style = MaterialTheme.typography.titleLarge, color = DokoTheme.colors.onDark)
+            Title(line.exercise.name, color = DokoTheme.colors.onDark)
             target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = DokoTheme.colors.onDarkMuted) }
             Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = DokoTheme.colors.onDarkMuted)
 

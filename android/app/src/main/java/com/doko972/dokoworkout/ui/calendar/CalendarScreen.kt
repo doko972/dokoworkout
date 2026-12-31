@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.theme.DokoTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -50,7 +51,7 @@ fun CalendarScreen(viewModel: CalendarViewModel = viewModel(factory = CalendarVi
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Régularité", style = MaterialTheme.typography.titleLarge)
+        Title("Régularité")
 
         // Série en cours, en grand, puis la semaine en cours et le record
         DokoCard {
