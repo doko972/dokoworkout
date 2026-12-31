@@ -54,10 +54,14 @@ fun formatDuration(seconds: Int): String {
 // Valeur d'une série selon la mesure : 8 -> "8" ; 15 secondes -> "15 s"
 fun formatValue(value: Int, measure: String): String = if (measure == "seconds") "$value s" else "$value"
 
+// Séries d'un objectif : "4 × 8", "2 × 20 s / côté"
+fun formatSets(target: Target): String =
+    "${target.sets} × ${formatValue(target.value, target.measure)}" + if (target.perSide) " / côté" else ""
+
 // Objectif d'un exercice à préparer pendant le repos : "60 kg · 4 × 8", "Niveau 3 – Tractions australiennes · 4 × 8",
 // "3 × 45 s". withLevelName = false garde "Niveau 3" seul (mini-fenêtre, place réduite).
 fun formatTargetSummary(target: Target, withLevelName: Boolean = true): String {
-    val setsText = "${target.sets} × ${formatValue(target.value, target.measure)}"
+    val setsText = formatSets(target)
     val prefix = target.loadKg?.let { "${formatNumber(it)} kg" }
         ?: target.level?.let { if (withLevelName) "Niveau ${it.level} – ${it.name}" else "Niveau ${it.level}" }
     return if (prefix != null) "$prefix · $setsText" else setsText

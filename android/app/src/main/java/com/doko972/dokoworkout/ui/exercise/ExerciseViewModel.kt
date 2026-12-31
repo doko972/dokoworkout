@@ -21,7 +21,7 @@ class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
 
     var reps by mutableIntStateOf(0)
         private set
-    var load by mutableStateOf<Double?>(null)   // null = exercice au poids du corps
+    var load by mutableStateOf<Double?>(null)   // null = exercice sans charge (ou au poids du corps)
         private set
 
     init {
@@ -41,18 +41,18 @@ class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
 
     fun changeLoad(delta: Int) { load = load?.let { (it + delta * LOAD_STEP).coerceAtLeast(0.0) } }
 
-    // Enregistre la série puis lance le repos. Dernière série du dernier exercice : pas de repos, séance finie.
+    // Enregistre la série ; la séance lance le repos, enchaîne le superset ou signale qu'elle est finie
     fun validateSet(onWorkoutDone: () -> Unit) {
         val session = session ?: return
-        val line = session.line
-        session.recordSet(reps, load)
+        val workoutDone = session.recordSet(reps, load)
+        if (workoutDone) finish(onWorkoutDone) else resetInputs()   // superset : objectif de l'exercice enchaîné
+    }
 
-        val exerciseDone = session.setsDone(line.exercise.id).size >= line.target.sets
-        if (exerciseDone && session.isLastExercise) {
-            finish(onWorkoutDone)
-        } else {
-            session.startRest(line.restSeconds, thenNextExercise = exerciseDone)
-        }
+    // Check décoché : la série est retirée, ses valeurs reviennent dans les − / +
+    fun undoSet() {
+        val undone = session?.undoSet() ?: return
+        reps = undone.repsDone
+        load = undone.loadKg
     }
 
     // Séance finie : l'heure de fin est enregistrée avant d'ouvrir l'écran de fin
@@ -69,7 +69,7 @@ class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
     }
 
     fun nextExercise() {
-        session?.nextExercise()
+        session?.goToFollowing()
         resetInputs()
     }
 

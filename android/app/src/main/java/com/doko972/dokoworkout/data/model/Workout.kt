@@ -22,6 +22,8 @@ data class WorkoutLine(
     val exercise: Exercise,
     val target: Target,
     @SerialName("rest_seconds") val restSeconds: Int,
+    @SerialName("superset_with_next") val supersetWithNext: Boolean = false,   // enchaîné avec la ligne suivante, sans repos
+    val note: String? = null,             // consigne à lire pendant la séance
     @SerialName("increment_type") val incrementType: String? = null,     // "kg" ou "percent"
     @SerialName("increment_value") val incrementValue: Double? = null,
     val record: BestSet? = null,          // null : exercice jamais fait
@@ -32,7 +34,7 @@ data class WorkoutLine(
 data class Exercise(
     val id: Int,
     val name: String,
-    val type: String,                                          // "charge" ou "poids_du_corps"
+    val type: String,                                          // "charge", "poids_du_corps" ou "libre" (sans charge)
     @SerialName("muscle_group") val muscleGroup: String,
     @SerialName("image_url") val imageUrl: String? = null,
 )
@@ -44,6 +46,7 @@ data class Target(
     val sets: Int,
     val value: Int,
     val measure: String,                                       // "reps" ou "seconds"
+    @SerialName("per_side") val perSide: Boolean = false,      // valeur à faire de chaque côté
     @SerialName("load_kg") val loadKg: Double? = null,
     val level: SkillLevelRef? = null,
 )

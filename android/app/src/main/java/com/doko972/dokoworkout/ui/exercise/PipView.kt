@@ -55,13 +55,13 @@ fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
             // Ce qui suit le repos
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("Repos", style = MaterialTheme.typography.titleSmall, color = DokoTheme.colors.onDark)
-                val nextLine = if (session.nextExerciseAfterRest) session.nextLine else line
-                nextLine?.let {
+                session.followingIndex?.let { next ->
+                    val nextLine = session.workout.lines[next]
                     SmallLine("Ensuite :")
                     // Nouvel exercice : nom sur une ligne puis "60 kg · 4 × 8" ; même exercice : le nom seul, sur deux lignes
-                    val targetLabel = if (session.nextExerciseAfterRest) formatTargetSummary(it.target, withLevelName = false) else null
+                    val targetLabel = if (next != session.index) formatTargetSummary(nextLine.target, withLevelName = false) else null
                     Text(
-                        it.exercise.name,
+                        nextLine.exercise.name,
                         style = MaterialTheme.typography.bodySmall,
                         color = DokoTheme.colors.onDark,
                         maxLines = if (targetLabel != null) 1 else 2,
@@ -95,6 +95,7 @@ fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
                 val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(counter, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = DokoTheme.colors.onDark)
+                    if (target.perSide) Text("par côté", style = MaterialTheme.typography.bodyMedium, color = DokoTheme.colors.onDark)
                     target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.bodyMedium, color = DokoTheme.colors.onDark) }
                 }
             }

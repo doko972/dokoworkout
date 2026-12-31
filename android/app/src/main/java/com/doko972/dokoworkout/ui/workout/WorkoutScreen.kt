@@ -28,7 +28,7 @@ import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatRest
-import com.doko972.dokoworkout.ui.formatValue
+import com.doko972.dokoworkout.ui.formatSets
 import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Détail d'une séance (workout.js) : chaque exercice avec son objectif du jour
@@ -80,34 +80,38 @@ fun WorkoutScreen(
             }
         }
 
-        workout.lines.forEach { line -> ExerciseCard(line) }
+        workout.lines.forEachIndexed { i, line -> ExerciseCard(line, nextName = workout.lines.getOrNull(i + 1)?.exercise?.name) }
     }
 }
 
 @Composable
-private fun ExerciseCard(line: WorkoutLine) {
+private fun ExerciseCard(line: WorkoutLine, nextName: String?) {
     val target = line.target
-    val setsAndValue = "${target.sets} × ${formatValue(target.value, target.measure)}"
 
-    // Poids du corps : niveau du skill ; charge : charge prévue + incrément si objectif atteint
-    val (text, badge, badgeColor) = if (target.level != null) {
-        Triple("${target.level.name} · $setsAndValue", "Niv. ${target.level.level}", MaterialTheme.colorScheme.primary)
-    } else {
-        val unit = if (line.incrementType == "kg") "kg" else "%"
-        Triple(
-            "$setsAndValue à ${formatNumber(target.loadKg ?: 0.0)} kg",
-            "+${formatNumber(line.incrementValue ?: 0.0)} $unit",
-            DokoTheme.colors.success,
-        )
+    // Poids du corps : niveau du skill ; charge : charge prévue + incrément si objectif atteint ; sans charge : séries seules
+    val load = target.loadKg
+    val text = when {
+        target.level != null -> "${target.level.name} · ${formatSets(target)}"
+        load != null -> "${formatSets(target)} à ${formatNumber(load)} kg"
+        else -> formatSets(target)
     }
 
     DokoCard(withImage = true, imageUrl = line.exercise.imageUrl, animatedImage = true) {
         Text(line.exercise.name, style = MaterialTheme.typography.titleMedium)
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 4.dp))
+        line.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp)) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Badge(badge, badgeColor)
-            Text("Repos ${formatRest(line.restSeconds)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (target.level != null) {
+                Badge("Niv. ${target.level.level}", MaterialTheme.colorScheme.primary)
+            } else if (load != null) {
+                val unit = if (line.incrementType == "kg") "kg" else "%"
+                Badge("+${formatNumber(line.incrementValue ?: 0.0)} $unit", DokoTheme.colors.success)
+            }
+            Text(
+                if (line.supersetWithNext && nextName != null) "Superset : enchaîner avec $nextName" else "Repos ${formatRest(line.restSeconds)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
-

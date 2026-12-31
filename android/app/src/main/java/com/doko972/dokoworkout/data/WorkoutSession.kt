@@ -36,7 +36,6 @@ data class SavedSession(
     val index: Int,
     val restEndsAt: Long?,
     val restTotalSeconds: Int,
-    val nextExerciseAfterRest: Boolean,
     val finishedAt: Long? = null,   // null : séance pas encore finie (anciens fichiers compris)
 )
 
@@ -52,16 +51,40 @@ class ActiveSession(
         private set
 
     val line: WorkoutLine get() = workout.lines[index]
-    val nextLine: WorkoutLine? get() = workout.lines.getOrNull(index + 1)
-    val isLastExercise: Boolean get() = index == workout.lines.lastIndex
+
+    // Superset affiché : positions des lignes enchaînées avec l'exercice affiché (lui seul s'il n'y en a pas)
+    private val group: IntRange get() {
+        var first = index
+        while (first > 0 && workout.lines[first - 1].supersetWithNext) first--
+        var last = index
+        while (last < workout.lines.lastIndex && workout.lines[last].supersetWithNext) last++
+        return first..last
+    }
+
+    // Exercices faits en superset avec celui affiché
+    val supersetLines: List<WorkoutLine> get() = group.filter { it != index }.map { workout.lines[it] }
+
+    // Premier exercice après l'exercice affiché (ou après son superset) ; null = c'est le dernier
+    val lineAfterGroup: WorkoutLine? get() = workout.lines.getOrNull(group.last + 1)
+
+    // Exercice du superset à enchaîner tout de suite, sans repos ; null = on se repose (ou séance finie)
+    private val chainedIndex: Int? get() = group.firstOrNull { it > index && !isDone(it) }
+
+    // Où aller ensuite : la suite du superset, sinon son premier exercice pas fini (tour suivant),
+    // sinon l'exercice d'après. Sans superset : le même exercice, puis le suivant. null = séance finie.
+    val followingIndex: Int? get() =
+        chainedIndex ?: group.firstOrNull { !isDone(it) } ?: (group.last + 1).takeIf { it <= workout.lines.lastIndex }
+
+    private fun isDone(position: Int): Boolean {
+        val line = workout.lines[position]
+        return setsDone(line.exercise.id).size >= line.target.sets
+    }
 
     // Repos en cours : heure de fin (null = pas de repos). Comme timer.js, le temps restant se calcule
     // à partir de l'heure de fin : il reste juste même si le téléphone met l'app en pause.
     var restEndsAt by mutableStateOf<Long?>(null)
         private set
     var restTotalSeconds by mutableIntStateOf(0)
-        private set
-    var nextExerciseAfterRest = false   // vrai si la série validée était la dernière de l'exercice
         private set
 
     // Heure de la dernière série : la durée de la séance s'arrête là, même si l'écran de fin
@@ -76,14 +99,31 @@ class ActiveSession(
 
     fun setsDone(exerciseId: Int): List<DoneSet> = sets.filter { it.exerciseId == exerciseId }
 
-    fun recordSet(repsDone: Int, loadKg: Double?) {
+    // Enregistre la série de l'exercice affiché, puis lance le repos ou enchaîne le superset.
+    // Renvoie vrai si c'était la dernière série de la séance.
+    fun recordSet(repsDone: Int, loadKg: Double?): Boolean {
         val exerciseId = line.exercise.id
         sets.add(DoneSet(exerciseId, setsDone(exerciseId).size + 1, repsDone, loadKg))
-        onChange()
+        when {
+            followingIndex == null -> return true   // enregistré par finish()
+            chainedIndex != null -> goToFollowing()
+            else -> startRest(line.restSeconds)
+        }
+        return false
     }
 
-    fun nextExercise() {
-        if (!isLastExercise) index++
+    // Annule la dernière série de l'exercice affiché (check décoché) et la renvoie
+    fun undoSet(): DoneSet? {
+        val undone = setsDone(line.exercise.id).lastOrNull() ?: return null
+        sets.remove(undone)
+        restEndsAt = null
+        finishedAt = null
+        onChange()
+        return undone
+    }
+
+    fun goToFollowing() {
+        followingIndex?.let { index = it }
         onChange()
     }
 
@@ -93,10 +133,9 @@ class ActiveSession(
         onChange()
     }
 
-    fun startRest(seconds: Int, thenNextExercise: Boolean) {
+    private fun startRest(seconds: Int) {
         restTotalSeconds = seconds
         restEndsAt = System.currentTimeMillis() + seconds * 1000L
-        nextExerciseAfterRest = thenNextExercise
         onChange()
     }
 
@@ -106,13 +145,13 @@ class ActiveSession(
         onChange()
     }
 
-    // Fin du repos (temps écoulé ou « Passer ») ; passe à l'exercice suivant si besoin
+    // Fin du repos (temps écoulé ou « Passer ») ; change d'exercice si besoin
     fun endRest() {
         restEndsAt = null
-        if (nextExerciseAfterRest) nextExercise() else onChange()
+        goToFollowing()
     }
 
-    fun snapshot() = SavedSession(workout, startedAt, sets.toList(), index, restEndsAt, restTotalSeconds, nextExerciseAfterRest, finishedAt)
+    fun snapshot() = SavedSession(workout, startedAt, sets.toList(), index, restEndsAt, restTotalSeconds, finishedAt)
 
     // Remet la séance dans l'état enregistré (après une fermeture de l'app)
     fun restore(saved: SavedSession) {
@@ -120,7 +159,6 @@ class ActiveSession(
         index = saved.index
         restEndsAt = saved.restEndsAt
         restTotalSeconds = saved.restTotalSeconds
-        nextExerciseAfterRest = saved.nextExerciseAfterRest
         finishedAt = saved.finishedAt
     }
 }

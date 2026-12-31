@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +38,7 @@ import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlinx.coroutines.delay
 
 // Minuteur de repos (rest-overlay.js) : fenêtre plein écran sombre posée par-dessus l'exercice,
-// avec la série validée, l'anneau qui se vide, +15 s, Passer, et ce qui suit
+// avec la série validée (et de quoi l'annuler), l'anneau qui se vide, +15 s, Passer, et ce qui suit
 @Composable
 fun RestPanel(
     endsAt: Long,
@@ -49,6 +50,7 @@ fun RestPanel(
     nextSetLabel: String?,
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
+    onUndo: () -> Unit,
 ) {
     val remaining = rememberRestRemaining(endsAt, onEnd)
 
@@ -68,6 +70,7 @@ fun RestPanel(
         lastSetLabel?.let {
             Text("Série validée", color = DokoTheme.colors.onDarkMuted)
             Badge(it, DokoTheme.colors.success)
+            TextButton(onClick = onUndo) { Text("Annuler cette série", color = DokoTheme.colors.onDarkMuted) }
         }
         Text("Repos", style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark)
         Box(contentAlignment = Alignment.Center) {

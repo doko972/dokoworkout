@@ -1,6 +1,8 @@
 package com.doko972.dokoworkout.ui.exercise
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,12 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoImage
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.Title
@@ -118,9 +120,16 @@ fun ExerciseScreen(
             target.level?.let { Text("Niv. ${it.level} : ${it.name}", color = DokoTheme.colors.onDarkMuted) }
             Text("Série ${minOf(done.size + 1, target.sets)} / ${target.sets}", color = DokoTheme.colors.onDarkMuted)
 
-            // Grand compteur : "8x" ou "45 s", puis la charge prévue
+            // Superset : exercices à enchaîner sans repos
+            if (session.supersetLines.isNotEmpty()) {
+                Text("Superset avec " + session.supersetLines.joinToString(" et ") { it.exercise.name }, color = DokoTheme.colors.highlight, fontWeight = FontWeight.Bold)
+            }
+            line.note?.let { Text(it, color = DokoTheme.colors.onDark) }
+
+            // Grand compteur : "8x" ou "45 s", « par côté » si besoin, puis la charge prévue
             val counter = if (target.measure == "seconds") formatValue(target.value, "seconds") else "${target.value}x"
             Text(counter, style = MaterialTheme.typography.displayLarge, color = DokoTheme.colors.onDark)
+            if (target.perSide) Text("par côté", style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark)
             target.loadKg?.let { Text("à ${formatNumber(it)} kg", style = MaterialTheme.typography.titleMedium, color = DokoTheme.colors.onDark) }
 
             // Record et dernière perf côte à côte (.stats de la maquette), "—" si jamais fait
@@ -133,7 +142,7 @@ fun ExerciseScreen(
                 // Pendant le repos, la saisie est cachée : la fenêtre de repos couvre l'écran (plus bas)
             } else if (isFinished) {
                 Text("Toutes les séries sont faites.", color = DokoTheme.colors.onDark)
-                if (session.isLastExercise) {
+                if (session.followingIndex == null) {
                     PrimaryButton("Terminer la séance", onClick = { viewModel.finish(onFinish) })
                 } else {
                     PrimaryButton("Exercice suivant", onClick = viewModel::nextExercise)
@@ -153,19 +162,29 @@ fun ExerciseScreen(
                 PrimaryButton("Valider la série", onClick = { viewModel.validateSet(onWorkoutDone = onFinish) })
             }
 
-            // Séries déjà validées : "S1 : 8 × 80 kg"
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                done.forEach { set ->
-                    val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
-                    Badge("S${set.setNumber} : ${formatValue(set.repsDone, target.measure)}$loadText", DokoTheme.colors.success)
+            // Un check par série : toucher la série en cours la valide, toucher la dernière faite l'annule
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(maxOf(target.sets, done.size)) { position ->
+                    val set = done.getOrNull(position)
+                    SetCheck(
+                        number = position + 1,
+                        label = set?.let { s -> formatValue(s.repsDone, target.measure) + (s.loadKg?.let { " × ${formatNumber(it)} kg" } ?: "") },
+                        onClick = when (position) {
+                            done.size -> { { viewModel.validateSet(onWorkoutDone = onFinish) } }
+                            done.lastIndex -> viewModel::undoSet
+                            else -> null
+                        },
+                    )
                 }
             }
         }
 
         if (restEndsAt != null) {
             // À suivre : le nom de l'exercice, puis la série en dessous ("Série 3 / 3")
-            val nextLine = if (session.nextExerciseAfterRest) session.nextLine else line
-            val nextSet = if (session.nextExerciseAfterRest) 1 else done.size + 1
+            val nextIndex = session.followingIndex ?: session.index
+            val nextLine = session.workout.lines[nextIndex]
+            val nextSet = session.setsDone(nextLine.exercise.id).size + 1
+            val upcoming = session.lineAfterGroup
             // Série qui vient d'être validée, rappelée pendant le repos : "S1 : 8 × 81 kg"
             val lastSetLabel = done.lastOrNull()?.let { set ->
                 val loadText = set.loadKg?.let { " × ${formatNumber(it)} kg" } ?: ""
@@ -176,13 +195,14 @@ fun ExerciseScreen(
                 totalSeconds = session.restTotalSeconds,
                 lastSetLabel = lastSetLabel,
                 // Exercice d'après, en petit en haut ; masqué si « À suivre » le montre déjà (ou s'il n'y en a pas)
-                upcomingExercise = if (session.nextExerciseAfterRest) null else session.nextLine?.exercise?.name,
-                nextName = nextLine?.exercise?.name.orEmpty(),
+                upcomingExercise = upcoming?.exercise?.name.takeIf { upcoming != nextLine },
+                nextName = nextLine.exercise.name,
                 // Charge (ou niveau) et séries du prochain exercice, pour les préparer pendant le dernier repos
-                nextTargetLabel = if (session.nextExerciseAfterRest) nextLine?.let { formatTargetSummary(it.target) } else null,
-                nextSetLabel = nextLine?.let { "Série $nextSet / ${it.target.sets}" },
+                nextTargetLabel = if (nextIndex != session.index) formatTargetSummary(nextLine.target) else null,
+                nextSetLabel = "Série $nextSet / ${nextLine.target.sets}",
                 onAddSeconds = viewModel::addRest,
                 onEnd = viewModel::endRest,
+                onUndo = viewModel::undoSet,
             )
         }
     }
@@ -226,6 +246,33 @@ private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: (
                 Text("+", style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+}
+
+// Check d'une série : rond numéroté, rempli avec ✓ et le résultat en dessous quand elle est faite.
+// onClick null : pas encore son tour, ou déjà suivie d'une autre série.
+@Composable
+private fun SetCheck(number: Int, label: String?, onClick: (() -> Unit)?) {
+    val colors = DokoTheme.colors
+    val done = label != null
+    val borderColor = when {
+        done -> colors.success
+        onClick != null -> colors.highlight
+        else -> colors.onDark.copy(alpha = 0.3f)
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(if (done) colors.success else Color.Transparent)
+                .border(2.dp, borderColor, CircleShape)
+                .clickable(enabled = onClick != null, onClickLabel = if (done) "Annuler la série $number" else "Valider la série $number") { onClick?.invoke() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(if (done) "✓" else "$number", style = MaterialTheme.typography.titleMedium, color = if (done) colors.onBadge else colors.onDark)
+        }
+        Text(label ?: "Série $number", style = MaterialTheme.typography.bodySmall, color = colors.onDarkMuted)
     }
 }
 
