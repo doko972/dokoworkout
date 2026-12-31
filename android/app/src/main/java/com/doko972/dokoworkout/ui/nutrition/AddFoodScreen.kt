@@ -32,8 +32,9 @@ import com.doko972.dokoworkout.data.model.Food
 import com.doko972.dokoworkout.ui.components.AuthField
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
-import com.doko972.dokoworkout.ui.theme.Gold
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import kotlin.math.roundToInt
 
 // Ajout d'un aliment : recherche (favoris et récents tant qu'elle est vide), puis quantité et repas
@@ -48,7 +49,7 @@ fun AddFoodScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(if (viewModel.isFuture) "Prévoir un aliment" else "Ajouter un aliment", style = MaterialTheme.typography.titleLarge)
+        Title(if (viewModel.isFuture) "Prévoir un aliment" else "Ajouter un aliment")
         AuthField("Rechercher (ex. riz cuit)", viewModel.query, viewModel::changeQuery)
         ErrorText(viewModel.error)
 
@@ -105,7 +106,7 @@ private fun FavoriteButton(food: Food, viewModel: AddFoodViewModel) {
         Icon(
             Icons.Filled.Star,   // doré = favori, gris = non
             contentDescription = if (food.isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
-            tint = if (food.isFavorite) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (food.isFavorite) DokoTheme.colors.highlight else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

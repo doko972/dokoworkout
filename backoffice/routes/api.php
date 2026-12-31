@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BodyMeasurementController;
 use App\Http\Controllers\Api\CalendarController;
+use App\Http\Controllers\Api\CardioController;
 use App\Http\Controllers\Api\ExerciseProgressController;
 use App\Http\Controllers\Api\FoodController;
 use App\Http\Controllers\Api\MealEntryController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Api\NutritionSummaryController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\ProgramTemplateController;
 use App\Http\Controllers\Api\RecordController;
+use App\Http\Controllers\Api\ShoppingListController;
 use App\Http\Controllers\Api\SkillController;
 use App\Http\Controllers\Api\UserMaxController;
 use App\Http\Controllers\Api\WorkoutController;
@@ -30,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/programs', [ProgramController::class, 'index']);
+    Route::put('/programs/{program}/cycle', [ProgramController::class, 'updateCycle']);   // semaine en cours du cycle
     Route::get('/program-templates', [ProgramTemplateController::class, 'index']);
     Route::post('/program-templates/{program}/choose', [ProgramTemplateController::class, 'choose']);
     Route::get('/maxes', [UserMaxController::class, 'index']);
@@ -50,11 +53,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/calendar', [CalendarController::class, 'index']);                     // jours entraînés
     Route::put('/calendar/goal', [CalendarController::class, 'updateGoal']);           // séances par semaine
 
+    Route::get('/cardio', [CardioController::class, 'index']);                         // coach tapis : protocoles + historique
+    Route::post('/cardio', [CardioController::class, 'store']);
+
     // Nutrition
     Route::get('/nutrition/profile', [NutritionProfileController::class, 'show']);
     Route::put('/nutrition/profile', [NutritionProfileController::class, 'update']);
     Route::get('/nutrition/day', NutritionDayController::class);                        // ?date=2026-12-16 (aujourd'hui par défaut)
     Route::get('/nutrition/summary', NutritionSummaryController::class);                // ?days=14 (7 à 60)
+    Route::get('/nutrition/shopping', ShoppingListController::class);                   // ?date=2026-12-28 : liste de courses de cette semaine-là
     Route::get('/foods', [FoodController::class, 'index']);                             // ?q=riz
     Route::get('/foods/favorites', [FoodController::class, 'favorites']);
     Route::get('/foods/recent', [FoodController::class, 'recent']);

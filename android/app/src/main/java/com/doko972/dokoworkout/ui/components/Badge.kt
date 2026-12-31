@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Pastille arrondie colorée (.badge de la maquette), ex. "Niv. 2", "+2 kg", "S1 : 8 × 80 kg"
 @Composable
@@ -16,7 +17,7 @@ fun Badge(text: String, color: Color) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        color = Color.White,
+        color = DokoTheme.colors.onBadge,
         modifier = Modifier.background(color, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }

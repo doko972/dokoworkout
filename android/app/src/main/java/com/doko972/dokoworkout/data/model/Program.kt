@@ -10,7 +10,19 @@ data class Program(
     val name: String,
     @SerialName("image_url") val imageUrl: String? = null,   // null : zone grise
     val workouts: List<WorkoutSummary>,
+    val cycle: Cycle? = null,                                // null : programme sans cycle
 )
+
+// Cycle de 6 semaines : semaine en cours (1 = la première) et description de chacune
+@Serializable
+data class Cycle(val week: Int, val weeks: List<CycleWeek>)
+
+// light : semaine allégée, le serveur envoie déjà moins de séries
+@Serializable
+data class CycleWeek(val name: String, val note: String, val light: Boolean)
+
+@Serializable
+data class CycleWeekRequest(@SerialName("cycle_week") val cycleWeek: Int)
 
 @Serializable
 data class WorkoutSummary(

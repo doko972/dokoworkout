@@ -21,13 +21,15 @@
                             <tr>
                                 <th>Exercice</th>
                                 <th>Séries (répétitions ou secondes × charge)</th>
+                                <th>Ressenti</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($setsByExercise as $sets)
+                            @foreach ($setsByExercise as $exerciseId => $sets)
                                 <tr>
                                     <td>{{ $sets->first()->exercise->name }}</td>
                                     <td>{{ $sets->map->label()->join(' · ') }}</td>
+                                    <td>{{ $feedback->get($exerciseId)?->label() ?: '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

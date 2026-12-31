@@ -58,6 +58,7 @@ class SummaryViewModel(private val repository: Repository, private val sessionSt
                     performedOn = LocalDate.now().toString(),
                     durationSeconds = durationSeconds,
                     sets = session.sets.toList(),
+                    feedback = session.feedback.toList(),
                 )
                 result = repository.finishWorkout(log)
                 savedOffline = result == null

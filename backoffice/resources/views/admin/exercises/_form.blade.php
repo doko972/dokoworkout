@@ -15,7 +15,7 @@
     <x-input-error :messages="$errors->get('muscle_group')" />
 </div>
 
-{{-- Alpine.js : la liste des skills n'apparaît que pour un exercice au poids du corps --}}
+{{-- Alpine.js : la liste des skills n'apparaît que pour un exercice au poids du corps, la mesure que sans charge --}}
 <div class="form" x-data="{ type: @js(old('type', $exercise->type ?? 'charge')) }">
     <div class="form__field">
         <x-input-label for="type" value="Type" />
@@ -36,6 +36,16 @@
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('skill_id')" />
+    </div>
+
+    <div class="form__field" x-show="type === 'libre'">
+        <x-input-label for="measure" value="Objectif mesuré en" />
+        <select class="form__input" id="measure" name="measure">
+            @foreach (\App\Models\Skill::MEASURES as $value => $label)
+                <option value="{{ $value }}" @selected(old('measure', $exercise->measure) === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <x-input-error :messages="$errors->get('measure')" />
     </div>
 </div>
 

@@ -20,4 +20,15 @@
     <x-input-error :messages="$errors->get('met')" />
 </div>
 
+<div class="form__field">
+    <x-input-label for="cardio" value="Cardio à la fin (coach tapis)" />
+    <select class="form__input" id="cardio" name="cardio">
+        <option value="">Aucun</option>
+        @foreach (\App\Services\CardioCoach::PROTOCOLS as $key => $protocol)
+            <option value="{{ $key }}" @selected(old('cardio', $workout->cardio) === $key)>{{ $protocol['name'] }}</option>
+        @endforeach
+    </select>
+    <x-input-error :messages="$errors->get('cardio')" />
+</div>
+
 <x-image-field :path="$workout->image_path" />

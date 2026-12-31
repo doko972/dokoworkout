@@ -2,7 +2,8 @@ package com.doko972.dokoworkout.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Couleurs de la maquette (assets/css/variables.css), mêmes noms
+// Couleurs de la maquette (assets/css/variables.css), mêmes noms.
+// Lues seulement par Theme.kt : les écrans passent par MaterialTheme.colorScheme et DokoTheme.colors.
 // Identité Doko Saiyan : doré du logo + bleu de la tenue Saiyan, fonds clairs inchangés
 val Bg = Color(0xFFF4F4F5)            // fond de page
 val CardSurface = Color(0xFFFFFFFF)       // fond des cartes

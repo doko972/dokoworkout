@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesImage;
+use App\Services\CardioCoach;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 // Validation d'une séance d'un programme (création et modification)
 class WorkoutRequest extends FormRequest
@@ -17,6 +19,7 @@ class WorkoutRequest extends FormRequest
             'position' => ['required', 'integer', 'min:1', 'max:255'],
             // Absent : la séance garde sa valeur (5.0 par défaut)
             'met' => ['sometimes', 'numeric', 'between:1,20'],
+            'cardio' => ['nullable', Rule::in(array_keys(CardioCoach::PROTOCOLS))],   // vide = aucun
         ] + $this->imageRules();
     }
 
@@ -26,6 +29,7 @@ class WorkoutRequest extends FormRequest
             'name' => 'nom',
             'position' => 'ordre',
             'met' => 'MET',
+            'cardio' => 'cardio de fin',
         ];
     }
 }

@@ -13,9 +13,6 @@ import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.TextMain
-import com.doko972.dokoworkout.ui.theme.TextMuted
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,15 +20,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,9 +41,11 @@ import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatBest
 import com.doko972.dokoworkout.ui.formatDuration
 import com.doko972.dokoworkout.ui.shortDate
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Profil (profile.js) : compte, programme et max, historique, déconnexion
 @Composable
@@ -69,7 +73,7 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column {
-            Text(user.name, style = MaterialTheme.typography.titleLarge)
+            Title(user.name)
             Text(user.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
@@ -82,6 +86,21 @@ fun ProfileScreen(
             MenuRow(Icons.Filled.Face, "Mon corps", "Poids et mensurations", onOpenBody)
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             MenuRow(Icons.Filled.Favorite, "Profil nutrition", "Objectif du jour en calories et macros", onOpenNutrition)
+        }
+
+        // Réglage gardé sur ce téléphone
+        DokoCard {
+            val beeps by viewModel.beeps.collectAsState(initial = true)
+            Row(
+                modifier = Modifier.fillMaxWidth().toggleable(value = beeps, role = Role.Switch, onValueChange = viewModel::setBeeps),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Bips pendant la séance", style = MaterialTheme.typography.titleMedium)
+                    Text("Fin du repos, chrono tempo et voix du coach tapis", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = beeps, onCheckedChange = null)   // c'est toute la ligne qui réagit
+            }
         }
 
         // Séances faites hors ligne : pas encore de détail ni de réussite (calculés par le serveur à l'envoi)
@@ -156,9 +175,9 @@ fun ProfileScreen(
         // Plantages et erreurs du back-office notés sur le téléphone, à partager pour les corriger
         OutlinedButton(onClick = onOpenErrors, modifier = Modifier.fillMaxWidth()) { Text("Journal des erreurs") }
 
-        if (state.pending.isNotEmpty()) {
+        if (state.pending.isNotEmpty() || state.pendingCardio > 0) {
             Text(
-                "Attention : si le back-office est injoignable, se déconnecter efface les séances en attente.",
+                "Attention : si le back-office est injoignable, se déconnecter efface les séances et le cardio en attente.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -177,13 +196,13 @@ private fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(modifier = Modifier.size(40.dp).background(Gold, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = TextMain, modifier = Modifier.size(22.dp))
+        Box(modifier = Modifier.size(40.dp).background(DokoTheme.colors.accent, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = DokoTheme.colors.onAccent, modifier = Modifier.size(22.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TextMuted)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

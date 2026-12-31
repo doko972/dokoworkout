@@ -27,10 +27,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
-import com.doko972.dokoworkout.ui.theme.Gold
-import com.doko972.dokoworkout.ui.theme.SaiyanBlue
-import com.doko972.dokoworkout.ui.theme.TextMain
-import com.doko972.dokoworkout.ui.theme.TextMuted
+import com.doko972.dokoworkout.ui.components.Title
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -53,11 +51,11 @@ fun CalendarScreen(viewModel: CalendarViewModel = viewModel(factory = CalendarVi
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Régularité", style = MaterialTheme.typography.titleLarge)
+        Title("Régularité")
 
         // Série en cours, en grand, puis la semaine en cours et le record
         DokoCard {
-            Text("${stats.current}", style = MaterialTheme.typography.displayLarge, color = TextMain)
+            Text("${stats.current}", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(
                 if (stats.current > 1) "semaines tenues d'affilée" else "semaine tenue d'affilée",
                 style = MaterialTheme.typography.titleMedium,
@@ -110,7 +108,7 @@ private fun MonthGrid(month: YearMonth, days: Set<LocalDate>, onChangeMonth: (Lo
 
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         listOf("L", "M", "M", "J", "V", "S", "D").forEach {
-            Text(it, color = TextMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         }
     }
 
@@ -138,12 +136,16 @@ private fun DayCell(date: LocalDate?, trained: Boolean, today: Boolean, modifier
     Box(modifier = modifier.aspectRatio(1f).padding(3.dp), contentAlignment = Alignment.Center) {
         if (date == null) return@Box
         var circle = Modifier.fillMaxSize()
-        if (trained) circle = circle.background(Gold, CircleShape)
-        if (today) circle = circle.border(2.dp, SaiyanBlue, CircleShape)
+        if (trained) circle = circle.background(DokoTheme.colors.accent, CircleShape)
+        if (today) circle = circle.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
         Box(modifier = circle, contentAlignment = Alignment.Center) {
             Text(
                 "${date.dayOfMonth}",
-                color = if (trained || today) TextMain else TextMuted,
+                color = when {
+                    trained -> DokoTheme.colors.onAccent
+                    today -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 fontWeight = if (trained) FontWeight.Bold else FontWeight.Normal,
             )
         }

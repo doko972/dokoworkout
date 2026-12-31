@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,16 +28,17 @@ import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatNumber
 import com.doko972.dokoworkout.ui.formatRest
-import com.doko972.dokoworkout.ui.formatValue
-import com.doko972.dokoworkout.ui.theme.SaiyanBlue
-import com.doko972.dokoworkout.ui.theme.Success
+import com.doko972.dokoworkout.ui.formatSets
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Détail d'une séance (workout.js) : chaque exercice avec son objectif du jour
 @Composable
 fun WorkoutScreen(
     onStart: (Int) -> Unit,
+    onStartCardio: (String) -> Unit,
     viewModel: WorkoutViewModel = viewModel(factory = WorkoutViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -49,7 +53,7 @@ fun WorkoutScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(workout.name, style = MaterialTheme.typography.titleLarge)
+        Title(workout.name)
         Text("${workout.lines.size} exercices", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Sans exercice, rien à faire : l'écran d'exercice planterait (aucun exercice à afficher)
         if (workout.lines.isEmpty()) {
@@ -66,6 +70,8 @@ fun WorkoutScreen(
                 if (inProgress != null && other == null) "Reprendre la séance" else "Démarrer la séance",
                 onClick = { if (other != null) { confirmReplace = true } else { start() } },
             )
+            // Protocole d'échauffement du coach tapis (CardioCoach côté serveur)
+            OutlinedButton(onClick = { onStartCardio("warm") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Échauffement sur tapis") }
             // Démarrer celle-ci efface l'autre : on demande avant
             if (confirmReplace && other != null) {
                 AlertDialog(
@@ -80,34 +86,44 @@ fun WorkoutScreen(
             }
         }
 
-        workout.lines.forEach { line -> ExerciseCard(line) }
+        workout.lines.forEachIndexed { i, line -> ExerciseCard(line, nextName = workout.lines.getOrNull(i + 1)?.exercise?.name) }
+        workout.cardio?.let {
+            Text("Cardio à la fin : ${it.name}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (workout.paused.isNotEmpty()) {
+            Text("En pause : ${workout.paused.joinToString()}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
 @Composable
-private fun ExerciseCard(line: WorkoutLine) {
+private fun ExerciseCard(line: WorkoutLine, nextName: String?) {
     val target = line.target
-    val setsAndValue = "${target.sets} × ${formatValue(target.value, target.measure)}"
 
-    // Poids du corps : niveau du skill ; charge : charge prévue + incrément si objectif atteint
-    val (text, badge, badgeColor) = if (target.level != null) {
-        Triple("${target.level.name} · $setsAndValue", "Niv. ${target.level.level}", SaiyanBlue)
-    } else {
-        val unit = if (line.incrementType == "kg") "kg" else "%"
-        Triple(
-            "$setsAndValue à ${formatNumber(target.loadKg ?: 0.0)} kg",
-            "+${formatNumber(line.incrementValue ?: 0.0)} $unit",
-            Success,
-        )
+    // Poids du corps : niveau du skill ; charge : charge prévue + incrément si objectif atteint ; sans charge : séries seules
+    val load = target.loadKg
+    val text = when {
+        target.level != null -> "${target.level.name} · ${formatSets(target)}"
+        load != null -> "${formatSets(target)} à ${formatNumber(load)} kg"
+        else -> formatSets(target)
     }
 
     DokoCard(withImage = true, imageUrl = line.exercise.imageUrl, animatedImage = true) {
         Text(line.exercise.name, style = MaterialTheme.typography.titleMedium)
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 4.dp))
+        line.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp)) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Badge(badge, badgeColor)
-            Text("Repos ${formatRest(line.restSeconds)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (target.level != null) {
+                Badge("Niv. ${target.level.level}", MaterialTheme.colorScheme.primary)
+            } else if (load != null) {
+                val unit = if (line.incrementType == "kg") "kg" else "%"
+                Badge("+${formatNumber(line.incrementValue ?: 0.0)} $unit", DokoTheme.colors.success)
+            }
+            Text(
+                if (line.supersetWithNext && nextName != null) "Superset : enchaîner avec $nextName" else "Repos ${formatRest(line.restSeconds)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
-

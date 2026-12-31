@@ -22,7 +22,7 @@ class RecordController extends Controller
             ],
             'load_kg' => $record['load_kg'],
             'reps' => $record['reps'],
-            'measure' => $record['exercise']->skill?->measure ?? 'reps',   // reps ou seconds (gainage...)
+            'measure' => $record['exercise']->measuredIn(),   // reps ou seconds (gainage...)
             'performed_on' => $record['performed_on'],
         ]);
 

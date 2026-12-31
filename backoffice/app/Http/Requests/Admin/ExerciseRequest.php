@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Concerns\ValidatesImage;
 use App\Models\Exercise;
+use App\Models\Skill;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,8 +19,10 @@ class ExerciseRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'muscle_group' => ['required', Rule::in(array_keys(Exercise::MUSCLE_GROUPS))],
             'type' => ['required', Rule::in(array_keys(Exercise::TYPES))],
-            // Poids du corps : skill obligatoire. Charge : le skill est ignoré.
-            'skill_id' => ['exclude_if:type,charge', 'required', 'exists:skills,id'],
+            // Poids du corps : skill obligatoire. Autres types : le skill est ignoré.
+            'skill_id' => ['exclude_unless:type,poids_du_corps', 'required', 'exists:skills,id'],
+            // Sans charge : répétitions ou secondes. Autres types : ignoré.
+            'measure' => ['exclude_unless:type,libre', 'required', Rule::in(array_keys(Skill::MEASURES))],
         ] + $this->imageRules(Exercise::IMAGE_MAX_MB, animated: true);
     }
 
@@ -30,12 +33,13 @@ class ExerciseRequest extends FormRequest
             'name' => 'nom',
             'muscle_group' => 'groupe musculaire',
             'skill_id' => 'skill',
+            'measure' => 'mesure',
         ];
     }
 
-    // Données prêtes à enregistrer : skill vidé pour un exercice à charge
+    // Données prêtes à enregistrer : skill et mesure remis à zéro quand le type ne les utilise pas
     public function exerciseData(): array
     {
-        return $this->fields() + ['skill_id' => null];
+        return $this->fields() + ['skill_id' => null, 'measure' => 'reps'];
     }
 }

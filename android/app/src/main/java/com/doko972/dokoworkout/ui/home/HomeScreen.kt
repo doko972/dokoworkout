@@ -23,11 +23,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doko972.dokoworkout.data.model.Cycle
 import com.doko972.dokoworkout.data.model.WorkoutLog
 import com.doko972.dokoworkout.ui.components.DokoCard
+import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.errors.rememberErrorLog
 import com.doko972.dokoworkout.ui.shortDate
 import com.doko972.dokoworkout.ui.todayText
@@ -42,6 +45,7 @@ fun HomeScreen(
     onOpenErrors: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenNutrition: () -> Unit,
+    onOpenCardio: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state = viewModel.state
@@ -58,7 +62,7 @@ fun HomeScreen(
     ) {
         Column {
             Text(todayText(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Bonjour ${state.userName}", style = MaterialTheme.typography.titleLarge)
+            Title("Bonjour ${state.userName}")
         }
 
         // L'app s'est fermée sur une erreur depuis la dernière visite : on le dit, une seule fois
@@ -89,7 +93,7 @@ fun HomeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(session.workout.name, style = MaterialTheme.typography.titleLarge)
+                Title(session.workout.name)
                 Text(
                     if (finished) "${session.sets.size} séries faites" else "${session.line.exercise.name} · ${session.sets.size} séries faites",
                     style = MaterialTheme.typography.bodyMedium,
@@ -113,6 +117,8 @@ fun HomeScreen(
                 )
             }
         }
+
+        state.program?.cycle?.let { CycleCard(it, state.cycleError, onSelect = viewModel::setCycleWeek) }
 
         // Régularité : série de semaines tenues et séances de la semaine ; un appui ouvre le calendrier
         state.week?.let { week ->
@@ -169,6 +175,11 @@ fun HomeScreen(
             }
         }
 
+        DokoCard(modifier = Modifier.clickable(onClick = onOpenCardio)) {
+            Text("Coach tapis", style = MaterialTheme.typography.titleMedium)
+            Text("Marche et cardio guidés, historique", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
         Text("Prochaine séance", style = MaterialTheme.typography.titleMedium)
         val next = state.next
         if (next == null) {
@@ -178,7 +189,7 @@ fun HomeScreen(
             }
         } else {
             DokoCard(withImage = true, imageUrl = next.imageUrl) {
-                Text(next.name, style = MaterialTheme.typography.titleLarge)
+                Title(next.name)
                 Text(
                     "${next.lines.size} exercices · ${lastTimeText(state.lastLogs[next.id], state.pendingDates[next.id])}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -189,7 +200,7 @@ fun HomeScreen(
             }
 
             Text("Mes séances", style = MaterialTheme.typography.titleMedium)
-            state.workouts.forEach { workout ->
+            state.program?.workouts.orEmpty().forEach { workout ->
                 val log = state.lastLogs[workout.id]
                 DokoCard(modifier = Modifier.clickable { onOpenWorkout(workout.id) }, withImage = true, imageUrl = workout.imageUrl) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -202,6 +213,34 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+// Semaine en cours du cycle ; un appui ouvre le choix de la semaine (semaine manquée, cycle à recommencer)
+@Composable
+private fun CycleCard(cycle: Cycle, error: String?, onSelect: (Int) -> Unit) {
+    var choosing by remember { mutableStateOf(false) }
+    val current = cycle.weeks[cycle.week - 1]
+    DokoCard(modifier = Modifier.clickable { choosing = true }) {
+        Text("Semaine ${cycle.week} / ${cycle.weeks.size} : ${current.name}", style = MaterialTheme.typography.titleMedium)
+        Text(current.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ErrorText(error)
+    }
+    if (choosing) {
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text("Semaine du cycle") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    cycle.weeks.forEachIndexed { i, week ->
+                        TextButton(onClick = { choosing = false; onSelect(i + 1) }, enabled = i + 1 != cycle.week) {
+                            Text("${i + 1}. ${week.name}" + if (week.light) " (moins de séries)" else "")
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing = false }) { Text("Fermer") } },
+        )
     }
 }
 

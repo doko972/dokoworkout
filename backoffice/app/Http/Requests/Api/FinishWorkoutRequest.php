@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api;
 
+use App\Models\WorkoutLogFeedback;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,6 +31,11 @@ class FinishWorkoutRequest extends FormRequest
             'sets.*.set_number' => ['required', 'integer', 'min:1', 'max:255'],
             'sets.*.reps_done' => ['required', 'integer', 'min:0', 'max:1000'],
             'sets.*.load_kg' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
+            // Ressenti et RIR, facultatifs (absents des anciennes versions de l'app)
+            'feedback' => ['nullable', 'array'],
+            'feedback.*.exercise_id' => ['required', 'integer', 'distinct', Rule::in($exerciseIds)],
+            'feedback.*.feeling' => ['nullable', Rule::in(array_keys(WorkoutLogFeedback::FEELINGS))],
+            'feedback.*.rir' => ['nullable', 'integer', 'min:0', 'max:'.WorkoutLogFeedback::MAX_RIR],
         ];
     }
 
@@ -43,6 +49,9 @@ class FinishWorkoutRequest extends FormRequest
             'sets.*.set_number' => 'numéro de série',
             'sets.*.reps_done' => 'répétitions',
             'sets.*.load_kg' => 'charge',
+            'feedback.*.exercise_id' => 'exercice',
+            'feedback.*.feeling' => 'ressenti',
+            'feedback.*.rir' => 'RIR',
         ];
     }
 

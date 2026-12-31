@@ -16,6 +16,7 @@ import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.ErrorText
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.PrimaryButton
+import com.doko972.dokoworkout.ui.components.Title
 
 // Choix d'un programme modèle (Reprise, Sèche, Volume) : une carte par modèle
 @Composable
@@ -29,7 +30,7 @@ fun ChooseProgramScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Choisis ton programme", style = MaterialTheme.typography.titleLarge)
+        Title("Choisis ton programme")
         Text(
             "Tu pourras en changer plus tard depuis ton profil.",
             style = MaterialTheme.typography.bodyMedium,

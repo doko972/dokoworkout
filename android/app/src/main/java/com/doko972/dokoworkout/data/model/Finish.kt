@@ -11,6 +11,7 @@ data class FinishWorkoutRequest(
     val sets: List<DoneSet>,
     @SerialName("performed_on") val performedOn: String,   // vraie date, même si l'envoi a lieu plus tard
     @SerialName("client_id") val clientId: String,         // même valeur à chaque renvoi : jamais de doublon
+    val feedback: List<ExerciseFeedback> = emptyList(),    // ressenti et RIR notés (facultatif)
 )
 
 // Réponse : la séance enregistrée et la progression calculée par le serveur pour chaque exercice

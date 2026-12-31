@@ -3,12 +3,14 @@ package com.doko972.dokoworkout
 import android.content.Context
 import com.doko972.dokoworkout.data.ErrorLog
 import com.doko972.dokoworkout.data.OfflineCache
-import com.doko972.dokoworkout.data.PendingLogs
+import com.doko972.dokoworkout.data.PendingLog
+import com.doko972.dokoworkout.data.PendingQueue
 import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
 import com.doko972.dokoworkout.data.SyncWorker
 import com.doko972.dokoworkout.data.TokenStore
 import com.doko972.dokoworkout.data.api.DokoApi
+import com.doko972.dokoworkout.data.model.NewCardioLog
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -18,7 +20,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-// Crée une seule fois les objets partagés par toute l'app (journal des erreurs, jeton, client HTTP, API, copie locale, séances en attente, repository, séance en cours)
+// Crée une seule fois les objets partagés par toute l'app (journal des erreurs, jeton, client HTTP, API, copie locale, files d'attente, repository, séance en cours)
 class AppContainer(context: Context) {
     private val tokenStore = TokenStore(context)
 
@@ -70,7 +72,8 @@ class AppContainer(context: Context) {
         api,
         tokenStore,
         OfflineCache(context, json),
-        PendingLogs(context, json),
+        PendingQueue(context, json, "pending-logs", PendingLog.serializer()) { it.clientId },
+        PendingQueue(context, json, "pending-cardio", NewCardioLog.serializer()) { it.clientId },
         scheduleSync = { SyncWorker.enqueue(context) },
     )
     val sessionStore = SessionStore(context, json)

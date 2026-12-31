@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
+            'theme' => $this->theme,   // saiyan ou elenath
             'current_program_id' => $this->current_program_id,   // null tant qu'aucun modèle n'est choisi
         ];
     }

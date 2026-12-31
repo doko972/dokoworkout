@@ -83,6 +83,7 @@ class PerformanceTest extends TestCase
             ->assertJsonPath('data.lines.0.record', ['load_kg' => 105, 'reps' => 3, 'performed_on' => '2026-12-01'])
             ->assertJsonPath('data.lines.0.last.performed_on', '2026-12-08')
             ->assertJsonPath('data.lines.0.last.sets', [['reps' => 5, 'load_kg' => 102.5], ['reps' => 6, 'load_kg' => 102.5]])
+            ->assertJsonPath('data.lines.0.last.feedback', null)
             ->assertJsonPath('data.lines.1.record.reps', 9)   // poids du corps : le plus de répétitions
             ->assertJsonPath('data.lines.1.record.load_kg', null);
     }

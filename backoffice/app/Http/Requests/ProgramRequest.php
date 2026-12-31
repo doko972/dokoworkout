@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesImage;
+use App\Models\Program;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 // Validation du formulaire programme (création et modification)
 class ProgramRequest extends FormRequest
@@ -19,6 +21,8 @@ class ProgramRequest extends FormRequest
             $rules['is_template'] = ['boolean'];
         }
 
+        $rules['cycle_week'] = ['nullable', 'integer', Rule::in(array_keys(Program::CYCLE))];   // vide = pas de cycle
+
         return $rules;
     }
 
@@ -32,6 +36,6 @@ class ProgramRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['name' => 'nom', 'is_template' => 'programme modèle'];
+        return ['name' => 'nom', 'is_template' => 'programme modèle', 'cycle_week' => 'semaine du cycle'];
     }
 }

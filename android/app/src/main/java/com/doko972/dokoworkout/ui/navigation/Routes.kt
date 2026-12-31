@@ -18,8 +18,11 @@ object Routes {
     const val PROGRESS = "progress/{exerciseId}"        // courbes d'un exercice (depuis les records du Profil)
     const val BODY = "body"                             // suivi du corps (depuis Profil)
     const val CALENDAR = "calendar"                     // jours entraînés et série de semaines (depuis Accueil)
+    const val CARDIO = "cardio"                         // coach tapis et historique cardio (depuis Accueil)
+    const val CARDIO_RUN = "cardio/{protocol}"          // protocole en cours, plein écran
     const val NUTRITION_PROFILE = "nutrition/profile"   // profil nutrition et objectif du jour (depuis Profil)
     const val NUTRITION_SUMMARY = "nutrition/summary"   // bilan 14 jours (depuis l'onglet Nutrition)
+    const val SHOPPING = "nutrition/shopping"           // liste de courses (depuis l'onglet Nutrition)
     const val ADD_FOOD = "nutrition/add/{date}/{meal}"  // ajout d'un aliment à un repas (depuis l'onglet Nutrition)
 
     fun workout(workoutId: Int) = "workout/$workoutId"
@@ -27,5 +30,6 @@ object Routes {
     fun summary(workoutId: Int) = "workout/$workoutId/summary"
     fun historyDetail(logId: Int) = "history/$logId"
     fun progress(exerciseId: Int) = "progress/$exerciseId"
+    fun cardioRun(protocol: String) = "cardio/$protocol"
     fun addFood(date: String, meal: String) = "nutrition/add/$date/$meal"
 }

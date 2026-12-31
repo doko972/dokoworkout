@@ -4,6 +4,8 @@ import android.os.Build
 import com.doko972.dokoworkout.data.api.DokoApi
 import com.doko972.dokoworkout.data.model.BodyMeasurement
 import com.doko972.dokoworkout.data.model.Calendar
+import com.doko972.dokoworkout.data.model.Cardio
+import com.doko972.dokoworkout.data.model.CycleWeekRequest
 import com.doko972.dokoworkout.data.model.ExerciseMax
 import com.doko972.dokoworkout.data.model.ExerciseProgress
 import com.doko972.dokoworkout.data.model.ExerciseRecord
@@ -12,6 +14,7 @@ import com.doko972.dokoworkout.data.model.LoginRequest
 import com.doko972.dokoworkout.data.model.Food
 import com.doko972.dokoworkout.data.model.MaxPerformance
 import com.doko972.dokoworkout.data.model.MealEntryChange
+import com.doko972.dokoworkout.data.model.NewCardioLog
 import com.doko972.dokoworkout.data.model.NewFood
 import com.doko972.dokoworkout.data.model.NewMealEntry
 import com.doko972.dokoworkout.data.model.NutritionDay
@@ -20,6 +23,7 @@ import com.doko972.dokoworkout.data.model.NutritionSummary
 import com.doko972.dokoworkout.data.model.Program
 import com.doko972.dokoworkout.data.model.RegisterRequest
 import com.doko972.dokoworkout.data.model.SaveMaxesRequest
+import com.doko972.dokoworkout.data.model.ShoppingList
 import com.doko972.dokoworkout.data.model.Skill
 import com.doko972.dokoworkout.data.model.User
 import com.doko972.dokoworkout.data.model.WeeklyGoalRequest
@@ -43,13 +47,18 @@ class Repository(
     private val api: DokoApi,
     private val tokenStore: TokenStore,
     private val cache: OfflineCache,
-    private val pendingLogs: PendingLogs,
+    private val pendingLogs: PendingQueue<PendingLog>,
+    private val pendingCardio: PendingQueue<NewCardioLog>,
     private val scheduleSync: () -> Unit,   // programme l'envoi automatique (SyncWorker)
 ) {
     // Nom du jeton côté serveur (table personal_access_tokens), ex. "HONOR ELP-NX9"
     private val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}"
 
     val isLoggedIn: Flow<Boolean> = tokenStore.token.map { it != null }
+    val theme: Flow<String> = tokenStore.theme
+    val beeps: Flow<Boolean> = tokenStore.beeps
+
+    suspend fun saveBeeps(enabled: Boolean) = tokenStore.saveBeeps(enabled)
 
     // null = données à jour. Sinon : heure de la plus ancienne copie locale affichée (bandeau « Hors ligne »)
     private val syncMutex = Mutex()
@@ -77,12 +86,14 @@ class Repository(
     suspend fun login(email: String, password: String) {
         val response = api.login(LoginRequest(email, password, deviceName))
         cache.clear()
+        tokenStore.saveTheme(response.user.theme)
         tokenStore.save(response.token)
     }
 
     suspend fun register(name: String, email: String, password: String, passwordConfirmation: String) {
         val response = api.register(RegisterRequest(name, email, password, passwordConfirmation, deviceName))
         cache.clear()
+        tokenStore.saveTheme(response.user.theme)
         tokenStore.save(response.token)
     }
 
@@ -94,12 +105,17 @@ class Repository(
         runCatching { api.logout() }
         cache.clear()
         pendingLogs.clear()
+        pendingCardio.clear()
         tokenStore.clear()
     }
 
-    suspend fun me(): User = cached("user") { api.me().data }
+    // Relu à chaque ouverture de l'Accueil : un thème changé dans le back-office s'applique alors
+    suspend fun me(): User = cached("user") { api.me().data }.also { tokenStore.saveTheme(it.theme) }
 
     suspend fun programs(): List<Program> = cached("programs") { api.programs().data }
+
+    // Le nombre de séries dépend de la semaine : recharger les séances ensuite
+    suspend fun setCycleWeek(programId: Int, week: Int) { api.setCycleWeek(programId, CycleWeekRequest(week)) }
 
     suspend fun nextWorkout(): Workout? = cached("next-workout") { api.nextWorkout().data }
 
@@ -118,25 +134,56 @@ class Repository(
 
     suspend fun pendingLogs(): List<PendingLog> = pendingLogs.all()
 
-    // Envoie les séances en attente, de la plus ancienne à la plus récente (la progression en dépend).
+    suspend fun cardio(): Cardio = cached("cardio") { api.cardio().data }
+
+    // Protocole terminé : même file d'attente que les séances. Vrai si le back-office l'a reçu,
+    // faux s'il est injoignable (gardé sur le téléphone).
+    suspend fun saveCardio(log: NewCardioLog): Boolean {
+        pendingCardio.add(log)
+        syncPending().errors[log.clientId]?.let { throw it }
+        val sent = pendingCardio.all().none { it.clientId == log.clientId }
+        if (!sent) scheduleSync()
+        return sent
+    }
+
+    suspend fun pendingCardio(): List<NewCardioLog> = pendingCardio.all()
+
+    // Envoie les séances puis le cardio en attente, de la plus ancienne à la plus récente (la progression en dépend).
     // Sans réseau on s'arrête : elles restent dans la file. Une séance refusée par le serveur y reste aussi.
     // Le Mutex empêche deux envois en même temps (écran de fin et synchronisation automatique).
     suspend fun syncPending(): SyncResult = syncMutex.withLock {
         val sent = mutableMapOf<String, FinishWorkoutResponse>()
         val errors = mutableMapOf<String, Exception>()
-        for (log in pendingLogs.all()) {
-            try {
-                sent[log.clientId] = api.finishWorkout(log.workoutId, log.toRequest())
-                pendingLogs.remove(log.clientId)
-            } catch (e: IOException) {
-                break
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errors[log.clientId] = e
+        try {
+            for (log in pendingLogs.all()) {
+                errors.note(log.clientId) {
+                    sent[log.clientId] = api.finishWorkout(log.workoutId, log.toRequest())
+                    pendingLogs.remove(log.clientId)
+                }
             }
+            for (log in pendingCardio.all()) {
+                errors.note(log.clientId) {
+                    api.saveCardio(log)
+                    pendingCardio.remove(log.clientId)
+                }
+            }
+        } catch (e: IOException) {
+            // back-office injoignable : le reste attend
         }
         SyncResult(sent, errors)
+    }
+
+    // Envoi refusé par le serveur : l'erreur est notée et on passe au suivant. Une panne de réseau, elle, arrête tout.
+    private suspend fun MutableMap<String, Exception>.note(clientId: String, send: suspend () -> Unit) {
+        try {
+            send()
+        } catch (e: IOException) {
+            throw e
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            this[clientId] = e
+        }
     }
 
     suspend fun history(): List<WorkoutLog> = cached("history") { api.history().data }
@@ -184,6 +231,15 @@ class Repository(
 
     suspend fun nutritionSummary(days: Int): NutritionSummary = cached("nutrition-summary-$days") { api.nutritionSummary(days).data }
 
+    suspend fun shoppingList(monday: String): ShoppingList = cached("shopping-$monday") { api.shoppingList(monday).data }
+
+    // Articles cochés dans le magasin : gardés sur le téléphone seulement, une liste par semaine
+    suspend fun checkedItems(monday: String): Set<String> =
+        cache.read("shopping-checked-$monday", serializer<Set<String>>())?.value.orEmpty()
+
+    suspend fun saveCheckedItems(monday: String, items: Set<String>) =
+        cache.write("shopping-checked-$monday", serializer<Set<String>>(), items)
+
     // Aliments : recherche en ligne seulement ; favoris et récents gardés pour le hors ligne
     suspend fun searchFoods(query: String): List<Food> = api.searchFoods(query).data
 
@@ -220,6 +276,7 @@ class Repository(
         try {
             workoutIds.forEach { id -> cache.write("workout-$id", serializer<Workout>(), api.workout(id).data) }
             logIds.forEach { id -> cache.write("history-$id", serializer<WorkoutLog>(), api.historyDetail(id).data) }
+            cache.write("cardio", serializer<Cardio>(), api.cardio().data)   // coach tapis utilisable sans réseau
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

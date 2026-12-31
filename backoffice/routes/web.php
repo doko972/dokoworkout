@@ -13,6 +13,7 @@ use App\Http\Controllers\NutritionProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\ShoppingListController;
 use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\WorkoutExerciseController;
 use App\Http\Controllers\WorkoutLogController;
@@ -50,6 +51,9 @@ Route::middleware('auth')->group(function () {
     Route::get('meal-plans/{meal_plan}/week', [MealPlanWeekController::class, 'show'])->name('meal-plans.week.show');
     Route::post('meal-plans/{meal_plan}/week', [MealPlanWeekController::class, 'store'])->name('meal-plans.week.store');
 
+    // Liste de courses : les repas prévus d'une semaine, additionnés par aliment
+    Route::get('shopping-list', [ShoppingListController::class, 'show'])->name('shopping-list');
+
     // Historique des séances réalisées : /history et /history/{workoutLog}
     Route::resource('history', WorkoutLogController::class)->only(['index', 'show'])->parameters(['history' => 'workoutLog']);
 });
@@ -62,6 +66,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Niveaux imbriqués dans leur skill : /admin/skills/{skill}/levels/{level}/edit
     Route::resource('skills.levels', SkillLevelController::class)->except(['index', 'show'])->scoped();
     Route::get('users', [UserController::class, 'index'])->name('users.index');
+    // Thème de l'app Android pour un compte
+    Route::put('users/{user}/theme', [UserController::class, 'updateTheme'])->name('users.theme');
     // Désactiver / réactiver un compte (bascule)
     Route::post('users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 });

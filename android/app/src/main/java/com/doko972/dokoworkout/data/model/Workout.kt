@@ -13,6 +13,8 @@ data class Workout(
     val position: Int,
     @SerialName("image_url") val imageUrl: String? = null,   // null : zone grise
     val lines: List<WorkoutLine>,
+    val cardio: CardioRef? = null,            // protocole du coach tapis proposé à la fin
+    val paused: List<String> = emptyList(),   // noms des exercices en pause : affichés, jamais à faire
 )
 
 @Serializable
@@ -22,6 +24,8 @@ data class WorkoutLine(
     val exercise: Exercise,
     val target: Target,
     @SerialName("rest_seconds") val restSeconds: Int,
+    @SerialName("superset_with_next") val supersetWithNext: Boolean = false,   // enchaîné avec la ligne suivante, sans repos
+    val note: String? = null,             // consigne à lire pendant la séance
     @SerialName("increment_type") val incrementType: String? = null,     // "kg" ou "percent"
     @SerialName("increment_value") val incrementValue: Double? = null,
     val record: BestSet? = null,          // null : exercice jamais fait
@@ -32,7 +36,7 @@ data class WorkoutLine(
 data class Exercise(
     val id: Int,
     val name: String,
-    val type: String,                                          // "charge" ou "poids_du_corps"
+    val type: String,                                          // "charge", "poids_du_corps" ou "libre" (sans charge)
     @SerialName("muscle_group") val muscleGroup: String,
     @SerialName("image_url") val imageUrl: String? = null,
 )
@@ -44,6 +48,7 @@ data class Target(
     val sets: Int,
     val value: Int,
     val measure: String,                                       // "reps" ou "seconds"
+    @SerialName("per_side") val perSide: Boolean = false,      // valeur à faire de chaque côté
     @SerialName("load_kg") val loadKg: Double? = null,
     val level: SkillLevelRef? = null,
 )
@@ -51,7 +56,7 @@ data class Target(
 @Serializable
 data class SkillLevelRef(val level: Int, val name: String)
 
-// Séance réalisée. Les séries ne sont renvoyées que par GET /api/history/{id} (vide dans la liste)
+// Séance réalisée. Les séries et les ressentis ne sont renvoyés que par GET /api/history/{id} (vide dans la liste)
 @Serializable
 data class WorkoutLog(
     val id: Int,
@@ -60,6 +65,7 @@ data class WorkoutLog(
     @SerialName("duration_seconds") val durationSeconds: Int,
     val completion: Int,                                       // pourcentage
     val sets: List<LogSet> = emptyList(),
+    val feedback: List<ExerciseFeedback> = emptyList(),
 )
 
 @Serializable

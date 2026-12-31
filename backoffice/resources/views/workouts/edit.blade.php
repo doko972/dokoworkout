@@ -28,7 +28,7 @@
                 <p class="text-muted">Aucun exercice dans cette séance.</p>
             @else
                 <div class="table-wrapper">
-                    <table class="table">
+                    <table class="table table--auto">
                         <thead>
                             <tr>
                                 <th>Ordre et exercice</th>
@@ -41,9 +41,17 @@
                         <tbody>
                             @foreach ($workout->lines as $line)
                                 <tr>
-                                    <td>{{ $line->position }}. {{ $line->exercise->name }}</td>
+                                    <td>
+                                        {{ $line->position }}. {{ $line->exercise->name }}
+                                        @if ($line->paused)
+                                            <strong>(en pause)</strong>
+                                        @endif
+                                        @if ($line->note)
+                                            <br><span class="text-muted">{{ $line->note }}</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $line->targetLabel() }}</td>
-                                    <td>{{ $line->restLabel() }}</td>
+                                    <td>{{ $line->superset_with_next ? 'Superset ↓' : $line->restLabel() }}</td>
                                     <td>{{ $line->incrementLabel() }}</td>
                                     <td class="table__actions">
                                         <a class="link" href="{{ route('programs.workouts.lines.edit', [$program, $workout, $line]) }}">Modifier</a>

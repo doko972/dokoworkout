@@ -14,7 +14,7 @@ import coil.compose.AsyncImage
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
-import com.doko972.dokoworkout.ui.theme.Placeholder
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Image 16:9 venue du back-office (image_url). La zone grise de la maquette reste visible
 // quand il n'y a pas d'image, pendant le chargement et si le téléchargement échoue.
@@ -22,7 +22,7 @@ import com.doko972.dokoworkout.ui.theme.Placeholder
 // Sinon, seule la première image s'affiche.
 @Composable
 fun DokoImage(url: String?, modifier: Modifier = Modifier, animated: Boolean = false) {
-    Box(modifier = modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Placeholder)) {
+    Box(modifier = modifier.fillMaxWidth().aspectRatio(16f / 9f).background(DokoTheme.colors.placeholder)) {
         if (url != null) {
             AsyncImage(
                 model = if (animated) animatedRequest(url) else url,

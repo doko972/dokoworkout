@@ -23,10 +23,9 @@ import com.doko972.dokoworkout.ui.components.Badge
 import com.doko972.dokoworkout.ui.components.DokoCard
 import com.doko972.dokoworkout.ui.components.LoadState
 import com.doko972.dokoworkout.ui.components.ProgressRing
+import com.doko972.dokoworkout.ui.components.Title
 import com.doko972.dokoworkout.ui.formatValue
-import com.doko972.dokoworkout.ui.theme.SaiyanBlue
-import com.doko972.dokoworkout.ui.theme.Placeholder
-import com.doko972.dokoworkout.ui.theme.Success
+import com.doko972.dokoworkout.ui.theme.DokoTheme
 
 // Skills street workout (skills.js) : une carte par skill, l'échelle de niveaux se déplie au toucher
 @Composable
@@ -42,7 +41,7 @@ fun SkillsScreen(viewModel: SkillsViewModel = viewModel(factory = SkillsViewMode
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Skills", style = MaterialTheme.typography.titleLarge)
+        Title("Skills")
         Text("Progression au poids du corps, niveau par niveau.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         state.skills.forEach { skill ->
@@ -80,9 +79,9 @@ private fun SkillCard(skill: Skill, opened: Boolean, onClick: () -> Unit) {
 @Composable
 private fun LadderStep(level: SkillLevel, currentLevel: Int, measure: String) {
     val (mark, color) = when {
-        level.level < currentLevel -> "✓" to Success
-        level.level == currentLevel -> "${level.level}" to SaiyanBlue
-        else -> "🔒" to Placeholder
+        level.level < currentLevel -> "✓" to DokoTheme.colors.success
+        level.level == currentLevel -> "${level.level}" to MaterialTheme.colorScheme.primary
+        else -> "🔒" to DokoTheme.colors.placeholder
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
