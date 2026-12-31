@@ -30,7 +30,7 @@ import com.doko972.dokoworkout.ui.theme.DokoTheme
 // Contenu de la mini-fenêtre (format 16:9, comme YouTube) : pendant le repos, l'anneau à gauche et ce qui suit
 // à droite ; sinon l'exercice, la série en cours et l'objectif. Les boutons viennent d'Android (+15 s, Passer).
 @Composable
-fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
+fun PipView(session: ActiveSession, beeper: Beeper?, onRestEnd: () -> Unit) {
     val line = session.line
     val target = line.target
     val done = session.setsDone(line.exercise.id)
@@ -39,7 +39,7 @@ fun PipView(session: ActiveSession, onRestEnd: () -> Unit) {
 
     if (restEndsAt != null) {
         // Le minuteur continue ici : vibration et fin du repos même si l'app est réduite
-        val remaining = rememberRestRemaining(restEndsAt, onRestEnd)
+        val remaining = rememberRestRemaining(restEndsAt, beeper, onRestEnd)
         val total = session.restTotalSeconds
         Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(modifier = Modifier.fillMaxHeight().aspectRatio(1f), contentAlignment = Alignment.Center) {

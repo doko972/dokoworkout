@@ -34,6 +34,8 @@ class ProfileViewModel(private val repository: Repository, private val sessionSt
     var state by mutableStateOf(ProfileUiState())
         private set
 
+    val beeps = repository.beeps
+
     init {
         load()
     }
@@ -62,6 +64,10 @@ class ProfileViewModel(private val repository: Repository, private val sessionSt
                 state.copy(loading = false, error = e.toUserMessage())
             }
         }
+    }
+
+    fun setBeeps(enabled: Boolean) {
+        viewModelScope.launch { repository.saveBeeps(enabled) }
     }
 
     fun logout(onDone: () -> Unit) {

@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -77,9 +78,13 @@ fun ExerciseScreen(
         onEndRest = viewModel::endRest,
     )
 
+    // Créé ici, au-dessus du repos et de la mini-fenêtre : le bip long continue quand le repos se ferme
+    val beepsEnabled by viewModel.beeps.collectAsState(initial = true)
+    val beeper = rememberBeeper(beepsEnabled)
+
     // En mini-fenêtre : l'essentiel seulement (repos ou série en cours), sans boutons
     if (rememberIsInPip()) {
-        PipView(session, onRestEnd = viewModel::endRest)
+        PipView(session, beeper, onRestEnd = viewModel::endRest)
         return
     }
 
@@ -160,6 +165,8 @@ fun ExerciseScreen(
                         Stepper("Charge (kg)", formatNumber(load), { viewModel.changeLoad(-1) }, { viewModel.changeLoad(1) })
                     }
                 }
+                // La consigne contient un tempo ("Tempo 2–1–3") : chrono qui le guide
+                parseTempo(line.note)?.let { TempoPanel(it, setKey = line.id to done.size, beeper = beeper) }
                 PrimaryButton("Valider la série", onClick = { viewModel.validateSet(onWorkoutDone = onFinish) })
             }
 
@@ -204,6 +211,7 @@ fun ExerciseScreen(
                 onAddSeconds = viewModel::addRest,
                 onEnd = viewModel::endRest,
                 onUndo = viewModel::undoSet,
+                beeper = beeper,
                 feedback = {
                     session.linesToRate.forEach { rated ->
                         Text("Ressenti : ${rated.exercise.name}", style = MaterialTheme.typography.titleSmall, color = DokoTheme.colors.onDark, textAlign = TextAlign.Center)

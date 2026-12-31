@@ -53,9 +53,10 @@ fun RestPanel(
     onAddSeconds: () -> Unit,
     onEnd: () -> Unit,
     onUndo: () -> Unit,
+    beeper: Beeper?,
     feedback: @Composable () -> Unit,
 ) {
-    val remaining = rememberRestRemaining(endsAt, onEnd)
+    val remaining = rememberRestRemaining(endsAt, beeper, onEnd)
 
     Column(
         modifier = Modifier
@@ -107,19 +108,27 @@ fun RestPanel(
     }
 }
 
-// Secondes de repos restantes, recalculées 4 fois par seconde. À zéro : vibration puis onEnd.
+// Secondes de repos restantes, recalculées 4 fois par seconde. Un bip à 3, 2 et 1 ;
+// à zéro : bip long, vibration puis onEnd.
 // Partagé par la fenêtre de repos et la mini-fenêtre, pour que le minuteur tourne dans les deux.
 @Composable
-fun rememberRestRemaining(endsAt: Long, onEnd: () -> Unit): Int {
+fun rememberRestRemaining(endsAt: Long, beeper: Beeper?, onEnd: () -> Unit): Int {
     val context = LocalContext.current
     val currentOnEnd by rememberUpdatedState(onEnd)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     // Relancé si l'heure de fin change (+15 s)
-    LaunchedEffect(endsAt) {
+    LaunchedEffect(endsAt, beeper) {
+        var lastBeep = 0   // un seul bip par seconde
         while (true) {
             now = System.currentTimeMillis()
+            val seconds = secondsLeft(endsAt, now)
+            if (seconds in 1..3 && seconds != lastBeep) {
+                lastBeep = seconds
+                beeper?.low()
+            }
             if (now >= endsAt) {
+                beeper?.end()
                 vibrate(context)
                 currentOnEnd()
                 break
@@ -127,5 +136,8 @@ fun rememberRestRemaining(endsAt: Long, onEnd: () -> Unit): Int {
             delay(250)
         }
     }
-    return ((endsAt - now + 999) / 1000).toInt().coerceAtLeast(0)   // arrondi à la seconde supérieure
+    return secondsLeft(endsAt, now)
 }
+
+// Arrondi à la seconde supérieure
+private fun secondsLeft(endsAt: Long, now: Long): Int = ((endsAt - now + 999) / 1000).toInt().coerceAtLeast(0)

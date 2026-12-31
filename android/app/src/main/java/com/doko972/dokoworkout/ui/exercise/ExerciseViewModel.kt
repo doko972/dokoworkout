@@ -8,14 +8,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.doko972.dokoworkout.data.ActiveSession
+import com.doko972.dokoworkout.data.Repository
 import com.doko972.dokoworkout.data.SessionStore
+import com.doko972.dokoworkout.ui.repository
 import com.doko972.dokoworkout.ui.sessionStore
 
 private const val LOAD_STEP = 0.5   // pas du bouton − / + de la charge, en kg
 const val EXTRA_REST_SECONDS = 15   // bouton « +15 s » du repos
 
 // Saisie de l'exercice en cours. Les séries validées sont rangées dans la séance en mémoire.
-class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
+class ExerciseViewModel(sessionStore: SessionStore, repository: Repository) : ViewModel() {
+    val beeps = repository.beeps   // réglage du Profil
+
     // Séance en cours (rechargée depuis le téléphone si l'app a été fermée) ; null s'il n'y en a pas
     val session: ActiveSession? = sessionStore.current
 
@@ -74,6 +78,6 @@ class ExerciseViewModel(sessionStore: SessionStore) : ViewModel() {
     }
 
     companion object {
-        val Factory = viewModelFactory { initializer { ExerciseViewModel(sessionStore()) } }
+        val Factory = viewModelFactory { initializer { ExerciseViewModel(sessionStore(), repository()) } }
     }
 }

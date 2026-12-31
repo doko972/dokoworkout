@@ -51,6 +51,9 @@ class Repository(
 
     val isLoggedIn: Flow<Boolean> = tokenStore.token.map { it != null }
     val theme: Flow<String> = tokenStore.theme
+    val beeps: Flow<Boolean> = tokenStore.beeps
+
+    suspend fun saveBeeps(enabled: Boolean) = tokenStore.saveBeeps(enabled)
 
     // null = données à jour. Sinon : heure de la plus ancienne copie locale affichée (bandeau « Hors ligne »)
     private val syncMutex = Mutex()

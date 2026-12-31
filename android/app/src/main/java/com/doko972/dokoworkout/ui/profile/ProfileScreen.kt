@@ -20,15 +20,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -81,6 +86,21 @@ fun ProfileScreen(
             MenuRow(Icons.Filled.Face, "Mon corps", "Poids et mensurations", onOpenBody)
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             MenuRow(Icons.Filled.Favorite, "Profil nutrition", "Objectif du jour en calories et macros", onOpenNutrition)
+        }
+
+        // Réglage gardé sur ce téléphone
+        DokoCard {
+            val beeps by viewModel.beeps.collectAsState(initial = true)
+            Row(
+                modifier = Modifier.fillMaxWidth().toggleable(value = beeps, role = Role.Switch, onValueChange = viewModel::setBeeps),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Bips pendant la séance", style = MaterialTheme.typography.titleMedium)
+                    Text("Fin du repos et chrono tempo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = beeps, onCheckedChange = null)   // c'est toute la ligne qui réagit
+            }
         }
 
         // Séances faites hors ligne : pas encore de détail ni de réussite (calculés par le serveur à l'envoi)
